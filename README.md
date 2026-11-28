@@ -1,52 +1,63 @@
-﻿# Nexus Automotive - CarWashManager
+﻿# Nexus Automotive - University Edition
 
-Sistema movil de gestion operativa de lavaderos de vehiculos.
+Adaptacion academica del sistema Nexus Automotive
+para la Universidad de las Americas (UDLA).
 
 ## Autor original
 
 Ricardo Jose Pinango Gonzalez.
 
-Proyecto desarrollado originalmente para la gestion operativa de un negocio real, con anterioridad a su futura adaptacion academica.
+## Equipo universitario
+
+Integrantes por definir.
+
+## Objetivo
+
+Desarrollar y ampliar un sistema movil de gestion
+operativa de lavaderos de vehiculos, aplicando
+principios de ingenieria de software.
 
 ## Tecnologias
 
 - .NET MAUI
 - C#
 - XAML
-- Arquitectura MVVM
+- MVVM
 - CommunityToolkit
 - Firebase Authentication
 - Cloud Firestore
+- Git y GitHub
 
-## Funcionalidades
+## Funcionalidades de la base original
 
-- Autenticacion de administradores y operadores.
+- Autenticacion y gestion de roles.
 - Gestion de empresas y trabajadores.
 - Registro de trabajos de lavado.
-- Gestion de entregas pendientes.
-- Confirmacion de entregas mediante firma digital.
+- Control de entregas pendientes.
+- Confirmacion mediante firma digital.
 - Historial de trabajos.
-- Correccion de registros con trazabilidad.
+- Correcciones con trazabilidad.
 - Exportacion de reportes a Excel.
-
-## Arquitectura
-
-- Core: interfaces, servicios y componentes reutilizables.
-- Data: entidades y repositorios.
-- Features: modulos funcionales, vistas y ViewModels.
-- Platforms: configuraciones por plataforma.
-- Resources: estilos y recursos visuales.
 
 ## Configuracion local
 
-Abrir CarWashManager.slnx en Visual Studio con la carga de trabajo .NET MAUI instalada.
+Abrir CarWashManager.slnx en Visual Studio.
 
-Copiar FirebaseSettings.cs.example como FirebaseSettings.cs e introducir los valores del proyecto Firebase autorizado.
+Copiar FirebaseSettings.cs.example como
+FirebaseSettings.cs y configurar exclusivamente
+el proyecto Firebase universitario autorizado.
 
-La configuracion de produccion no se incluye en el repositorio.
+## Seguridad
+
+Esta version utiliza un entorno independiente
+de la aplicacion comercial.
+
+No se permite utilizar datos reales de clientes
+ni credenciales de produccion.
 
 ## Propiedad intelectual
 
-Proyecto propietario. Todos los derechos reservados sobre el codigo original, sin perjuicio de los derechos y licencias de terceros.
+Consultar LICENSE, COPYRIGHT.md y ACADEMIC_USE.md.
 
-Consultar LICENSE y COPYRIGHT.md.
+El uso academico del codigo original se autoriza
+segun las condiciones de ACADEMIC_USE.md.

@@ -1,14 +1,37 @@
-﻿# Normas de contribucion
+﻿# Normas de contribucion - Nexus Automotive University
 
-Este repositorio corresponde a la version comercial original de Nexus Automotive.
+## Organizacion del equipo
 
-## Condiciones
+Todos los integrantes autorizados podran contribuir
+al desarrollo de la version academica.
 
-- Toda contribucion requiere autorizacion.
-- Los cambios deben documentarse mediante commits descriptivos.
-- No se deben publicar credenciales ni datos de produccion.
-- Se deben respetar los derechos de autor y las licencias de terceros.
-- Las contribuciones academicas se gestionaran en un repositorio independiente.
-- La incorporacion comercial de aportes de terceros requerira los permisos correspondientes.
+## Flujo de trabajo Git
 
-La participacion en el proyecto no implica una cesion automatica de derechos.
+- main: version estable del proyecto.
+- develop: rama de integracion.
+- feature/nombre-tarea: desarrollo de funcionalidades.
+- fix/nombre-error: correccion de errores.
+
+## Reglas de trabajo
+
+1. No realizar cambios directamente sobre main.
+2. Crear ramas de trabajo desde develop.
+3. Utilizar commits descriptivos.
+4. Integrar cambios mediante Pull Requests.
+5. Revisar los cambios antes de aprobarlos.
+6. Documentar las funcionalidades implementadas.
+7. No compartir credenciales ni datos de produccion.
+
+## Propiedad intelectual
+
+Se debe respetar la autoria del codigo preexistente
+y reconocer las contribuciones de cada integrante.
+
+Las condiciones de uso academico se encuentran
+en ACADEMIC_USE.md.
+
+## Base original
+
+Autor: Ricardo Jose Pinango Gonzalez.
+Version: v1.0.0-original.
+Commit: 82947ae.
