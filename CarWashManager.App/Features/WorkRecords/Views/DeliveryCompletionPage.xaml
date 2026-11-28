@@ -1,0 +1,906 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="CarWashManager.App.Features.WorkRecords.Views.DeliveryCompletionPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:CarWashManager.App.Core.Converters"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:viewModels="clr-namespace:CarWashManager.App.Features.WorkRecords.ViewModels"
+    x:DataType="viewModels:DeliveryCompletionViewModel"
+    BackgroundColor="#0B0D0F"
+    NavigationPage.HasNavigationBar="False"
+    SafeAreaEdges="All"
+    Shell.NavBarIsVisible="False"
+    Title="Detalle y entrega">
+
+    <ContentPage.Resources>
+
+        <converters:UtcToLocalDateTimeConverter
+            x:Key="UtcToLocalDateTimeConverter" />
+
+        <Style
+            x:Key="DetailValue"
+            TargetType="Label">
+
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+            <Setter Property="TextColor" Value="#A7AEB7" />
+
+        </Style>
+
+        <Style
+            x:Key="FieldCaption"
+            TargetType="Label">
+
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="#929AA3" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid
+        BackgroundColor="#0B0D0F"
+        RowDefinitions="*,72">
+
+        <ScrollView
+            Grid.Row="0"
+            HorizontalScrollBarVisibility="Never"
+            VerticalScrollBarVisibility="Never">
+
+            <VerticalStackLayout
+                x:Name="DeliveryContent"
+                Padding="16,18,16,30"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="390"
+                Spacing="0"
+                WidthRequest="390">
+
+                <!-- Encabezado -->
+                <Grid
+                    ColumnDefinitions="44,*"
+                    ColumnSpacing="12">
+
+                    <Border
+                        Grid.Column="0"
+                        BackgroundColor="#1C2126"
+                        HeightRequest="40"
+                        SemanticProperties.Description="Volver a entregas pendientes"
+                        Stroke="#2A3036"
+                        StrokeThickness="1"
+                        VerticalOptions="Center"
+                        WidthRequest="40">
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackClicked" />
+                        </Border.GestureRecognizers>
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="6" />
+                        </Border.StrokeShape>
+
+                        <Path
+                            Margin="12,10"
+                            Aspect="Uniform"
+                            Data="M15,3 L6,12 L15,21"
+                            HorizontalOptions="Center"
+                            Stroke="#F4F6F8"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2.6"
+                            VerticalOptions="Center" />
+
+                    </Border>
+
+                    <VerticalStackLayout
+                        Grid.Column="1"
+                        Spacing="1"
+                        VerticalOptions="Center">
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="20"
+                            LineBreakMode="TailTruncation"
+                            MaxLines="1"
+                            Text="DETALLE Y ENTREGA"
+                            TextColor="#F4F6F8" />
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="11"
+                            Text="Confirmación de recepción del vehículo"
+                            TextColor="#929AA3" />
+
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <BoxView
+                    Margin="0,16,0,0"
+                    BackgroundColor="#252B31"
+                    HeightRequest="1" />
+
+                <!-- Datos del vehículo -->
+                <Border
+                    Margin="0,22,0,0"
+                    Padding="16,18"
+                    BackgroundColor="#14181C"
+                    Stroke="#2A3036"
+                    StrokeThickness="1">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8" />
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="0">
+
+                        <Grid
+                            ColumnDefinitions="*,*"
+                            ColumnSpacing="12">
+
+                            <Label
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="13"
+                                LineBreakMode="TailTruncation"
+                                MaxLines="1"
+                                Text="DATOS DEL VEHÍCULO"
+                                TextColor="#E13650"
+                                VerticalTextAlignment="Center" />
+
+                            <Label
+                                Grid.Column="1"
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="13"
+                                HorizontalTextAlignment="End"
+                                LineBreakMode="WordWrap"
+                                Text="{Binding SelectedRecord.CompanyNameSnapshot}"
+                                TextColor="#D7DBE0"
+                                VerticalTextAlignment="Center" />
+
+                        </Grid>
+
+                        <Grid
+                            Margin="0,15,0,0"
+                            ColumnDefinitions="*,*"
+                            ColumnSpacing="12">
+
+                            <Label
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="27"
+                                LineBreakMode="TailTruncation"
+                                MaxLines="1"
+                                Text="{Binding SelectedRecord.LicensePlate}"
+                                TextColor="#F4F6F8"
+                                VerticalTextAlignment="Center" />
+
+                            <Label
+                                Grid.Column="1"
+                                FontFamily="OpenSansRegular"
+                                FontSize="15"
+                                HorizontalTextAlignment="End"
+                                LineBreakMode="WordWrap"
+                                TextColor="#C5CBD2"
+                                VerticalTextAlignment="Center">
+
+                                <Label.FormattedText>
+
+                                    <FormattedString>
+                                        <Span Text="{Binding SelectedRecord.VehicleModel}" />
+                                        <Span Text=" · " />
+                                        <Span Text="{Binding SelectedRecord.VehicleColor}" />
+                                    </FormattedString>
+
+                                </Label.FormattedText>
+
+                            </Label>
+
+                        </Grid>
+
+                        <BoxView
+                            Margin="0,16,0,14"
+                            BackgroundColor="#2A3036"
+                            HeightRequest="1" />
+
+                        <Label Style="{StaticResource DetailValue}">
+
+                            <Label.FormattedText>
+
+                                <FormattedString>
+
+                                    <Span
+                                        FontAttributes="Bold"
+                                        FontFamily="OpenSansSemibold"
+                                        Text="Operario: "
+                                        TextColor="#D0D4DA" />
+
+                                    <Span Text="{Binding SelectedRecord.WorkerNameSnapshot}" />
+
+                                </FormattedString>
+
+                            </Label.FormattedText>
+
+                        </Label>
+
+                        <Label
+                            Margin="0,7,0,0"
+                            Style="{StaticResource DetailValue}"
+                            Text="{Binding SelectedRecord.CreatedAt,
+                                           Converter={StaticResource UtcToLocalDateTimeConverter},
+                                           StringFormat='Registrado: {0:dd/MM/yyyy · HH:mm}'}" />
+
+                        <Label
+                            Margin="0,7,0,0"
+                            Style="{StaticResource DetailValue}">
+
+                            <Label.FormattedText>
+
+                                <FormattedString>
+
+                                    <Span
+                                        FontAttributes="Bold"
+                                        FontFamily="OpenSansSemibold"
+                                        Text="Servicio / observaciones: "
+                                        TextColor="#D0D4DA" />
+
+                                    <Span Text="{Binding SelectedRecord.Service}" />
+
+                                </FormattedString>
+
+                            </Label.FormattedText>
+
+                        </Label>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Datos del receptor -->
+                <Label
+                    Margin="0,24,0,0"
+                    FontAttributes="Bold"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="15"
+                    Text="DATOS DEL RECEPTOR EN PARKING"
+                    TextColor="#A7AEB7" />
+
+                <!-- Selector personalizado -->
+                <VerticalStackLayout
+                    Margin="0,18,0,0"
+                    Spacing="7">
+
+                    <Label
+                        Style="{StaticResource FieldCaption}"
+                        Text="TIPO DE RECEPTOR *" />
+
+                    <!-- Campo principal -->
+                    <Border
+                        BackgroundColor="#171B1F"
+                        HeightRequest="58"
+                        SemanticProperties.Description="Seleccionar tipo de receptor"
+                        Stroke="#272D33"
+                        StrokeThickness="1">
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Tapped="OnSignerSelectorTapped" />
+                        </Border.GestureRecognizers>
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="7" />
+                        </Border.StrokeShape>
+
+                        <Grid
+                            ColumnDefinitions="*,22"
+                            ColumnSpacing="8"
+                            HeightRequest="58">
+
+                            <!--
+                                El texto se actualiza directamente desde
+                                SelectSignerType en el code-behind.
+                            -->
+                            <Label
+                                x:Name="SignerTypeText"
+                                Grid.Column="0"
+                                Margin="16,0,4,0"
+                                FontFamily="OpenSansRegular"
+                                FontSize="15"
+                                InputTransparent="True"
+                                LineBreakMode="TailTruncation"
+                                MaxLines="1"
+                                Text="Selecciona quién recibe"
+                                TextColor="#DDE1E6"
+                                VerticalTextAlignment="Center" />
+
+                            <Path
+                                x:Name="SignerMenuChevron"
+                                Grid.Column="1"
+                                Aspect="Fill"
+                                Data="M1,1 L7,7 L13,1"
+                                HeightRequest="8"
+                                HorizontalOptions="Center"
+                                InputTransparent="True"
+                                Stroke="#B7BEC6"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="2.2"
+                                VerticalOptions="Center"
+                                WidthRequest="14" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <!-- Opciones -->
+                    <Border
+                        x:Name="SignerOptionsPanel"
+                        Padding="6"
+                        BackgroundColor="#171B1F"
+                        IsVisible="False"
+                        Stroke="#343B43"
+                        StrokeThickness="1">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="7" />
+                        </Border.StrokeShape>
+
+                        <VerticalStackLayout Spacing="4">
+
+                            <!-- Trabajador de la empresa -->
+                            <Border
+                                Padding="12,11"
+                                BackgroundColor="Transparent"
+                                Stroke="Transparent"
+                                StrokeThickness="1">
+
+                                <Border.GestureRecognizers>
+
+                                    <TapGestureRecognizer
+                                        Tapped="OnCompanyEmployeeSignerTapped" />
+
+                                </Border.GestureRecognizers>
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="5" />
+                                </Border.StrokeShape>
+
+                                <Border.Triggers>
+
+                                    <DataTrigger
+                                        Binding="{Binding SelectedSignerType}"
+                                        TargetType="Border"
+                                        Value="Trabajador de la empresa">
+
+                                        <Setter
+                                            Property="BackgroundColor"
+                                            Value="#24292E" />
+
+                                        <Setter
+                                            Property="Stroke"
+                                            Value="#854052" />
+
+                                    </DataTrigger>
+
+                                </Border.Triggers>
+
+                                <Grid
+                                    ColumnDefinitions="*,20"
+                                    ColumnSpacing="10">
+
+                                    <VerticalStackLayout
+                                        Grid.Column="0"
+                                        Spacing="2">
+
+                                        <Label
+                                            FontFamily="OpenSansSemibold"
+                                            FontSize="14"
+                                            Text="Trabajador de la empresa"
+                                            TextColor="#F4F6F8" />
+
+                                        <Label
+                                            FontFamily="OpenSansRegular"
+                                            FontSize="10"
+                                            Text="Representante del Rent a Car"
+                                            TextColor="#929AA3" />
+
+                                    </VerticalStackLayout>
+
+                                    <Grid
+                                        Grid.Column="1"
+                                        HeightRequest="18"
+                                        VerticalOptions="Center"
+                                        WidthRequest="18">
+
+                                        <Ellipse
+                                            Stroke="#737C86"
+                                            StrokeThickness="1.5" />
+
+                                        <Ellipse
+                                            Margin="4"
+                                            Fill="#E13650"
+                                            IsVisible="False">
+
+                                            <Ellipse.Triggers>
+
+                                                <DataTrigger
+                                                    Binding="{Binding SelectedSignerType}"
+                                                    TargetType="Ellipse"
+                                                    Value="Trabajador de la empresa">
+
+                                                    <Setter
+                                                        Property="IsVisible"
+                                                        Value="True" />
+
+                                                </DataTrigger>
+
+                                            </Ellipse.Triggers>
+
+                                        </Ellipse>
+
+                                    </Grid>
+
+                                </Grid>
+
+                            </Border>
+
+                            <BoxView
+                                Margin="8,0"
+                                BackgroundColor="#2A3036"
+                                HeightRequest="1" />
+
+                            <!-- Propietaria del lavadero -->
+                            <Border
+                                Padding="12,11"
+                                BackgroundColor="Transparent"
+                                Stroke="Transparent"
+                                StrokeThickness="1">
+
+                                <Border.GestureRecognizers>
+
+                                    <TapGestureRecognizer
+                                        Tapped="OnOwnerSignerTapped" />
+
+                                </Border.GestureRecognizers>
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="5" />
+                                </Border.StrokeShape>
+
+                                <Border.Triggers>
+
+                                    <DataTrigger
+                                        Binding="{Binding SelectedSignerType}"
+                                        TargetType="Border"
+                                        Value="Propietaria del lavadero">
+
+                                        <Setter
+                                            Property="BackgroundColor"
+                                            Value="#24292E" />
+
+                                        <Setter
+                                            Property="Stroke"
+                                            Value="#854052" />
+
+                                    </DataTrigger>
+
+                                </Border.Triggers>
+
+                                <Grid
+                                    ColumnDefinitions="*,20"
+                                    ColumnSpacing="10">
+
+                                    <VerticalStackLayout
+                                        Grid.Column="0"
+                                        Spacing="2">
+
+                                        <Label
+                                            FontFamily="OpenSansSemibold"
+                                            FontSize="14"
+                                            Text="Propietaria del lavadero"
+                                            TextColor="#F4F6F8" />
+
+                                        <Label
+                                            FontFamily="OpenSansRegular"
+                                            FontSize="10"
+                                            Text="Retiro interno del vehículo"
+                                            TextColor="#929AA3" />
+
+                                    </VerticalStackLayout>
+
+                                    <Grid
+                                        Grid.Column="1"
+                                        HeightRequest="18"
+                                        VerticalOptions="Center"
+                                        WidthRequest="18">
+
+                                        <Ellipse
+                                            Stroke="#737C86"
+                                            StrokeThickness="1.5" />
+
+                                        <Ellipse
+                                            Margin="4"
+                                            Fill="#E13650"
+                                            IsVisible="False">
+
+                                            <Ellipse.Triggers>
+
+                                                <DataTrigger
+                                                    Binding="{Binding SelectedSignerType}"
+                                                    TargetType="Ellipse"
+                                                    Value="Propietaria del lavadero">
+
+                                                    <Setter
+                                                        Property="IsVisible"
+                                                        Value="True" />
+
+                                                </DataTrigger>
+
+                                            </Ellipse.Triggers>
+
+                                        </Ellipse>
+
+                                    </Grid>
+
+                                </Grid>
+
+                            </Border>
+
+                        </VerticalStackLayout>
+
+                    </Border>
+
+                </VerticalStackLayout>
+
+                <!-- Nombre del receptor -->
+                <VerticalStackLayout
+                    Margin="0,16,0,0"
+                    Spacing="7">
+
+                    <Label
+                        Style="{StaticResource FieldCaption}"
+                        Text="NOMBRE DEL RECEPTOR *" />
+
+                    <Border
+                        BackgroundColor="#171B1F"
+                        HeightRequest="58"
+                        Stroke="#272D33"
+                        StrokeThickness="1">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="7" />
+                        </Border.StrokeShape>
+
+                        <Entry
+                            Margin="15,0"
+                            BackgroundColor="Transparent"
+                            ClearButtonVisibility="WhileEditing"
+                            FontFamily="OpenSansRegular"
+                            FontSize="16"
+                            HandlerChanged="OnBorderlessControlHandlerChanged"
+                            HeightRequest="58"
+                            Placeholder="Nombre y apellido"
+                            PlaceholderColor="#737C86"
+                            ReturnType="Done"
+                            Text="{Binding SignedByName}"
+                            TextColor="#F4F6F8"
+                            VerticalOptions="Center" />
+
+                    </Border>
+
+                </VerticalStackLayout>
+
+                <!-- Firma -->
+                <Grid
+                    Margin="0,22,0,0"
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="12">
+
+                    <Label
+                        Grid.Column="0"
+                        FontFamily="OpenSansRegular"
+                        FontSize="13"
+                        Text="Firma digital en pantalla *"
+                        TextColor="#A7AEB7"
+                        VerticalTextAlignment="Center" />
+
+                    <Button
+                        Grid.Column="1"
+                        BackgroundColor="Transparent"
+                        Clicked="OnClearSignatureClicked"
+                        FontAttributes="Bold"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="13"
+                        HeightRequest="38"
+                        MinimumHeightRequest="38"
+                        Padding="8,0"
+                        Text="Limpiar firma"
+                        TextColor="#E13650" />
+
+                </Grid>
+
+                <Border
+                    Margin="0,4,0,0"
+                    Padding="2"
+                    BackgroundColor="#FFFFFF"
+                    HeightRequest="190"
+                    Stroke="#FFFFFF"
+                    StrokeThickness="1">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8" />
+                    </Border.StrokeShape>
+
+                    <toolkit:DrawingView
+                        x:Name="DeliverySignatureDrawingView"
+                        BackgroundColor="#FFFFFF"
+                        HorizontalOptions="Fill"
+                        IsMultiLineModeEnabled="True"
+                        LineColor="#111318"
+                        LineWidth="3"
+                        ShouldClearOnFinish="False"
+                        VerticalOptions="Fill" />
+
+                </Border>
+
+                <Label
+                    Margin="0,8,0,0"
+                    FontFamily="OpenSansRegular"
+                    FontSize="11"
+                    LineBreakMode="WordWrap"
+                    Text="La firma quedará asociada al registro como evidencia de recepción."
+                    TextColor="#737C86" />
+
+                <!-- Mensaje -->
+                <Border
+                    Margin="0,16,0,0"
+                    Padding="12,10"
+                    BackgroundColor="#2A171A"
+                    IsVisible="{Binding HasMessage}"
+                    Stroke="#633039"
+                    StrokeThickness="1">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="6" />
+                    </Border.StrokeShape>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="12"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding Message}"
+                        TextColor="#F3A6B0" />
+
+                </Border>
+
+                <!-- Confirmación -->
+                <Button
+                    Margin="0,22,0,0"
+                    BackgroundColor="#27B37E"
+                    Clicked="OnCompleteDeliveryClicked"
+                    CornerRadius="7"
+                    FontAttributes="Bold"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="16"
+                    HeightRequest="56"
+                    IsEnabled="{Binding IsNotBusy}"
+                    Text="Confirmar entrega de vehículo"
+                    TextColor="#FFFFFF" />
+
+                <HorizontalStackLayout
+                    Margin="0,12,0,0"
+                    HorizontalOptions="Center"
+                    IsVisible="{Binding IsBusy}"
+                    Spacing="9">
+
+                    <ActivityIndicator
+                        Color="#27B37E"
+                        HeightRequest="20"
+                        IsRunning="{Binding IsBusy}"
+                        WidthRequest="20" />
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="12"
+                        Text="Guardando entrega y firma..."
+                        TextColor="#A7AEB7"
+                        VerticalTextAlignment="Center" />
+
+                </HorizontalStackLayout>
+
+                <Button
+                    Margin="0,14,0,0"
+                    BackgroundColor="Transparent"
+                    BorderColor="#30363D"
+                    BorderWidth="1"
+                    Clicked="OnReturnToListClicked"
+                    CornerRadius="7"
+                    FontAttributes="Bold"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="14"
+                    HeightRequest="52"
+                    Text="Volver a la lista"
+                    TextColor="#A7AEB7" />
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <!-- Navegación inferior -->
+        <Grid
+            Grid.Row="1"
+            BackgroundColor="#15191D"
+            RowDefinitions="1,*">
+
+            <BoxView
+                Grid.Row="0"
+                BackgroundColor="#252B31" />
+
+            <Grid
+                x:Name="BottomNavigation"
+                Grid.Row="1"
+                ColumnDefinitions="*,*,*,*"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="390"
+                WidthRequest="390">
+
+                <!-- Inicio -->
+                <VerticalStackLayout
+                    Grid.Column="0"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Volver al panel principal"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHomeClicked" />
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Path
+                            Aspect="Uniform"
+                            Data="M3,11 L12,3 L21,11 V21 H15 V14 H9 V21 H3 Z"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Inicio"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+                <!-- Registrar -->
+                <VerticalStackLayout
+                    Grid.Column="1"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Registrar un vehículo"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRegisterClicked" />
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Ellipse
+                            Stroke="#929AA3"
+                            StrokeThickness="2" />
+
+                        <Path
+                            Margin="6"
+                            Aspect="Uniform"
+                            Data="M12,5 V19 M5,12 H19"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Registrar"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+                <!-- Entregas activa -->
+                <VerticalStackLayout
+                    Grid.Column="2"
+                    HorizontalOptions="Center"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Ellipse
+                            Stroke="#E13650"
+                            StrokeThickness="2" />
+
+                        <Path
+                            Margin="5"
+                            Aspect="Uniform"
+                            Data="M12,5 V12 L17,15"
+                            Stroke="#E13650"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontAttributes="Bold"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="10"
+                        Text="Entregas"
+                        TextColor="#F4F6F8" />
+
+                </VerticalStackLayout>
+
+                <!-- Historial -->
+                <VerticalStackLayout
+                    Grid.Column="3"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Abrir historial"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnWorkHistoryClicked" />
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Path
+                            Aspect="Uniform"
+                            Data="M6,3 H15 L19,7 V21 H6 Z M15,3 V7 H19 M9,11 H16 M9,15 H16 M9,19 H14"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="1.8" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Historial"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

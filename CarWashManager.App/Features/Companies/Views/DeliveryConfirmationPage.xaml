@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="CarWashManager.App.Features.WorkRecords.Views.DeliveryConfirmationPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:CarWashManager.App.Core.Converters"
+    xmlns:entities="clr-namespace:CarWashManager.App.Data.Entities"
+    x:DataType="entities:WorkRecord"
+    BackgroundColor="#0B0D0F"
+    NavigationPage.HasNavigationBar="False"
+    SafeAreaEdges="All"
+    Shell.NavBarIsVisible="False"
+    Title="Entrega completada">
+
+    <ContentPage.Resources>
+
+        <converters:UtcToLocalDateTimeConverter
+            x:Key="UtcToLocalDateTimeConverter" />
+
+        <Style
+            x:Key="SummaryCaption"
+            TargetType="Label">
+
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="TextColor" Value="#929AA3" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+
+        </Style>
+
+        <Style
+            x:Key="SummaryValue"
+            TargetType="Label">
+
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalTextAlignment" Value="End" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+            <Setter Property="TextColor" Value="#F4F6F8" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <ScrollView
+        HorizontalScrollBarVisibility="Never"
+        VerticalScrollBarVisibility="Never">
+
+        <VerticalStackLayout
+            x:Name="ConfirmationContent"
+            Padding="16,52,16,34"
+            HorizontalOptions="Center"
+            MaximumWidthRequest="390"
+            Spacing="0"
+            WidthRequest="390">
+
+            <!-- Confirmación visual -->
+            <Grid
+                HeightRequest="86"
+                HorizontalOptions="Center"
+                WidthRequest="86">
+
+                <Ellipse
+                    Fill="#102D24"
+                    Stroke="#27B37E"
+                    StrokeThickness="3" />
+
+                <Path
+                    Margin="21"
+                    Aspect="Uniform"
+                    Data="M3,13 L10,20 L23,4"
+                    Stroke="#27B37E"
+                    StrokeLineCap="Round"
+                    StrokeLineJoin="Round"
+                    StrokeThickness="3.5" />
+
+            </Grid>
+
+            <Label
+                Margin="0,24,0,0"
+                FontAttributes="Bold"
+                FontFamily="OpenSansSemibold"
+                FontSize="25"
+                HorizontalTextAlignment="Center"
+                Text="Entrega completada"
+                TextColor="#F4F6F8" />
+
+            <Label
+                Margin="0,7,0,0"
+                FontFamily="OpenSansRegular"
+                FontSize="14"
+                HorizontalTextAlignment="Center"
+                LineBreakMode="WordWrap"
+                Text="El vehículo fue entregado y la firma quedó registrada correctamente."
+                TextColor="#929AA3" />
+
+            <!-- Resumen -->
+            <Border
+                Margin="0,34,0,0"
+                Padding="18"
+                BackgroundColor="#14181C"
+                Stroke="#2A3036"
+                StrokeThickness="1">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="8" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="0">
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="13"
+                        Text="RESUMEN DE ENTREGA"
+                        TextColor="#929AA3" />
+
+                    <Grid
+                        Margin="0,20,0,0"
+                        ColumnDefinitions="112,*"
+                        ColumnSpacing="12"
+                        RowDefinitions="Auto,Auto,Auto,Auto"
+                        RowSpacing="15">
+
+                        <Label
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Style="{StaticResource SummaryCaption}"
+                            Text="Matrícula" />
+
+                        <Label
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="18"
+                            HorizontalTextAlignment="End"
+                            LineBreakMode="TailTruncation"
+                            MaxLines="1"
+                            Text="{Binding LicensePlate}"
+                            TextColor="#F4F6F8" />
+
+                        <Label
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Style="{StaticResource SummaryCaption}"
+                            Text="Vehículo" />
+
+                        <Label
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Style="{StaticResource SummaryValue}">
+
+                            <Label.FormattedText>
+
+                                <FormattedString>
+                                    <Span Text="{Binding VehicleModel}" />
+                                    <Span Text=" · " />
+                                    <Span Text="{Binding VehicleColor}" />
+                                </FormattedString>
+
+                            </Label.FormattedText>
+
+                        </Label>
+
+                        <Label
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Style="{StaticResource SummaryCaption}"
+                            Text="Empresa R.A.C." />
+
+                        <Label
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Style="{StaticResource SummaryValue}"
+                            Text="{Binding CompanyNameSnapshot}" />
+
+                        <Label
+                            Grid.Row="3"
+                            Grid.Column="0"
+                            Style="{StaticResource SummaryCaption}"
+                            Text="Receptor" />
+
+                        <Label
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Style="{StaticResource SummaryValue}"
+                            Text="{Binding SignedByName}" />
+
+                    </Grid>
+
+                    <BoxView
+                        Margin="0,18,0,16"
+                        BackgroundColor="#2A3036"
+                        HeightRequest="1" />
+
+                    <Grid
+                        ColumnDefinitions="112,*"
+                        ColumnSpacing="12">
+
+                        <Label
+                            Grid.Column="0"
+                            Style="{StaticResource SummaryCaption}"
+                            Text="Fecha y hora" />
+
+                        <Label
+                            Grid.Column="1"
+                            Style="{StaticResource SummaryValue}"
+                            Text="{Binding DeliveredAt,
+                                           Converter={StaticResource UtcToLocalDateTimeConverter},
+                                           StringFormat='{0:dd/MM/yyyy · HH:mm}'}" />
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Border>
+
+            <!-- Acciones -->
+            <Button
+                Margin="0,28,0,0"
+                BackgroundColor="#D52E47"
+                Clicked="OnViewHistoryClicked"
+                CornerRadius="7"
+                FontAttributes="Bold"
+                FontFamily="OpenSansSemibold"
+                FontSize="16"
+                HeightRequest="56"
+                Text="Ver en historial"
+                TextColor="#FFFFFF" />
+
+            <Button
+                Margin="0,14,0,0"
+                BackgroundColor="Transparent"
+                BorderColor="#30363D"
+                BorderWidth="1"
+                Clicked="OnReturnHomeClicked"
+                CornerRadius="7"
+                FontAttributes="Bold"
+                FontFamily="OpenSansSemibold"
+                FontSize="14"
+                HeightRequest="52"
+                Text="Volver al inicio"
+                TextColor="#A7AEB7" />
+
+        </VerticalStackLayout>
+
+    </ScrollView>
+
+</ContentPage>

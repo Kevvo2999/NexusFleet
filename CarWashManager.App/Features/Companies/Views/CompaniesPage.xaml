@@ -1,0 +1,800 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="CarWashManager.App.Features.Companies.Views.CompaniesPage"
+    x:Name="CompaniesPageRoot"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:CarWashManager.App.Core.Converters"
+    xmlns:entities="clr-namespace:CarWashManager.App.Data.Entities"
+    xmlns:viewModels="clr-namespace:CarWashManager.App.Features.Companies.ViewModels"
+    x:DataType="viewModels:CompaniesViewModel"
+    BackgroundColor="#0B0D0F"
+    NavigationPage.HasNavigationBar="False"
+    SafeAreaEdges="All"
+    Shell.NavBarIsVisible="False"
+    Title="Empresas">
+
+    <ContentPage.Resources>
+
+        <converters:UtcToLocalDateTimeConverter
+            x:Key="UtcToLocalDateTimeConverter" />
+
+        <Style
+            x:Key="CompanyCard"
+            TargetType="Border">
+
+            <Setter Property="BackgroundColor" Value="#14181C" />
+            <Setter Property="Padding" Value="15" />
+            <Setter Property="Stroke" Value="#2A3036" />
+            <Setter Property="StrokeThickness" Value="1" />
+
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="8" />
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <Style
+            x:Key="CompanyInputBorder"
+            TargetType="Border">
+
+            <Setter Property="BackgroundColor" Value="#14181C" />
+            <Setter Property="HeightRequest" Value="56" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="Stroke" Value="#2A3036" />
+            <Setter Property="StrokeThickness" Value="1" />
+
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="7" />
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <Style
+            x:Key="CompanyFieldLabel"
+            TargetType="Label">
+
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextColor" Value="#929AA3" />
+
+        </Style>
+
+        <Style
+            x:Key="CompanyMessageBorder"
+            TargetType="Border">
+
+            <Setter Property="BackgroundColor" Value="#32191D" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Stroke" Value="#6B2A35" />
+            <Setter Property="StrokeThickness" Value="1" />
+
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="6" />
+                </Setter.Value>
+            </Setter>
+
+            <Style.Triggers>
+
+                <DataTrigger
+                    Binding="{Binding IsMessageSuccess}"
+                    TargetType="Border"
+                    Value="True">
+
+                    <Setter Property="BackgroundColor" Value="#10271F" />
+                    <Setter Property="Stroke" Value="#16523C" />
+
+                </DataTrigger>
+
+            </Style.Triggers>
+
+        </Style>
+
+        <Style
+            x:Key="CompanyMessageText"
+            TargetType="Label">
+
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+            <Setter Property="TextColor" Value="#F1A3AE" />
+
+            <Style.Triggers>
+
+                <DataTrigger
+                    Binding="{Binding IsMessageSuccess}"
+                    TargetType="Label"
+                    Value="True">
+
+                    <Setter Property="TextColor" Value="#7DE2B8" />
+
+                </DataTrigger>
+
+            </Style.Triggers>
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid BackgroundColor="#0B0D0F">
+
+        <!-- Contenido principal -->
+        <ScrollView
+            HorizontalScrollBarVisibility="Never"
+            VerticalScrollBarVisibility="Never">
+
+            <VerticalStackLayout
+                x:Name="CompaniesContent"
+                Padding="16,18,16,36"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="390"
+                Spacing="0"
+                WidthRequest="390">
+
+                <!-- Encabezado -->
+                <Grid
+                    ColumnDefinitions="50,*"
+                    ColumnSpacing="16">
+
+                    <Border
+                        Grid.Column="0"
+                        BackgroundColor="#1A1F24"
+                        HeightRequest="50"
+                        SemanticProperties.Description="Volver al panel principal"
+                        Stroke="#242A30"
+                        StrokeThickness="1"
+                        WidthRequest="50">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="7" />
+                        </Border.StrokeShape>
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackClicked" />
+                        </Border.GestureRecognizers>
+
+                        <Path
+                            Margin="15"
+                            Aspect="Uniform"
+                            Data="M15,4 L7,12 L15,20"
+                            Stroke="#F4F6F8"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2.5" />
+
+                    </Border>
+
+                    <VerticalStackLayout
+                        Grid.Column="1"
+                        Spacing="2"
+                        VerticalOptions="Center">
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="21"
+                            LineBreakMode="TailTruncation"
+                            MaxLines="1"
+                            Text="EMPRESAS (R.A.C.)"
+                            TextColor="#F4F6F8" />
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="11"
+                            Text="Administración de empresas cliente"
+                            TextColor="#929AA3" />
+
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <BoxView
+                    Margin="0,18,0,0"
+                    BackgroundColor="#252B31"
+                    HeightRequest="1" />
+
+                <!-- Buscador -->
+                <Border
+                    Margin="0,18,0,0"
+                    BackgroundColor="#15191D"
+                    HeightRequest="54"
+                    Padding="14,0"
+                    Stroke="#2A3036"
+                    StrokeThickness="1">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="7" />
+                    </Border.StrokeShape>
+
+                    <Grid
+                        ColumnDefinitions="24,*"
+                        ColumnSpacing="10">
+
+                        <Grid
+                            Grid.Column="0"
+                            HeightRequest="22"
+                            VerticalOptions="Center"
+                            WidthRequest="22">
+
+                            <Ellipse
+                                HeightRequest="13"
+                                HorizontalOptions="Start"
+                                Stroke="#929AA3"
+                                StrokeThickness="2.1"
+                                VerticalOptions="Start"
+                                WidthRequest="13" />
+
+                            <BoxView
+                                BackgroundColor="#929AA3"
+                                HeightRequest="2"
+                                HorizontalOptions="End"
+                                Rotation="45"
+                                VerticalOptions="End"
+                                WidthRequest="8" />
+
+                        </Grid>
+
+                        <Entry
+                            Grid.Column="1"
+                            BackgroundColor="Transparent"
+                            ClearButtonVisibility="WhileEditing"
+                            FontFamily="OpenSansRegular"
+                            FontSize="14"
+                            HandlerChanged="OnSearchEntryHandlerChanged"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Placeholder="Buscar empresa..."
+                            PlaceholderColor="#69717B"
+                            ReturnType="Search"
+                            Text="{Binding SearchText}"
+                            TextColor="#F4F6F8" />
+
+                    </Grid>
+
+                </Border>
+
+                <!-- Conteo y alta -->
+                <Grid
+                    Margin="0,14,0,0"
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="10">
+
+                    <Label
+                        Grid.Column="0"
+                        FontAttributes="Bold"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="11"
+                        LineBreakMode="TailTruncation"
+                        MaxLines="1"
+                        Text="{Binding CompanyCountText}"
+                        TextColor="#929AA3"
+                        VerticalTextAlignment="Center" />
+
+                    <Border
+                        Grid.Column="1"
+                        Padding="8,6"
+                        BackgroundColor="Transparent"
+                        IsEnabled="{Binding IsNotBusy}"
+                        SemanticProperties.Description="Registrar una empresa nueva"
+                        StrokeThickness="0">
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNewCompanyTapped" />
+                        </Border.GestureRecognizers>
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="12"
+                            Text="＋ NUEVA EMPRESA"
+                            TextColor="#E13650" />
+
+                    </Border>
+
+                </Grid>
+
+                <!-- Carga -->
+                <HorizontalStackLayout
+                    Margin="0,14,0,0"
+                    HorizontalOptions="Center"
+                    IsVisible="{Binding IsBusy}"
+                    Spacing="8">
+
+                    <ActivityIndicator
+                        Color="#E13650"
+                        HeightRequest="19"
+                        IsRunning="{Binding IsBusy}"
+                        WidthRequest="19" />
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="11"
+                        Text="Actualizando empresas..."
+                        TextColor="#929AA3"
+                        VerticalTextAlignment="Center" />
+
+                </HorizontalStackLayout>
+
+                <!-- Mensaje global -->
+                <Border
+                    Margin="0,14,0,0"
+                    IsVisible="{Binding HasMessage}"
+                    Style="{StaticResource CompanyMessageBorder}">
+
+                    <Label
+                        Style="{StaticResource CompanyMessageText}"
+                        Text="{Binding Message}" />
+
+                </Border>
+
+                <!-- Estado vacío -->
+                <Border
+                    Margin="0,16,0,0"
+                    BackgroundColor="#14181C"
+                    IsVisible="{Binding ShowEmptyState}"
+                    Padding="18"
+                    Stroke="#2A3036"
+                    StrokeThickness="1">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8" />
+                    </Border.StrokeShape>
+
+                    <Grid
+                        ColumnDefinitions="48,*"
+                        ColumnSpacing="14">
+
+                        <Grid
+                            Grid.Column="0"
+                            HeightRequest="44"
+                            VerticalOptions="Center"
+                            WidthRequest="44">
+
+                            <Ellipse
+                                Fill="#1C2126"
+                                Stroke="#2A3036"
+                                StrokeThickness="1" />
+
+                            <Path
+                                Margin="12"
+                                Aspect="Uniform"
+                                Data="M4,5 H20 V19 H4 Z M8,5 V3 H16 V5 M8,10 H16 M8,14 H14"
+                                Stroke="#929AA3"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="1.7" />
+
+                        </Grid>
+
+                        <VerticalStackLayout
+                            Grid.Column="1"
+                            Spacing="3"
+                            VerticalOptions="Center">
+
+                            <Label
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="14"
+                                Text="{Binding EmptyStateTitle}"
+                                TextColor="#F4F6F8" />
+
+                            <Label
+                                FontFamily="OpenSansRegular"
+                                FontSize="11"
+                                LineBreakMode="WordWrap"
+                                Text="{Binding EmptyStateDescription}"
+                                TextColor="#929AA3" />
+
+                        </VerticalStackLayout>
+
+                    </Grid>
+
+                </Border>
+
+                <!-- Empresas -->
+                <VerticalStackLayout
+                    Margin="0,16,0,0"
+                    BindableLayout.ItemsSource="{Binding Companies}"
+                    IsVisible="{Binding HasVisibleCompanies}"
+                    Spacing="10">
+
+                    <BindableLayout.ItemTemplate>
+
+                        <DataTemplate x:DataType="entities:Company">
+
+                            <Border
+                                MinimumHeightRequest="108"
+                                Style="{StaticResource CompanyCard}">
+
+                                <Grid
+                                    ColumnDefinitions="*,48,48"
+                                    ColumnSpacing="10">
+
+                                    <VerticalStackLayout
+                                        Grid.Column="0"
+                                        Spacing="7"
+                                        VerticalOptions="Center">
+
+                                        <HorizontalStackLayout Spacing="8">
+
+                                            <Label
+                                                FontAttributes="Bold"
+                                                FontFamily="OpenSansSemibold"
+                                                FontSize="18"
+                                                LineBreakMode="TailTruncation"
+                                                MaxLines="1"
+                                                MaximumWidthRequest="165"
+                                                Text="{Binding Name}"
+                                                TextColor="#F4F6F8"
+                                                VerticalTextAlignment="Center" />
+
+                                            <Border
+                                                Padding="9,4"
+                                                BackgroundColor="#10271F"
+                                                StrokeThickness="0"
+                                                VerticalOptions="Center">
+
+                                                <Border.StrokeShape>
+                                                    <RoundRectangle CornerRadius="5" />
+                                                </Border.StrokeShape>
+
+                                                <Border.Triggers>
+
+                                                    <DataTrigger
+                                                        Binding="{Binding IsActive}"
+                                                        TargetType="Border"
+                                                        Value="False">
+
+                                                        <Setter Property="BackgroundColor" Value="#20242A" />
+
+                                                    </DataTrigger>
+
+                                                </Border.Triggers>
+
+                                                <Label
+                                                    FontAttributes="Bold"
+                                                    FontFamily="OpenSansSemibold"
+                                                    FontSize="10"
+                                                    Text="ACTIVA"
+                                                    TextColor="#27B37E">
+
+                                                    <Label.Triggers>
+
+                                                        <DataTrigger
+                                                            Binding="{Binding IsActive}"
+                                                            TargetType="Label"
+                                                            Value="False">
+
+                                                            <Setter Property="Text" Value="INACTIVA" />
+                                                            <Setter Property="TextColor" Value="#929AA3" />
+
+                                                        </DataTrigger>
+
+                                                    </Label.Triggers>
+
+                                                </Label>
+
+                                            </Border>
+
+                                        </HorizontalStackLayout>
+
+                                        <Label
+                                            FontFamily="OpenSansRegular"
+                                            FontSize="11"
+                                            Text="{Binding CreatedAt, Converter={StaticResource UtcToLocalDateTimeConverter}, StringFormat='Registrada · {0:dd/MM/yyyy}'}"
+                                            TextColor="#929AA3" />
+
+                                    </VerticalStackLayout>
+
+                                    <!-- Editar -->
+                                    <Border
+                                        Grid.Column="1"
+                                        BackgroundColor="#1C2126"
+                                        HeightRequest="48"
+                                        IsEnabled="{Binding Source={x:Reference CompaniesPageRoot}, Path=BindingContext.IsNotBusy}"
+                                        SemanticProperties.Description="Editar empresa"
+                                        StrokeThickness="0"
+                                        VerticalOptions="Center"
+                                        WidthRequest="48">
+
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="7" />
+                                        </Border.StrokeShape>
+
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                CommandParameter="{Binding .}"
+                                                Tapped="OnEditCompanyTapped" />
+                                        </Border.GestureRecognizers>
+
+                                        <Path
+                                            Margin="13"
+                                            Aspect="Uniform"
+                                            Data="M4,16.5 V20 H7.5 L18,9.5 L14.5,6 Z M13,7.5 L16.5,11"
+                                            Stroke="#B8C0C9"
+                                            StrokeLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            StrokeThickness="1.8" />
+
+                                    </Border>
+
+                                    <!-- Activar/desactivar -->
+                                    <Border
+                                        Grid.Column="2"
+                                        BackgroundColor="#A91E36"
+                                        HeightRequest="48"
+                                        IsEnabled="{Binding Source={x:Reference CompaniesPageRoot}, Path=BindingContext.IsNotBusy}"
+                                        SemanticProperties.Description="Cambiar estado de la empresa"
+                                        StrokeThickness="0"
+                                        VerticalOptions="Center"
+                                        WidthRequest="48">
+
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="7" />
+                                        </Border.StrokeShape>
+
+                                        <Border.Triggers>
+
+                                            <DataTrigger
+                                                Binding="{Binding IsActive}"
+                                                TargetType="Border"
+                                                Value="False">
+
+                                                <Setter Property="BackgroundColor" Value="#167553" />
+
+                                            </DataTrigger>
+
+                                        </Border.Triggers>
+
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                CommandParameter="{Binding .}"
+                                                Tapped="OnToggleCompanyStatusTapped" />
+                                        </Border.GestureRecognizers>
+
+                                        <Path
+                                            Margin="12"
+                                            Aspect="Uniform"
+                                            Data="M2,12 C5,7 8,5 12,5 C16,5 19,7 22,12 C19,17 16,19 12,19 C8,19 5,17 2,12 M9,12 A3,3 0 1 0 15,12 A3,3 0 1 0 9,12 M3,3 L21,21"
+                                            Stroke="#FFFFFF"
+                                            StrokeLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            StrokeThickness="1.8">
+
+                                            <Path.Triggers>
+
+                                                <DataTrigger
+                                                    Binding="{Binding IsActive}"
+                                                    TargetType="Path"
+                                                    Value="False">
+
+                                                    <Setter
+                                                        Property="Data"
+                                                        Value="M2,12 C5,7 8,5 12,5 C16,5 19,7 22,12 C19,17 16,19 12,19 C8,19 5,17 2,12 M9,12 A3,3 0 1 0 15,12 A3,3 0 1 0 9,12" />
+
+                                                </DataTrigger>
+
+                                            </Path.Triggers>
+
+                                        </Path>
+
+                                    </Border>
+
+                                </Grid>
+
+                            </Border>
+
+                        </DataTemplate>
+
+                    </BindableLayout.ItemTemplate>
+
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <!-- Formulario inferior -->
+        <Grid
+            BackgroundColor="Transparent"
+            IsVisible="{Binding IsFormVisible}">
+
+            <BoxView BackgroundColor="#B8000000">
+
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFormScrimTapped" />
+                </BoxView.GestureRecognizers>
+
+            </BoxView>
+
+            <Border
+                x:Name="CompanyFormSheet"
+                Padding="20,20,20,24"
+                BackgroundColor="#1B2025"
+                HorizontalOptions="Center"
+                MaximumHeightRequest="560"
+                MaximumWidthRequest="390"
+                Stroke="#30363D"
+                StrokeThickness="1"
+                VerticalOptions="End"
+                WidthRequest="390">
+
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="18,18,0,0" />
+                </Border.StrokeShape>
+
+                <ScrollView
+                    HorizontalScrollBarVisibility="Never"
+                    VerticalScrollBarVisibility="Never">
+
+                    <VerticalStackLayout Spacing="0">
+
+                        <Grid
+                            ColumnDefinitions="*,40"
+                            ColumnSpacing="12">
+
+                            <VerticalStackLayout
+                                Grid.Column="0"
+                                Spacing="3">
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="20"
+                                    Text="{Binding FormTitle}"
+                                    TextColor="#F4F6F8" />
+
+                                <Label
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="11"
+                                    Text="{Binding FormDescription}"
+                                    TextColor="#929AA3" />
+
+                            </VerticalStackLayout>
+
+                            <Border
+                                Grid.Column="1"
+                                BackgroundColor="Transparent"
+                                HeightRequest="40"
+                                IsEnabled="{Binding IsNotBusy}"
+                                SemanticProperties.Description="Cerrar formulario"
+                                StrokeThickness="0"
+                                WidthRequest="40">
+
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCloseFormTapped" />
+                                </Border.GestureRecognizers>
+
+                                <Path
+                                    Margin="11"
+                                    Aspect="Uniform"
+                                    Data="M5,5 L19,19 M19,5 L5,19"
+                                    Stroke="#A7AEB7"
+                                    StrokeLineCap="Round"
+                                    StrokeThickness="2" />
+
+                            </Border>
+
+                        </Grid>
+
+                        <!-- Nombre -->
+                        <VerticalStackLayout
+                            Margin="0,22,0,0"
+                            Spacing="7">
+
+                            <Label
+                                Style="{StaticResource CompanyFieldLabel}"
+                                Text="NOMBRE DE LA EMPRESA *" />
+
+                            <Border Style="{StaticResource CompanyInputBorder}">
+
+                                <Entry
+                                    BackgroundColor="Transparent"
+                                    ClearButtonVisibility="WhileEditing"
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="15"
+                                    HandlerChanged="OnSearchEntryHandlerChanged"
+                                    IsEnabled="{Binding IsNotBusy}"
+                                    Placeholder="Ejemplo: Europcar"
+                                    PlaceholderColor="#69717B"
+                                    ReturnCommand="{Binding SaveCompanyCommand}"
+                                    ReturnType="Done"
+                                    Text="{Binding CompanyName}"
+                                    TextColor="#F4F6F8" />
+
+                            </Border>
+
+                        </VerticalStackLayout>
+
+                        <!-- Estado -->
+                        <Grid
+                            Margin="0,18,0,0"
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="16">
+
+                            <VerticalStackLayout
+                                Grid.Column="0"
+                                Spacing="2"
+                                VerticalOptions="Center">
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="14"
+                                    Text="Estado de actividad"
+                                    TextColor="#F4F6F8" />
+
+                                <Label
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="10"
+                                    Text="Las empresas inactivas no aparecen en registros nuevos."
+                                    TextColor="#929AA3" />
+
+                            </VerticalStackLayout>
+
+                            <Switch
+                                Grid.Column="1"
+                                IsEnabled="{Binding IsNotBusy}"
+                                IsToggled="{Binding FormIsActive}"
+                                OnColor="#27B37E"
+                                ThumbColor="#F4F6F8"
+                                VerticalOptions="Center" />
+
+                        </Grid>
+
+                        <!-- Mensaje dentro del formulario -->
+                        <Border
+                            Margin="0,16,0,0"
+                            IsVisible="{Binding HasMessage}"
+                            Style="{StaticResource CompanyMessageBorder}">
+
+                            <Label
+                                Style="{StaticResource CompanyMessageText}"
+                                Text="{Binding Message}" />
+
+                        </Border>
+
+                        <Button
+                            Margin="0,20,0,0"
+                            BackgroundColor="#D52B43"
+                            Command="{Binding SaveCompanyCommand}"
+                            CornerRadius="7"
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="15"
+                            HeightRequest="56"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Text="{Binding SaveButtonText}"
+                            TextColor="#FFFFFF" />
+
+                        <Button
+                            Margin="0,10,0,0"
+                            BackgroundColor="Transparent"
+                            BorderColor="#343B43"
+                            BorderWidth="1"
+                            Command="{Binding CancelFormCommand}"
+                            CornerRadius="7"
+                            FontFamily="OpenSansRegular"
+                            FontSize="14"
+                            HeightRequest="50"
+                            IsEnabled="{Binding IsNotBusy}"
+                            Text="Cancelar"
+                            TextColor="#C5CBD2" />
+
+                    </VerticalStackLayout>
+
+                </ScrollView>
+
+            </Border>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

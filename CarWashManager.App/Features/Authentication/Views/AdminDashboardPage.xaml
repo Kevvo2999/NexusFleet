@@ -1,0 +1,989 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="CarWashManager.App.Features.Authentication.Views.AdminDashboardPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewModels="clr-namespace:CarWashManager.App.Features.Authentication.ViewModels"
+    x:DataType="viewModels:AdminDashboardViewModel"
+    BackgroundColor="#0B0D0F"
+    NavigationPage.HasNavigationBar="False"
+    SafeAreaEdges="All"
+    Shell.NavBarIsVisible="False"
+    Title="Panel principal">
+
+    <ContentPage.Resources>
+
+        <Style
+            x:Key="DashboardSectionTitle"
+            TargetType="Label">
+
+            <Setter
+                Property="FontAttributes"
+                Value="Bold" />
+
+            <Setter
+                Property="FontFamily"
+                Value="OpenSansSemibold" />
+
+            <Setter
+                Property="FontSize"
+                Value="12" />
+
+            <Setter
+                Property="TextColor"
+                Value="#929AA3" />
+
+        </Style>
+
+        <Style
+            x:Key="DashboardSurfaceCard"
+            TargetType="Border">
+
+            <Setter
+                Property="BackgroundColor"
+                Value="#15191D" />
+
+            <Setter
+                Property="Stroke"
+                Value="#252B31" />
+
+            <Setter
+                Property="StrokeThickness"
+                Value="1" />
+
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="6" />
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <Style
+            x:Key="DashboardModuleTitle"
+            TargetType="Label">
+
+            <Setter
+                Property="FontAttributes"
+                Value="Bold" />
+
+            <Setter
+                Property="FontFamily"
+                Value="OpenSansSemibold" />
+
+            <Setter
+                Property="FontSize"
+                Value="16" />
+
+            <Setter
+                Property="LineBreakMode"
+                Value="TailTruncation" />
+
+            <Setter
+                Property="MaxLines"
+                Value="1" />
+
+            <Setter
+                Property="TextColor"
+                Value="#F4F6F8" />
+
+        </Style>
+
+        <Style
+            x:Key="DashboardModuleDescription"
+            TargetType="Label">
+
+            <Setter
+                Property="FontFamily"
+                Value="OpenSansRegular" />
+
+            <Setter
+                Property="FontSize"
+                Value="11" />
+
+            <Setter
+                Property="LineBreakMode"
+                Value="TailTruncation" />
+
+            <Setter
+                Property="MaxLines"
+                Value="1" />
+
+            <Setter
+                Property="TextColor"
+                Value="#929AA3" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid
+        BackgroundColor="#0B0D0F"
+        RowDefinitions="*,72">
+
+        <RefreshView
+            Grid.Row="0"
+            Command="{Binding RefreshCommand}"
+            IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+
+            <ScrollView
+                HorizontalScrollBarVisibility="Never"
+                VerticalScrollBarVisibility="Never">
+
+                <VerticalStackLayout
+                    x:Name="DashboardContent"
+                    Padding="16,18,16,28"
+                    HorizontalOptions="Center"
+                    MaximumWidthRequest="390"
+                    Spacing="0"
+                    WidthRequest="390">
+
+                    <!-- Cabecera -->
+                    <Grid
+                        ColumnDefinitions="*,44"
+                        ColumnSpacing="12">
+
+                        <VerticalStackLayout
+                            Grid.Column="0"
+                            Spacing="2"
+                            VerticalOptions="Center">
+
+                            <Label
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="22"
+                                LineBreakMode="TailTruncation"
+                                MaxLines="1"
+                                Text="{Binding AdministratorName}"
+                                TextColor="#F4F6F8" />
+
+                            <Label
+                                FontFamily="OpenSansRegular"
+                                FontSize="13"
+                                LineBreakMode="TailTruncation"
+                                MaxLines="1"
+                                Text="{Binding AdministratorSubtitle}"
+                                TextColor="#929AA3" />
+
+                        </VerticalStackLayout>
+
+                        <Border
+                            Grid.Column="1"
+                            BackgroundColor="#15191D"
+                            HeightRequest="36"
+                            HorizontalOptions="End"
+                            Stroke="#252B31"
+                            StrokeThickness="1"
+                            VerticalOptions="Center"
+                            WidthRequest="36">
+
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="5" />
+                            </Border.StrokeShape>
+
+                            <Path
+                                Margin="7"
+                                Aspect="Uniform"
+                                Data="M2,14 H7 L10,5 L15,21 L19,11 H24"
+                                Stroke="#E13650"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="2.2" />
+
+                        </Border>
+
+                    </Grid>
+
+                    <BoxView
+                        Margin="0,16,0,0"
+                        BackgroundColor="#252B31"
+                        HeightRequest="1" />
+
+                    <!-- Error de sincronización -->
+                    <Border
+                        Margin="0,12,0,0"
+                        Padding="10,8"
+                        BackgroundColor="#281B1114"
+                        IsVisible="{Binding HasMessage}"
+                        Stroke="#66402831"
+                        StrokeThickness="1">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="5" />
+                        </Border.StrokeShape>
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="11"
+                            LineBreakMode="WordWrap"
+                            Text="{Binding Message}"
+                            TextColor="#F28B9C" />
+
+                    </Border>
+
+                    <!-- Resumen -->
+                    <Grid
+                        Margin="0,18,0,0"
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="10">
+
+                        <Label
+                            Grid.Column="0"
+                            Style="{StaticResource DashboardSectionTitle}"
+                            Text="RESUMEN OPERATIVO DIARIO"
+                            VerticalOptions="Center" />
+
+                        <ActivityIndicator
+                            Grid.Column="1"
+                            Color="#C62B3F"
+                            HeightRequest="18"
+                            IsRunning="{Binding IsLoading}"
+                            IsVisible="{Binding IsLoading}"
+                            WidthRequest="18" />
+
+                    </Grid>
+
+                    <Grid
+                        Margin="0,12,0,0"
+                        ColumnDefinitions="*,*,*"
+                        ColumnSpacing="8">
+
+                        <!-- Registrados -->
+                        <Border
+                            Grid.Column="0"
+                            Padding="11,10"
+                            HeightRequest="68"
+                            Style="{StaticResource DashboardSurfaceCard}">
+
+                            <VerticalStackLayout Spacing="2">
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="9"
+                                    LineBreakMode="NoWrap"
+                                    Text="REGISTRADOS HOY"
+                                    TextColor="#929AA3" />
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="25"
+                                    Text="{Binding RegisteredTodayText}"
+                                    TextColor="#F4F6F8" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <!-- Entregados -->
+                        <Border
+                            Grid.Column="1"
+                            Padding="11,10"
+                            HeightRequest="68"
+                            Style="{StaticResource DashboardSurfaceCard}">
+
+                            <VerticalStackLayout Spacing="2">
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="9"
+                                    LineBreakMode="NoWrap"
+                                    Text="ENTREGADOS HOY"
+                                    TextColor="#929AA3" />
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="25"
+                                    Text="{Binding DeliveredTodayText}"
+                                    TextColor="#2DBE85" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <!-- Pendientes -->
+                        <Border
+                            Grid.Column="2"
+                            Padding="11,10"
+                            HeightRequest="68"
+                            Style="{StaticResource DashboardSurfaceCard}">
+
+                            <VerticalStackLayout Spacing="2">
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="9"
+                                    LineBreakMode="NoWrap"
+                                    Text="PENDIENTES"
+                                    TextColor="#929AA3" />
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="25"
+                                    Text="{Binding PendingText}"
+                                    TextColor="#F0A32F" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </Grid>
+
+                    <!-- Módulos -->
+                    <Label
+                        Margin="0,18,0,0"
+                        Style="{StaticResource DashboardSectionTitle}"
+                        Text="MÓDULOS DE TRABAJO" />
+
+                    <!-- Registrar vehículo -->
+                    <Border
+                        Margin="0,12,0,0"
+                        Padding="14,10"
+                        BackgroundColor="#B4213A"
+                        HeightRequest="72"
+                        SemanticProperties.Description="Abrir el registro de vehículos"
+                        Stroke="#DE3852"
+                        StrokeThickness="1">
+
+                        <Border.GestureRecognizers>
+
+                            <TapGestureRecognizer
+                                Tapped="OnRegisterWorkClicked" />
+
+                        </Border.GestureRecognizers>
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="6" />
+                        </Border.StrokeShape>
+
+                        <Grid
+                            ColumnDefinitions="44,*,18"
+                            ColumnSpacing="12">
+
+                            <Border
+                                Grid.Column="0"
+                                BackgroundColor="#D32D46"
+                                HeightRequest="40"
+                                StrokeThickness="0"
+                                VerticalOptions="Center"
+                                WidthRequest="40">
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="5" />
+                                </Border.StrokeShape>
+
+                                <Label
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="31"
+                                    HorizontalTextAlignment="Center"
+                                    Text="+"
+                                    TextColor="#FFFFFF"
+                                    VerticalTextAlignment="Center" />
+
+                            </Border>
+
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="1"
+                                VerticalOptions="Center">
+
+                                <Label
+                                    Style="{StaticResource DashboardModuleTitle}"
+                                    Text="Registrar Vehículo" />
+
+                                <Label
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="12"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1"
+                                    Text="Alta de lavado y preparación"
+                                    TextColor="#E8C4CA" />
+
+                            </VerticalStackLayout>
+
+                            <Label
+                                Grid.Column="2"
+                                FontFamily="OpenSansRegular"
+                                FontSize="29"
+                                Text="›"
+                                TextColor="#FFFFFF"
+                                VerticalTextAlignment="Center" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <!-- Entregas pendientes -->
+                    <Border
+                        Margin="0,10,0,0"
+                        Padding="14,10"
+                        HeightRequest="82"
+                        SemanticProperties.Description="Abrir entregas pendientes"
+                        Style="{StaticResource DashboardSurfaceCard}">
+
+                        <Border.GestureRecognizers>
+
+                            <TapGestureRecognizer
+                                Tapped="OnPendingDeliveriesClicked" />
+
+                        </Border.GestureRecognizers>
+
+                        <Grid
+                            ColumnDefinitions="44,*,18"
+                            ColumnSpacing="12">
+
+                            <Border
+                                Grid.Column="0"
+                                BackgroundColor="#1C2126"
+                                HeightRequest="40"
+                                StrokeThickness="0"
+                                VerticalOptions="Center"
+                                WidthRequest="40">
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="5" />
+                                </Border.StrokeShape>
+
+                                <Grid
+                                    HeightRequest="24"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center"
+                                    WidthRequest="24">
+
+                                    <Ellipse
+                                        Stroke="#F0A32F"
+                                        StrokeThickness="2" />
+
+                                    <Path
+                                        Margin="5"
+                                        Aspect="Uniform"
+                                        Data="M12,5 V12 L17,15"
+                                        Stroke="#F0A32F"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="2" />
+
+                                </Grid>
+
+                            </Border>
+
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="3"
+                                VerticalOptions="Center">
+
+                                <Label
+                                    Style="{StaticResource DashboardModuleTitle}"
+                                    Text="Entregas Pendientes" />
+
+                                <Grid
+                                    ColumnDefinitions="*,Auto"
+                                    ColumnSpacing="6">
+
+                                    <Label
+                                        Grid.Column="0"
+                                        Style="{StaticResource DashboardModuleDescription}"
+                                        Text="Listos para entrega"
+                                        VerticalOptions="Center" />
+
+                                    <Border
+                                        Grid.Column="1"
+                                        Padding="8,3"
+                                        BackgroundColor="#F0A32F"
+                                        StrokeThickness="0">
+
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12" />
+                                        </Border.StrokeShape>
+
+                                        <Label
+                                            FontAttributes="Bold"
+                                            FontFamily="OpenSansSemibold"
+                                            FontSize="9"
+                                            LineBreakMode="NoWrap"
+                                            Text="{Binding PendingBadgeText}"
+                                            TextColor="#0B0D0F" />
+
+                                    </Border>
+
+                                </Grid>
+
+                            </VerticalStackLayout>
+
+                            <Label
+                                Grid.Column="2"
+                                FontFamily="OpenSansRegular"
+                                FontSize="29"
+                                Text="›"
+                                TextColor="#929AA3"
+                                VerticalTextAlignment="Center" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <!-- Historial -->
+                    <Border
+                        Margin="0,10,0,0"
+                        Padding="14,10"
+                        HeightRequest="72"
+                        SemanticProperties.Description="Abrir el historial de trabajos"
+                        Style="{StaticResource DashboardSurfaceCard}">
+
+                        <Border.GestureRecognizers>
+
+                            <TapGestureRecognizer
+                                Tapped="OnWorkHistoryClicked" />
+
+                        </Border.GestureRecognizers>
+
+                        <Grid
+                            ColumnDefinitions="44,*,18"
+                            ColumnSpacing="12">
+
+                            <Border
+                                Grid.Column="0"
+                                BackgroundColor="#1C2126"
+                                HeightRequest="40"
+                                StrokeThickness="0"
+                                VerticalOptions="Center"
+                                WidthRequest="40">
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="5" />
+                                </Border.StrokeShape>
+
+                                <Path
+                                    Margin="10,8"
+                                    Aspect="Uniform"
+                                    Data="M6,3 H15 L19,7 V21 H6 Z M15,3 V7 H19 M9,11 H16 M9,15 H16 M9,19 H14"
+                                    Stroke="#B7BEC6"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeThickness="1.8" />
+
+                            </Border>
+
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="1"
+                                VerticalOptions="Center">
+
+                                <Label
+                                    Style="{StaticResource DashboardModuleTitle}"
+                                    Text="Historial de Trabajos" />
+
+                                <Label
+                                    Style="{StaticResource DashboardModuleDescription}"
+                                    Text="Auditoría, filtros y reportes" />
+
+                            </VerticalStackLayout>
+
+                            <Label
+                                Grid.Column="2"
+                                FontFamily="OpenSansRegular"
+                                FontSize="29"
+                                Text="›"
+                                TextColor="#929AA3"
+                                VerticalTextAlignment="Center" />
+
+                        </Grid>
+
+                    </Border>
+
+                    <!-- Administración -->
+                    <Label
+                        Margin="0,18,0,0"
+                        FontAttributes="Bold"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="12"
+                        Text="PANEL DE CONTROL (ADMIN)"
+                        TextColor="#E13650" />
+
+                    <!-- Último inicio de la cuenta operativa -->
+                    <Border
+                        Margin="0,12,0,0"
+                        Padding="14,10"
+                        HeightRequest="68"
+                        Style="{StaticResource DashboardSurfaceCard}">
+
+                        <Grid
+                            ColumnDefinitions="40,*"
+                            ColumnSpacing="12">
+
+                            <Border
+                                Grid.Column="0"
+                                BackgroundColor="#1C2126"
+                                HeightRequest="38"
+                                Stroke="#343B42"
+                                StrokeThickness="1"
+                                VerticalOptions="Center"
+                                WidthRequest="38">
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="5" />
+                                </Border.StrokeShape>
+
+                                <Grid
+                                    HeightRequest="22"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center"
+                                    WidthRequest="22">
+
+                                    <Ellipse
+                                        Stroke="#E13650"
+                                        StrokeThickness="1.8" />
+
+                                    <Path
+                                        Margin="5"
+                                        Aspect="Uniform"
+                                        Data="M12,5 V12 L16,15"
+                                        Stroke="#E13650"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="2" />
+
+                                </Grid>
+
+                            </Border>
+
+                            <VerticalStackLayout
+                                Grid.Column="1"
+                                Spacing="2"
+                                VerticalOptions="Center">
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="13"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1"
+                                    Text="{Binding OperatorSessionTitle}"
+                                    TextColor="#F4F6F8" />
+
+                                <Label
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="11"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1"
+                                    Text="{Binding OperatorSessionText}"
+                                    TextColor="#929AA3" />
+
+                            </VerticalStackLayout>
+
+                        </Grid>
+
+                    </Border>
+
+                    <Grid
+                        Margin="0,12,0,0"
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="10">
+
+                        <!-- Empresas -->
+                        <Border
+                            Grid.Column="0"
+                            Padding="14"
+                            HeightRequest="108"
+                            SemanticProperties.Description="Administrar empresas"
+                            Style="{StaticResource DashboardSurfaceCard}">
+
+                            <Border.GestureRecognizers>
+
+                                <TapGestureRecognizer
+                                    Tapped="OnCompaniesClicked" />
+
+                            </Border.GestureRecognizers>
+
+                            <VerticalStackLayout Spacing="5">
+
+                                <Grid
+                                    HeightRequest="26"
+                                    HorizontalOptions="Start"
+                                    WidthRequest="28">
+
+                                    <Path
+                                        Aspect="Uniform"
+                                        Data="M4,8 H20 V20 H4 Z M9,8 V5 H15 V8 M8,8 V20 M16,8 V20"
+                                        Stroke="#B7BEC6"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.8" />
+
+                                </Grid>
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="15"
+                                    Text="Empresas"
+                                    TextColor="#F4F6F8" />
+
+                                <Label
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="12"
+                                    Text="{Binding ActiveCompaniesText}"
+                                    TextColor="#929AA3" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                        <!-- Trabajadores -->
+                        <Border
+                            Grid.Column="1"
+                            Padding="14"
+                            HeightRequest="108"
+                            SemanticProperties.Description="Administrar trabajadores"
+                            Style="{StaticResource DashboardSurfaceCard}">
+
+                            <Border.GestureRecognizers>
+
+                                <TapGestureRecognizer
+                                    Tapped="OnWorkersClicked" />
+
+                            </Border.GestureRecognizers>
+
+                            <VerticalStackLayout Spacing="5">
+
+                                <Grid
+                                    HeightRequest="26"
+                                    HorizontalOptions="Start"
+                                    WidthRequest="30">
+
+                                    <Path
+                                        Aspect="Uniform"
+                                        Data="M9,12 A4,4 0 1 0 9,4 A4,4 0 0 0 9,12 M3,21 V19 C3,15.7 5.7,14 9,14 C12.3,14 15,15.7 15,19 V21 M18,5 A3,3 0 1 1 18,11 M18,14 C21,14 23,15.7 23,19 V21"
+                                        Stroke="#B7BEC6"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.8" />
+
+                                </Grid>
+
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontFamily="OpenSansSemibold"
+                                    FontSize="15"
+                                    Text="Trabajadores"
+                                    TextColor="#F4F6F8" />
+
+                                <Label
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="12"
+                                    Text="{Binding ActiveWorkersText}"
+                                    TextColor="#929AA3" />
+
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </Grid>
+
+                    <!-- Cerrar sesión -->
+                    <Button
+                        Margin="0,16,0,0"
+                        BackgroundColor="Transparent"
+                        BorderColor="#56303A"
+                        BorderWidth="1"
+                        Clicked="OnLogoutClicked"
+                        CornerRadius="6"
+                        FontAttributes="Bold"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="12"
+                        HeightRequest="44"
+                        MinimumHeightRequest="44"
+                        Text="Cerrar sesión"
+                        TextColor="#E35B70" />
+
+                </VerticalStackLayout>
+
+            </ScrollView>
+
+        </RefreshView>
+
+        <!-- Navegación inferior -->
+        <Grid
+            Grid.Row="1"
+            BackgroundColor="#15191D"
+            RowDefinitions="1,*">
+
+            <BoxView
+                Grid.Row="0"
+                BackgroundColor="#252B31" />
+
+            <Grid
+                x:Name="BottomNavigation"
+                Grid.Row="1"
+                ColumnDefinitions="*,*,*,*"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="390"
+                WidthRequest="390">
+
+                <!-- Inicio -->
+                <VerticalStackLayout
+                    Grid.Column="0"
+                    HorizontalOptions="Center"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Path
+                            Aspect="Uniform"
+                            Data="M3,11 L12,3 L21,11 V21 H15 V14 H9 V21 H3 Z"
+                            Stroke="#E13650"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontAttributes="Bold"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="10"
+                        Text="Inicio"
+                        TextColor="#F4F6F8" />
+
+                </VerticalStackLayout>
+
+                <!-- Registrar -->
+                <VerticalStackLayout
+                    Grid.Column="1"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Registrar vehículo"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+
+                        <TapGestureRecognizer
+                            Tapped="OnRegisterWorkClicked" />
+
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Ellipse
+                            Stroke="#929AA3"
+                            StrokeThickness="2" />
+
+                        <Path
+                            Margin="6"
+                            Aspect="Uniform"
+                            Data="M12,5 V19 M5,12 H19"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Registrar"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+                <!-- Entregas -->
+                <VerticalStackLayout
+                    Grid.Column="2"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Ver entregas pendientes"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+
+                        <TapGestureRecognizer
+                            Tapped="OnPendingDeliveriesClicked" />
+
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Ellipse
+                            Stroke="#929AA3"
+                            StrokeThickness="2" />
+
+                        <Path
+                            Margin="5"
+                            Aspect="Uniform"
+                            Data="M12,5 V12 L17,15"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Entregas"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+                <!-- Historial -->
+                <VerticalStackLayout
+                    Grid.Column="3"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Abrir historial"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+
+                        <TapGestureRecognizer
+                            Tapped="OnWorkHistoryClicked" />
+
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Path
+                            Aspect="Uniform"
+                            Data="M6,3 H15 L19,7 V21 H6 Z M15,3 V7 H19 M9,11 H16 M9,15 H16 M9,19 H14"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="1.8" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Historial"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

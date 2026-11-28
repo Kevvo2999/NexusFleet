@@ -1,0 +1,614 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="CarWashManager.App.Features.Authentication.Views.LoginPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:CarWashManager.App.Core.Converters"
+    xmlns:viewModels="clr-namespace:CarWashManager.App.Features.Authentication.ViewModels"
+    x:DataType="viewModels:LoginViewModel"
+    BackgroundColor="#0B0D0F"
+    NavigationPage.HasNavigationBar="False"
+    SafeAreaEdges="All"
+    Shell.NavBarIsVisible="False"
+    Title="Iniciar sesión">
+
+    <ContentPage.Resources>
+
+        <converters:InvertedBoolConverter
+            x:Key="InvertedBoolConverter" />
+
+        <Style
+            x:Key="FigmaFieldLabel"
+            TargetType="Label">
+
+            <Setter
+                Property="FontAttributes"
+                Value="Bold" />
+
+            <Setter
+                Property="FontFamily"
+                Value="OpenSansSemibold" />
+
+            <Setter
+                Property="FontSize"
+                Value="12" />
+
+            <Setter
+                Property="HeightRequest"
+                Value="28" />
+
+            <Setter
+                Property="TextColor"
+                Value="#929AA3" />
+
+            <Setter
+                Property="VerticalTextAlignment"
+                Value="Center" />
+
+        </Style>
+
+        <Style
+            x:Key="FigmaFieldBorder"
+            TargetType="Border">
+
+            <Setter
+                Property="BackgroundColor"
+                Value="#15191D" />
+
+            <Setter
+                Property="HeightRequest"
+                Value="48" />
+
+            <Setter
+                Property="MinimumHeightRequest"
+                Value="48" />
+
+            <Setter
+                Property="Padding"
+                Value="15,0" />
+
+            <Setter
+                Property="Stroke"
+                Value="#252B31" />
+
+            <Setter
+                Property="StrokeThickness"
+                Value="1" />
+
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="6" />
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <Style
+            x:Key="FigmaEntry"
+            TargetType="Entry">
+
+            <Setter
+                Property="BackgroundColor"
+                Value="Transparent" />
+
+            <Setter
+                Property="FontFamily"
+                Value="OpenSansRegular" />
+
+            <Setter
+                Property="FontSize"
+                Value="14" />
+
+            <Setter
+                Property="MinimumHeightRequest"
+                Value="46" />
+
+            <Setter
+                Property="PlaceholderColor"
+                Value="#65707A" />
+
+            <Setter
+                Property="TextColor"
+                Value="#F4F6F8" />
+
+            <Setter
+                Property="VerticalOptions"
+                Value="Center" />
+
+        </Style>
+
+        <Style
+            x:Key="FigmaLoginButton"
+            TargetType="Button">
+
+            <Setter
+                Property="BackgroundColor"
+                Value="#C62B3F" />
+
+            <Setter
+                Property="BorderColor"
+                Value="Transparent" />
+
+            <Setter
+                Property="BorderWidth"
+                Value="0" />
+
+            <Setter
+                Property="CornerRadius"
+                Value="6" />
+
+            <Setter
+                Property="FontAttributes"
+                Value="Bold" />
+
+            <Setter
+                Property="FontFamily"
+                Value="OpenSansSemibold" />
+
+            <Setter
+                Property="FontSize"
+                Value="15" />
+
+            <Setter
+                Property="HeightRequest"
+                Value="48" />
+
+            <Setter
+                Property="MinimumHeightRequest"
+                Value="48" />
+
+            <Setter
+                Property="Padding"
+                Value="0" />
+
+            <Setter
+                Property="TextColor"
+                Value="#FFFFFF" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid
+        BackgroundColor="#0B0D0F"
+        RowDefinitions="*,Auto">
+
+        <ScrollView
+            Grid.Row="0"
+            HorizontalScrollBarVisibility="Never"
+            VerticalScrollBarVisibility="Never">
+
+            <VerticalStackLayout
+                x:Name="LoginContent"
+                Padding="24,0"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="390"
+                Spacing="0"
+                WidthRequest="390">
+
+                <Grid
+                    x:Name="TopSpacer"
+                    HeightRequest="72" />
+
+                <Image
+                    Aspect="AspectFill"
+                    HeightRequest="72"
+                    HorizontalOptions="Center"
+                    Source="nexus_mark_transparent.png"
+                    WidthRequest="96" />
+
+                <Label
+                    Margin="0,6,0,0"
+                    FontAttributes="Bold"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="21"
+                    HeightRequest="40"
+                    HorizontalTextAlignment="Center"
+                    Text="NEXUS AUTOMOTIVE"
+                    TextColor="#F4F6F8"
+                    VerticalTextAlignment="Center" />
+
+                <Label
+                    Margin="0,8,0,0"
+                    FontAttributes="Bold"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="18"
+                    HeightRequest="40"
+                    Text="Inicio de Sesión"
+                    TextColor="#F4F6F8"
+                    VerticalTextAlignment="Center" />
+
+                <Label
+                    Margin="0,1,0,0"
+                    Style="{StaticResource FigmaFieldLabel}"
+                    Text="CORREO ELECTRÓNICO" />
+
+                <Border
+                    Style="{StaticResource FigmaFieldBorder}">
+
+                    <Entry
+                        HandlerChanged="OnEntryHandlerChanged"
+                        Keyboard="Email"
+                        Placeholder="nombre@correo.com"
+                        ReturnType="Next"
+                        Style="{StaticResource FigmaEntry}"
+                        Text="{Binding Email}" />
+
+                </Border>
+
+                <Label
+                    Margin="0,9,0,0"
+                    FontAttributes="Bold"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="12"
+                    HeightRequest="28"
+                    Text="CONTRASEÑA (INCORRECTA)"
+                    TextColor="#EF4055"
+                    VerticalTextAlignment="Center">
+
+                    <Label.Triggers>
+
+                        <DataTrigger
+                            Binding="{Binding Message}"
+                            TargetType="Label"
+                            Value="">
+
+                            <Setter
+                                Property="Text"
+                                Value="CONTRASEÑA" />
+
+                            <Setter
+                                Property="TextColor"
+                                Value="#929AA3" />
+
+                        </DataTrigger>
+
+                        <DataTrigger
+                            Binding="{Binding Message}"
+                            TargetType="Label"
+                            Value="{x:Null}">
+
+                            <Setter
+                                Property="Text"
+                                Value="CONTRASEÑA" />
+
+                            <Setter
+                                Property="TextColor"
+                                Value="#929AA3" />
+
+                        </DataTrigger>
+
+                    </Label.Triggers>
+
+                </Label>
+
+                <Border
+                    Padding="15,0,8,0"
+                    Stroke="#EF4055"
+                    Style="{StaticResource FigmaFieldBorder}">
+
+                    <Border.Triggers>
+
+                        <DataTrigger
+                            Binding="{Binding Message}"
+                            TargetType="Border"
+                            Value="">
+
+                            <Setter
+                                Property="Stroke"
+                                Value="#252B31" />
+
+                        </DataTrigger>
+
+                        <DataTrigger
+                            Binding="{Binding Message}"
+                            TargetType="Border"
+                            Value="{x:Null}">
+
+                            <Setter
+                                Property="Stroke"
+                                Value="#252B31" />
+
+                        </DataTrigger>
+
+                    </Border.Triggers>
+
+                    <Grid
+                        ColumnDefinitions="*,40">
+
+                        <Entry
+                            x:Name="PasswordEntry"
+                            Grid.Column="0"
+                            HandlerChanged="OnEntryHandlerChanged"
+                            IsPassword="True"
+                            Placeholder="Ingresa tu contraseña"
+                            ReturnType="Go"
+                            Style="{StaticResource FigmaEntry}"
+                            Text="{Binding Password}" />
+
+                        <Grid
+                            Grid.Column="1"
+                            HeightRequest="40"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            WidthRequest="40">
+
+                            <Grid.GestureRecognizers>
+
+                                <TapGestureRecognizer
+                                    Tapped="OnTogglePasswordVisibilityTapped" />
+
+                            </Grid.GestureRecognizers>
+
+                            <Grid
+                                x:Name="PasswordHiddenIcon"
+                                HeightRequest="24"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                WidthRequest="24">
+
+                                <Path
+                                    Data="M2,12 C4.5,7.5 7.7,5.5 12,5.5 C16.3,5.5 19.5,7.5 22,12 C19.5,16.5 16.3,18.5 12,18.5 C7.7,18.5 4.5,16.5 2,12 Z"
+                                    Stroke="#929AA3"
+                                    StrokeLineJoin="Round"
+                                    StrokeThickness="1.8" />
+
+                                <Ellipse
+                                    HeightRequest="5"
+                                    HorizontalOptions="Center"
+                                    Stroke="#929AA3"
+                                    StrokeThickness="1.8"
+                                    VerticalOptions="Center"
+                                    WidthRequest="5" />
+
+                                <Path
+                                    Data="M3,3 L21,21"
+                                    Stroke="#929AA3"
+                                    StrokeLineCap="Round"
+                                    StrokeThickness="2.2" />
+
+                            </Grid>
+
+                            <Grid
+                                x:Name="PasswordVisibleIcon"
+                                HeightRequest="24"
+                                HorizontalOptions="Center"
+                                IsVisible="False"
+                                VerticalOptions="Center"
+                                WidthRequest="24">
+
+                                <Path
+                                    Data="M2,12 C4.5,7.5 7.7,5.5 12,5.5 C16.3,5.5 19.5,7.5 22,12 C19.5,16.5 16.3,18.5 12,18.5 C7.7,18.5 4.5,16.5 2,12 Z"
+                                    Stroke="#929AA3"
+                                    StrokeLineJoin="Round"
+                                    StrokeThickness="1.8" />
+
+                                <Ellipse
+                                    HeightRequest="5"
+                                    HorizontalOptions="Center"
+                                    Stroke="#929AA3"
+                                    StrokeThickness="1.8"
+                                    VerticalOptions="Center"
+                                    WidthRequest="5" />
+
+                            </Grid>
+
+                        </Grid>
+
+                    </Grid>
+
+                </Border>
+
+                <Grid
+                    MinimumHeightRequest="37">
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="12"
+                        IsVisible="True"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding Message}"
+                        TextColor="#EF4055"
+                        VerticalTextAlignment="Center">
+
+                        <Label.Triggers>
+
+                            <DataTrigger
+                                Binding="{Binding Message}"
+                                TargetType="Label"
+                                Value="">
+
+                                <Setter
+                                    Property="IsVisible"
+                                    Value="False" />
+
+                            </DataTrigger>
+
+                            <DataTrigger
+                                Binding="{Binding Message}"
+                                TargetType="Label"
+                                Value="{x:Null}">
+
+                                <Setter
+                                    Property="IsVisible"
+                                    Value="False" />
+
+                            </DataTrigger>
+
+                        </Label.Triggers>
+
+                    </Label>
+
+                </Grid>
+
+                <Button
+                    Command="{Binding LoginCommand}"
+                    IsEnabled="{Binding IsBusy,
+                        Converter={StaticResource InvertedBoolConverter}}"
+                    Style="{StaticResource FigmaLoginButton}"
+                    Text="Iniciar sesión" />
+
+                <HorizontalStackLayout
+                    Margin="0,14,0,20"
+                    HorizontalOptions="Center"
+                    IsVisible="{Binding IsBusy}"
+                    Spacing="8">
+
+                    <ActivityIndicator
+                        Color="#C62B3F"
+                        HeightRequest="18"
+                        IsRunning="{Binding IsBusy}"
+                        VerticalOptions="Center"
+                        WidthRequest="18" />
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="11"
+                        Text="Validando credenciales..."
+                        TextColor="#929AA3"
+                        VerticalTextAlignment="Center" />
+
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <Grid
+            x:Name="FooterContainer"
+            Grid.Row="1"
+            HeightRequest="64"
+            Padding="24,8">
+
+            <Label
+                FontFamily="OpenSansRegular"
+                FontSize="12"
+                HorizontalOptions="Center"
+                HorizontalTextAlignment="Center"
+                MaximumWidthRequest="342"
+                Text="Nexus Terminal v1.0.0 · Sistema de gestión operativa"
+                TextColor="#929AA3"
+                VerticalOptions="Center"
+                VerticalTextAlignment="Center" />
+
+        </Grid>
+
+        <!-- Pantalla animada de arranque -->
+        <Grid
+            x:Name="StartupOverlay"
+            Grid.RowSpan="2"
+            BackgroundColor="#0B0D0F"
+            InputTransparent="False"
+            IsVisible="True"
+            Opacity="1"
+            ZIndex="100">
+
+            <Grid
+                x:Name="StartupContent"
+                Padding="24,32,24,40"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="390"
+                RowDefinitions="*,Auto"
+                WidthRequest="390">
+
+                <VerticalStackLayout
+                    x:Name="StartupBrand"
+                    Grid.Row="0"
+                    HorizontalOptions="Center"
+                    Opacity="0"
+                    Spacing="0"
+                    TranslationY="-24"
+                    VerticalOptions="Center">
+
+                    <Image
+                        x:Name="StartupLogo"
+                        Aspect="AspectFit"
+                        HeightRequest="142"
+                        HorizontalOptions="Center"
+                        Source="nexus_mark_transparent.png"
+                        WidthRequest="164" />
+
+                    <Label
+                        Margin="0,10,0,0"
+                        FontAttributes="Bold"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="21"
+                        HorizontalTextAlignment="Center"
+                        Text="NEXUS AUTOMOTIVE"
+                        TextColor="#F4F6F8" />
+
+                    <Grid
+                        Margin="0,5,0,0"
+                        ColumnDefinitions="34,Auto,34"
+                        ColumnSpacing="7"
+                        HorizontalOptions="Center">
+
+                        <BoxView
+                            Grid.Column="0"
+                            BackgroundColor="#D52B43"
+                            HeightRequest="1"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Center" />
+
+                        <Label
+                            Grid.Column="1"
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="8"
+                            Text="BY RJPG"
+                            TextColor="#929AA3"
+                            VerticalTextAlignment="Center" />
+
+                        <BoxView
+                            Grid.Column="2"
+                            BackgroundColor="#D52B43"
+                            HeightRequest="1"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Center" />
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+                <VerticalStackLayout
+                    x:Name="StartupBottom"
+                    Grid.Row="1"
+                    HorizontalOptions="Center"
+                    Spacing="10">
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="11"
+                        HorizontalTextAlignment="Center"
+                        Text="Gestión operativa de vehículos"
+                        TextColor="#929AA3" />
+
+                    <Grid
+                        HeightRequest="3"
+                        HorizontalOptions="Center"
+                        IsClippedToBounds="True"
+                        WidthRequest="164">
+
+                        <BoxView
+                            BackgroundColor="#1C2228"
+                            CornerRadius="1.5" />
+
+                        <BoxView
+                            x:Name="StartupProgressFill"
+                            AnchorX="0"
+                            BackgroundColor="#D52B43"
+                            CornerRadius="1.5"
+                            ScaleX="0" />
+
+                    </Grid>
+
+                </VerticalStackLayout>
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

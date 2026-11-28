@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<svg
+    width="456"
+    height="456"
+    viewBox="0 0 456 456"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg">
+
+	<defs>
+
+		<radialGradient
+            id="iconBackground"
+            cx="0"
+            cy="0"
+            r="1"
+            gradientUnits="userSpaceOnUse"
+            gradientTransform="translate(228 196) rotate(90) scale(292)">
+
+			<stop
+                offset="0"
+                stop-color="#20262C" />
+
+			<stop
+                offset="0.58"
+                stop-color="#111519" />
+
+			<stop
+                offset="1"
+                stop-color="#080A0C" />
+
+		</radialGradient>
+
+		<linearGradient
+            id="nexusAccent"
+            x1="20"
+            y1="70"
+            x2="430"
+            y2="410"
+            gradientUnits="userSpaceOnUse">
+
+			<stop
+                offset="0"
+                stop-color="#F0063B" />
+
+			<stop
+                offset="1"
+                stop-color="#9C0D28" />
+
+		</linearGradient>
+
+	</defs>
+
+	<rect
+        width="456"
+        height="456"
+        fill="url(#iconBackground)" />
+
+	<circle
+        cx="228"
+        cy="228"
+        r="161"
+        stroke="#4A525A"
+        stroke-opacity="0.25"
+        stroke-width="2" />
+
+	<circle
+        cx="228"
+        cy="228"
+        r="137"
+        stroke="#D52B43"
+        stroke-opacity="0.13"
+        stroke-width="2" />
+
+	<path
+        d="M-34 387L150 203L207 260L40 427H-34V387Z"
+        fill="url(#nexusAccent)"
+        fill-opacity="0.08" />
+
+	<path
+        d="M298 56H456V214L298 56Z"
+        fill="#FFFFFF"
+        fill-opacity="0.025" />
+
+</svg>

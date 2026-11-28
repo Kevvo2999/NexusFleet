@@ -1,0 +1,160 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+		<!-- Versión de .NET MAUI compatible con CommunityToolkit.Maui 15.0.0 -->
+		<MauiVersion>10.0.60</MauiVersion>
+
+		<!-- Note for MacCatalyst:
+		The default runtime is maccatalyst-x64, except in Release configuration,
+		where the default is maccatalyst-x64;maccatalyst-arm64.
+		When specifying both architectures, use the plural RuntimeIdentifiers
+		instead of the singular RuntimeIdentifier.
+		The Mac App Store will not accept apps with only maccatalyst-arm64;
+		use both runtimes or only maccatalyst-x64. -->
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>CarWashManager.App</RootNamespace>
+
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Generación de código XAML -->
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<ApplicationTitle>Nexus Automotive</ApplicationTitle>
+		<ApplicationId>com.rjpg.nexusautomotive</ApplicationId>
+		<ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
+
+		<AndroidPackageFormats Condition="'$(Configuration)' == 'Release'">
+			apk
+		</AndroidPackageFormats>
+		<!-- Aplicación de Windows sin empaquetar -->
+		<WindowsPackageType>None</WindowsPackageType>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+			15.0
+		</SupportedOSPlatformVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+			15.0
+		</SupportedOSPlatformVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+			21.0
+		</SupportedOSPlatformVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+			10.0.17763.0
+		</SupportedOSPlatformVersion>
+
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+			10.0.17763.0
+		</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+
+		<!-- Icono -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B0D0F" />
+
+		<!-- Pantalla de inicio -->
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B0D0F" BaseSize="160,147" />
+
+		<!-- Imágenes -->
+		<MauiImage Include="Resources\Images\*" />
+
+		<MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />
+
+		<!-- Fuentes -->
+		<MauiFont Include="Resources\Fonts\*" />
+
+		<!-- Archivos sin procesar -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+
+	</ItemGroup>
+
+	<ItemGroup>
+
+		<PackageReference Include="ClosedXML" Version="0.105.1" />
+
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+
+		<PackageReference Include="CommunityToolkit.Maui" Version="15.0.0" />
+
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+
+	</ItemGroup>
+
+	<ItemGroup>
+
+		<Folder Include="Features\Dashboard\" />
+		<Folder Include="Features\Vehicles\" />
+		<Folder Include="Features\Users\" />
+		<Folder Include="Features\Services\" />
+		<Folder Include="Features\Reports\" />
+
+	</ItemGroup>
+
+	<ItemGroup>
+
+		<MauiXaml Update="Features\Authentication\Views\AdminDashboardPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\Authentication\Views\LoginPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\Authentication\Views\OperatorDashboardPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\Companies\Views\CompaniesPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\Companies\Views\DeliveryConfirmationPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\Workers\Views\WorkersPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\WorkRecords\Views\DeliveredRecordCorrectionPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\WorkRecords\Views\DeliveryCompletionPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\WorkRecords\Views\PendingDeliveriesPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\WorkRecords\Views\PendingDeliveryEditPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\WorkRecords\Views\WorkRecordFormPage.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+		<MauiXaml Update="Features\WorkRecords\Views\WorkRecordsListPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+
+	</ItemGroup>
+
+</Project>

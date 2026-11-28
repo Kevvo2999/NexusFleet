@@ -1,0 +1,866 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="CarWashManager.App.Features.WorkRecords.Views.WorkRecordFormPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewModels="clr-namespace:CarWashManager.App.Features.WorkRecords.ViewModels"
+    x:DataType="viewModels:WorkRecordFormViewModel"
+    BackgroundColor="#0B0D0F"
+    NavigationPage.HasNavigationBar="False"
+    SafeAreaEdges="All"
+    Shell.NavBarIsVisible="False"
+    Title="Registrar vehículo">
+
+    <ContentPage.Resources>
+
+        <Style
+            x:Key="FormFieldLabel"
+            TargetType="Label">
+
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextColor" Value="#929AA3" />
+
+        </Style>
+
+        <Style
+            x:Key="FormFieldBorder"
+            TargetType="Border">
+
+            <Setter Property="BackgroundColor" Value="#15191D" />
+            <Setter Property="HeightRequest" Value="50" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="Stroke" Value="#2B3137" />
+            <Setter Property="StrokeThickness" Value="1" />
+
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="6" />
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <Style
+            x:Key="FormEntry"
+            TargetType="Entry">
+
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="HeightRequest" Value="48" />
+            <Setter Property="PlaceholderColor" Value="#69717B" />
+            <Setter Property="TextColor" Value="#F4F6F8" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid
+        BackgroundColor="#0B0D0F"
+        RowDefinitions="*,72">
+
+        <ScrollView
+            x:Name="FormScrollView"
+            Grid.Row="0"
+            HorizontalScrollBarVisibility="Never"
+            VerticalScrollBarVisibility="Never">
+
+            <VerticalStackLayout
+                x:Name="FormContent"
+                Padding="16,16,16,30"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="390"
+                Spacing="0"
+                WidthRequest="390">
+
+                <!-- Encabezado -->
+                <Grid
+                    ColumnDefinitions="44,*"
+                    ColumnSpacing="12">
+
+                    <Border
+                        Grid.Column="0"
+                        BackgroundColor="#1C2126"
+                        HeightRequest="40"
+                        SemanticProperties.Description="Volver al panel"
+                        Stroke="#252B31"
+                        StrokeThickness="1"
+                        VerticalOptions="Center"
+                        WidthRequest="40">
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Tapped="OnBackClicked" />
+                        </Border.GestureRecognizers>
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="6" />
+                        </Border.StrokeShape>
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="28"
+                            HorizontalTextAlignment="Center"
+                            Text="‹"
+                            TextColor="#F4F6F8"
+                            VerticalTextAlignment="Center" />
+
+                    </Border>
+
+                    <VerticalStackLayout
+                        Grid.Column="1"
+                        Spacing="1"
+                        VerticalOptions="Center">
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="21"
+                            Text="REGISTRAR VEHÍCULO"
+                            TextColor="#F4F6F8" />
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="11"
+                            Text="Nuevo ingreso operativo"
+                            TextColor="#929AA3" />
+
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <BoxView
+                    Margin="0,16,0,0"
+                    BackgroundColor="#252B31"
+                    HeightRequest="1" />
+
+                <VerticalStackLayout
+                    IsEnabled="{Binding IsNotBusy}"
+                    Spacing="0">
+
+                    <!-- Empresa -->
+                    <VerticalStackLayout
+                        Margin="0,18,0,0"
+                        Spacing="7">
+
+                        <Label
+                            Style="{StaticResource FormFieldLabel}"
+                            Text="EMPRESA RENT A CAR *" />
+
+                        <Border Style="{StaticResource FormFieldBorder}">
+
+                            <Grid
+                                ColumnDefinitions="*,22"
+                                ColumnSpacing="8">
+
+                                <Label
+                                    Grid.Column="0"
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="15"
+                                    InputTransparent="True"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1"
+                                    Text="{Binding SelectedCompany.Name}"
+                                    TextColor="#F4F6F8"
+                                    VerticalTextAlignment="Center"
+                                    ZIndex="2">
+
+                                    <Label.Triggers>
+
+                                        <DataTrigger
+                                            Binding="{Binding SelectedCompany}"
+                                            TargetType="Label"
+                                            Value="{x:Null}">
+
+                                            <Setter
+                                                Property="Text"
+                                                Value="Selecciona una empresa" />
+
+                                            <Setter
+                                                Property="TextColor"
+                                                Value="#69717B" />
+
+                                        </DataTrigger>
+
+                                    </Label.Triggers>
+
+                                </Label>
+
+                                <Path
+                                    Grid.Column="1"
+                                    Aspect="Fill"
+                                    Data="M1,1 L7,7 L13,1"
+                                    HeightRequest="8"
+                                    HorizontalOptions="Center"
+                                    InputTransparent="True"
+                                    Stroke="#B7BEC6"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeThickness="2.2"
+                                    VerticalOptions="Center"
+                                    WidthRequest="14"
+                                    ZIndex="2" />
+
+                                <Picker
+                                    Grid.ColumnSpan="2"
+                                    BackgroundColor="Transparent"
+                                    ItemDisplayBinding="{Binding Name}"
+                                    ItemsSource="{Binding Companies}"
+                                    Opacity="0.02"
+                                    SelectedItem="{Binding SelectedCompany}"
+                                    SemanticProperties.Description="Seleccionar empresa"
+                                    ZIndex="1" />
+
+                            </Grid>
+
+                        </Border>
+
+                    </VerticalStackLayout>
+
+                    <!-- Matrícula -->
+                    <VerticalStackLayout
+                        Margin="0,14,0,0"
+                        Spacing="7">
+
+                        <Label
+                            Style="{StaticResource FormFieldLabel}"
+                            Text="MATRÍCULA *" />
+
+                        <Border Style="{StaticResource FormFieldBorder}">
+
+                            <Border.Triggers>
+
+                                <DataTrigger
+                                    Binding="{Binding HasLicensePlate}"
+                                    TargetType="Border"
+                                    Value="True">
+
+                                    <Setter
+                                        Property="Stroke"
+                                        Value="#2DBE85" />
+
+                                </DataTrigger>
+
+                            </Border.Triggers>
+
+                            <Grid
+                                ColumnDefinitions="*,26"
+                                ColumnSpacing="8">
+
+                                <Entry
+                                    Grid.Column="0"
+                                    ClearButtonVisibility="WhileEditing"
+                                    HandlerChanged="OnBorderlessControlHandlerChanged"
+                                    Keyboard="Text"
+                                    MaxLength="12"
+                                    Placeholder="Ejemplo: ABC-1234"
+                                    ReturnType="Next"
+                                    Style="{StaticResource FormEntry}"
+                                    Text="{Binding LicensePlate}"
+                                    TextTransform="Uppercase" />
+
+                                <Grid
+                                    Grid.Column="1"
+                                    HeightRequest="22"
+                                    IsVisible="{Binding HasLicensePlate}"
+                                    VerticalOptions="Center"
+                                    WidthRequest="22">
+
+                                    <Ellipse
+                                        Stroke="#2DBE85"
+                                        StrokeThickness="2" />
+
+                                    <Path
+                                        Margin="5"
+                                        Aspect="Uniform"
+                                        Data="M4,10 L8,14 L16,5"
+                                        Stroke="#2DBE85"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="2" />
+
+                                </Grid>
+
+                            </Grid>
+
+                        </Border>
+
+                    </VerticalStackLayout>
+
+                    <!-- Modelo y color -->
+                    <Grid
+                        Margin="0,14,0,0"
+                        ColumnDefinitions="*,*"
+                        ColumnSpacing="10">
+
+                        <VerticalStackLayout
+                            Grid.Column="0"
+                            Spacing="7">
+
+                            <Label
+                                Style="{StaticResource FormFieldLabel}"
+                                Text="MODELO *" />
+
+                            <Border Style="{StaticResource FormFieldBorder}">
+
+                                <Entry
+                                    ClearButtonVisibility="WhileEditing"
+                                    HandlerChanged="OnBorderlessControlHandlerChanged"
+                                    Placeholder="Ejemplo: Aveo"
+                                    ReturnType="Next"
+                                    Style="{StaticResource FormEntry}"
+                                    Text="{Binding VehicleModel}" />
+
+                            </Border>
+
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout
+                            Grid.Column="1"
+                            Spacing="7">
+
+                            <Label
+                                Style="{StaticResource FormFieldLabel}"
+                                Text="COLOR *" />
+
+                            <Border Style="{StaticResource FormFieldBorder}">
+
+                                <Entry
+                                    ClearButtonVisibility="WhileEditing"
+                                    HandlerChanged="OnBorderlessControlHandlerChanged"
+                                    Placeholder="Ejemplo: Gris"
+                                    ReturnType="Next"
+                                    Style="{StaticResource FormEntry}"
+                                    Text="{Binding VehicleColor}" />
+
+                            </Border>
+
+                        </VerticalStackLayout>
+
+                    </Grid>
+
+                    <!-- Silla para bebé -->
+                    <VerticalStackLayout
+                        Margin="0,14,0,0"
+                        Spacing="7">
+
+                        <Label
+                            Style="{StaticResource FormFieldLabel}"
+                            Text="EQUIPAMIENTO DEL VEHÍCULO" />
+
+                        <Border
+                            Padding="12,9"
+                            BackgroundColor="#15191D"
+                            MinimumHeightRequest="60"
+                            Stroke="#2B3137"
+                            StrokeThickness="1">
+
+                            <Border.Triggers>
+
+                                <DataTrigger
+                                    Binding="{Binding HasBabySeat}"
+                                    TargetType="Border"
+                                    Value="True">
+
+                                    <Setter
+                                        Property="BackgroundColor"
+                                        Value="#241218" />
+
+                                    <Setter
+                                        Property="Stroke"
+                                        Value="#D12C43" />
+
+                                </DataTrigger>
+
+                            </Border.Triggers>
+
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="6" />
+                            </Border.StrokeShape>
+
+                            <Grid
+                                ColumnDefinitions="34,*"
+                                ColumnSpacing="10">
+
+                                <CheckBox
+                                    Grid.Column="0"
+                                    Color="#E13650"
+                                    HorizontalOptions="Center"
+                                    IsChecked="{Binding HasBabySeat, Mode=TwoWay}"
+                                    SemanticProperties.Description="El vehículo tiene silla para bebé"
+                                    VerticalOptions="Center" />
+
+                                <VerticalStackLayout
+                                    Grid.Column="1"
+                                    InputTransparent="True"
+                                    Spacing="2"
+                                    VerticalOptions="Center">
+
+                                    <Label
+                                        FontAttributes="Bold"
+                                        FontFamily="OpenSansSemibold"
+                                        FontSize="14"
+                                        Text="Silla para bebé"
+                                        TextColor="#F4F6F8" />
+
+                                    <Label
+                                        FontFamily="OpenSansRegular"
+                                        FontSize="10"
+                                        LineBreakMode="WordWrap"
+                                        Text="Marca esta opción si el vehículo incluye una silla infantil."
+                                        TextColor="#929AA3" />
+
+                                </VerticalStackLayout>
+
+                            </Grid>
+
+                        </Border>
+
+                    </VerticalStackLayout>
+
+                    <!-- Trabajador -->
+                    <VerticalStackLayout
+                        Margin="0,14,0,0"
+                        Spacing="7">
+
+                        <Label
+                            Style="{StaticResource FormFieldLabel}"
+                            Text="TRABAJADOR RESPONSABLE *" />
+
+                        <Border Style="{StaticResource FormFieldBorder}">
+
+                            <Grid
+                                ColumnDefinitions="*,22"
+                                ColumnSpacing="8">
+
+                                <Label
+                                    Grid.Column="0"
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="15"
+                                    InputTransparent="True"
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1"
+                                    Text="{Binding SelectedWorker.FullName}"
+                                    TextColor="#F4F6F8"
+                                    VerticalTextAlignment="Center"
+                                    ZIndex="2">
+
+                                    <Label.Triggers>
+
+                                        <DataTrigger
+                                            Binding="{Binding SelectedWorker}"
+                                            TargetType="Label"
+                                            Value="{x:Null}">
+
+                                            <Setter
+                                                Property="Text"
+                                                Value="Selecciona un trabajador activo" />
+
+                                            <Setter
+                                                Property="TextColor"
+                                                Value="#69717B" />
+
+                                        </DataTrigger>
+
+                                    </Label.Triggers>
+
+                                </Label>
+
+                                <Path
+                                    Grid.Column="1"
+                                    Aspect="Fill"
+                                    Data="M1,1 L7,7 L13,1"
+                                    HeightRequest="8"
+                                    HorizontalOptions="Center"
+                                    InputTransparent="True"
+                                    Stroke="#B7BEC6"
+                                    StrokeLineCap="Round"
+                                    StrokeLineJoin="Round"
+                                    StrokeThickness="2.2"
+                                    VerticalOptions="Center"
+                                    WidthRequest="14"
+                                    ZIndex="2" />
+
+                                <Picker
+                                    Grid.ColumnSpan="2"
+                                    BackgroundColor="Transparent"
+                                    ItemDisplayBinding="{Binding FullName}"
+                                    ItemsSource="{Binding Workers}"
+                                    Opacity="0.02"
+                                    SelectedItem="{Binding SelectedWorker}"
+                                    SemanticProperties.Description="Seleccionar trabajador responsable"
+                                    ZIndex="1" />
+
+                            </Grid>
+
+                        </Border>
+
+                    </VerticalStackLayout>
+
+                    <!-- Fecha -->
+                    <VerticalStackLayout
+                        Margin="0,14,0,0"
+                        Spacing="7">
+
+                        <Label
+                            Style="{StaticResource FormFieldLabel}"
+                            Text="FECHA DE INGRESO *" />
+
+                        <Border Style="{StaticResource FormFieldBorder}">
+
+                            <Grid
+                                ColumnDefinitions="26,*"
+                                ColumnSpacing="9">
+
+                                <Grid
+                                    Grid.Column="0"
+                                    HeightRequest="21"
+                                    VerticalOptions="Center"
+                                    WidthRequest="21">
+
+                                    <Path
+                                        Margin="1"
+                                        Aspect="Uniform"
+                                        Data="M4,6 H20 V21 H4 Z M8,3 V8 M16,3 V8 M4,10 H20"
+                                        Stroke="#929AA3"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.8" />
+
+                                </Grid>
+
+                                <Label
+                                    Grid.Column="1"
+                                    FontFamily="OpenSansRegular"
+                                    FontSize="15"
+                                    Text="{Binding ServiceDate, StringFormat='{}{0:dd/MM/yyyy}'}"
+                                    TextColor="#F4F6F8"
+                                    VerticalTextAlignment="Center" />
+
+                                <DatePicker
+                                    Grid.ColumnSpan="2"
+                                    BackgroundColor="Transparent"
+                                    Date="{Binding ServiceDate}"
+                                    Format="dd/MM/yyyy"
+                                    Opacity="0.02"
+                                    SemanticProperties.Description="Seleccionar fecha de ingreso" />
+
+                            </Grid>
+
+                        </Border>
+
+                    </VerticalStackLayout>
+
+                    <!-- Servicio y observaciones -->
+                    <VerticalStackLayout
+                        Margin="0,14,0,0"
+                        Spacing="7">
+
+                        <Label
+                            Style="{StaticResource FormFieldLabel}"
+                            Text="SERVICIO / OBSERVACIONES *" />
+
+                        <Border
+                            Padding="14,10"
+                            BackgroundColor="#15191D"
+                            HeightRequest="102"
+                            Stroke="#2B3137"
+                            StrokeThickness="1">
+
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="6" />
+                            </Border.StrokeShape>
+
+                            <Editor
+                                AutoSize="TextChanges"
+                                BackgroundColor="Transparent"
+                                FontFamily="OpenSansRegular"
+                                FontSize="14"
+                                HandlerChanged="OnBorderlessControlHandlerChanged"
+                                HeightRequest="80"
+                                Placeholder="Describe el lavado, preparación u observaciones operativas"
+                                PlaceholderColor="#69717B"
+                                Text="{Binding Service}"
+                                TextColor="#F4F6F8" />
+
+                        </Border>
+
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+
+                <!-- Mensaje -->
+                <Border
+                    Margin="0,14,0,0"
+                    Padding="12,10"
+                    BackgroundColor="#281B1114"
+                    IsVisible="{Binding HasMessage}"
+                    Stroke="#66402831"
+                    StrokeThickness="1">
+
+                    <Border.Triggers>
+
+                        <DataTrigger
+                            Binding="{Binding IsMessageSuccess}"
+                            TargetType="Border"
+                            Value="True">
+
+                            <Setter
+                                Property="BackgroundColor"
+                                Value="#142DBE85" />
+
+                            <Setter
+                                Property="Stroke"
+                                Value="#6633B982" />
+
+                        </DataTrigger>
+
+                    </Border.Triggers>
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="6" />
+                    </Border.StrokeShape>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="12"
+                        LineBreakMode="WordWrap"
+                        Text="{Binding Message}"
+                        TextColor="#F28B9C">
+
+                        <Label.Triggers>
+
+                            <DataTrigger
+                                Binding="{Binding IsMessageSuccess}"
+                                TargetType="Label"
+                                Value="True">
+
+                                <Setter
+                                    Property="TextColor"
+                                    Value="#46D39A" />
+
+                            </DataTrigger>
+
+                        </Label.Triggers>
+
+                    </Label>
+
+                </Border>
+
+                <!-- Acción principal -->
+                <Button
+                    Margin="0,16,0,0"
+                    BackgroundColor="#D12C43"
+                    Clicked="OnSaveRecordClicked"
+                    CornerRadius="7"
+                    FontAttributes="Bold"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="16"
+                    HeightRequest="54"
+                    IsEnabled="{Binding IsNotBusy}"
+                    MinimumHeightRequest="54"
+                    Text="Registrar vehículo"
+                    TextColor="#FFFFFF" />
+
+                <HorizontalStackLayout
+                    Margin="0,10,0,0"
+                    HorizontalOptions="Center"
+                    IsVisible="{Binding IsBusy}"
+                    Spacing="8">
+
+                    <ActivityIndicator
+                        Color="#D12C43"
+                        HeightRequest="18"
+                        IsRunning="{Binding IsBusy}"
+                        WidthRequest="18" />
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="11"
+                        Text="Procesando operación..."
+                        TextColor="#929AA3"
+                        VerticalOptions="Center" />
+
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <!-- Navegación inferior -->
+        <Grid
+            Grid.Row="1"
+            BackgroundColor="#15191D"
+            RowDefinitions="1,*">
+
+            <BoxView
+                Grid.Row="0"
+                BackgroundColor="#252B31" />
+
+            <Grid
+                x:Name="BottomNavigation"
+                Grid.Row="1"
+                ColumnDefinitions="*,*,*,*"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="390"
+                WidthRequest="390">
+
+                <!-- Inicio -->
+                <VerticalStackLayout
+                    Grid.Column="0"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Volver al panel principal"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Tapped="OnHomeClicked" />
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Path
+                            Aspect="Uniform"
+                            Data="M3,11 L12,3 L21,11 V21 H15 V14 H9 V21 H3 Z"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Inicio"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+                <!-- Registrar activo -->
+                <VerticalStackLayout
+                    Grid.Column="1"
+                    HorizontalOptions="Center"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Ellipse
+                            Stroke="#E13650"
+                            StrokeThickness="2" />
+
+                        <Path
+                            Margin="6"
+                            Aspect="Uniform"
+                            Data="M12,5 V19 M5,12 H19"
+                            Stroke="#E13650"
+                            StrokeLineCap="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontAttributes="Bold"
+                        FontFamily="OpenSansSemibold"
+                        FontSize="10"
+                        Text="Registrar"
+                        TextColor="#F4F6F8" />
+
+                </VerticalStackLayout>
+
+                <!-- Entregas -->
+                <VerticalStackLayout
+                    Grid.Column="2"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Abrir entregas pendientes"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Tapped="OnPendingDeliveriesClicked" />
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Ellipse
+                            Stroke="#929AA3"
+                            StrokeThickness="2" />
+
+                        <Path
+                            Margin="5"
+                            Aspect="Uniform"
+                            Data="M12,5 V12 L17,15"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Entregas"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+                <!-- Historial -->
+                <VerticalStackLayout
+                    Grid.Column="3"
+                    HorizontalOptions="Center"
+                    SemanticProperties.Description="Abrir historial"
+                    Spacing="3"
+                    VerticalOptions="Center">
+
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Tapped="OnWorkHistoryClicked" />
+                    </VerticalStackLayout.GestureRecognizers>
+
+                    <Grid
+                        HeightRequest="25"
+                        HorizontalOptions="Center"
+                        WidthRequest="25">
+
+                        <Path
+                            Aspect="Uniform"
+                            Data="M6,3 H15 L19,7 V21 H6 Z M15,3 V7 H19 M9,11 H16 M9,15 H16 M9,19 H14"
+                            Stroke="#929AA3"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="1.8" />
+
+                    </Grid>
+
+                    <Label
+                        FontFamily="OpenSansRegular"
+                        FontSize="10"
+                        Text="Historial"
+                        TextColor="#929AA3" />
+
+                </VerticalStackLayout>
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

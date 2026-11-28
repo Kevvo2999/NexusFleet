@@ -1,0 +1,1500 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ================================================= -->
+    <!-- NEXUS AUTOMOTIVE - ESTILOS BASE                    -->
+    <!-- ================================================= -->
+
+    <Style
+        x:Key="NexusButtonBase"
+        TargetType="Button">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusPrimary}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontSize"
+            Value="15" />
+
+        <Setter
+            Property="FontAttributes"
+            Value="None" />
+
+        <Setter
+            Property="BorderColor"
+            Value="Transparent" />
+
+        <Setter
+            Property="BorderWidth"
+            Value="0" />
+
+        <Setter
+            Property="CornerRadius"
+            Value="12" />
+
+        <Setter
+            Property="Padding"
+            Value="18,12" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="50" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="50" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="1" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.90" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.78" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.45" />
+
+                            <Setter
+                                Property="TextColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                            <Setter
+                                Property="BackgroundColor"
+                                Value="{StaticResource NexusBorder}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <Style
+        TargetType="Button"
+        BasedOn="{StaticResource NexusButtonBase}" />
+
+
+    <!-- Botón secundario -->
+
+    <Style
+        x:Key="NexusSecondaryButton"
+        TargetType="Button"
+        BasedOn="{StaticResource NexusButtonBase}">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusSurfaceElevated}" />
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusSilver}" />
+
+        <Setter
+            Property="BorderColor"
+            Value="{StaticResource NexusBorderLight}" />
+
+        <Setter
+            Property="BorderWidth"
+            Value="1" />
+
+    </Style>
+
+
+    <!-- Botón con contorno -->
+
+    <Style
+        x:Key="NexusOutlineButton"
+        TargetType="Button"
+        BasedOn="{StaticResource NexusButtonBase}">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="Transparent" />
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusAccent}" />
+
+        <Setter
+            Property="BorderColor"
+            Value="{StaticResource NexusAccent}" />
+
+        <Setter
+            Property="BorderWidth"
+            Value="1" />
+
+    </Style>
+
+
+    <!-- Botón peligro -->
+
+    <Style
+        x:Key="NexusDangerButton"
+        TargetType="Button"
+        BasedOn="{StaticResource NexusButtonBase}">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusDanger}" />
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+    </Style>
+
+
+    <!-- Botón éxito -->
+
+    <Style
+        x:Key="NexusSuccessButton"
+        TargetType="Button"
+        BasedOn="{StaticResource NexusButtonBase}">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusSuccess}" />
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- BORDES Y TARJETAS                                  -->
+    <!-- ================================================= -->
+
+    <Style
+        x:Key="NexusBorderBase"
+        TargetType="Border">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="Transparent" />
+
+        <Setter
+            Property="Stroke"
+            Value="{StaticResource NexusBorder}" />
+
+        <Setter
+            Property="StrokeThickness"
+            Value="1" />
+
+    </Style>
+
+
+    <Style
+        TargetType="Border"
+        BasedOn="{StaticResource NexusBorderBase}" />
+
+
+    <Style
+        x:Key="NexusCard"
+        TargetType="Border"
+        BasedOn="{StaticResource NexusBorderBase}">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusSurface}" />
+
+        <Setter
+            Property="Padding"
+            Value="18" />
+
+        <Setter
+            Property="Stroke"
+            Value="{StaticResource NexusBorder}" />
+
+        <Setter
+            Property="StrokeThickness"
+            Value="1" />
+
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="16" />
+            </Setter.Value>
+        </Setter>
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusElevatedCard"
+        TargetType="Border"
+        BasedOn="{StaticResource NexusCard}">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusSurfaceElevated}" />
+
+        <Setter
+            Property="Stroke"
+            Value="{StaticResource NexusBorderLight}" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusInputBorder"
+        TargetType="Border"
+        BasedOn="{StaticResource NexusBorderBase}">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusInputBackground}" />
+
+        <Setter
+            Property="Padding"
+            Value="12,4" />
+
+        <Setter
+            Property="Stroke"
+            Value="{StaticResource NexusBorder}" />
+
+        <Setter Property="StrokeShape">
+            <Setter.Value>
+                <RoundRectangle CornerRadius="12" />
+            </Setter.Value>
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- INDICADORES                                        -->
+    <!-- ================================================= -->
+
+    <Style TargetType="ActivityIndicator">
+
+        <Setter
+            Property="Color"
+            Value="{StaticResource NexusAccent}" />
+
+    </Style>
+
+
+    <Style TargetType="IndicatorView">
+
+        <Setter
+            Property="IndicatorColor"
+            Value="{StaticResource NexusBorderLight}" />
+
+        <Setter
+            Property="SelectedIndicatorColor"
+            Value="{StaticResource NexusAccent}" />
+
+    </Style>
+
+
+    <Style TargetType="ProgressBar">
+
+        <Setter
+            Property="ProgressColor"
+            Value="{StaticResource NexusPrimary}" />
+
+    </Style>
+
+
+    <Style TargetType="RefreshView">
+
+        <Setter
+            Property="RefreshColor"
+            Value="{StaticResource NexusAccent}" />
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- ELEMENTOS BÁSICOS                                  -->
+    <!-- ================================================= -->
+
+    <Style TargetType="BoxView">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusBorder}" />
+
+    </Style>
+
+
+    <Style TargetType="CheckBox">
+
+        <Setter
+            Property="Color"
+            Value="{StaticResource NexusPrimary}" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="44" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="44" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Color"
+                                Value="{StaticResource NexusGray}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- CAMPOS DE TEXTO                                    -->
+    <!-- ================================================= -->
+
+    <Style TargetType="Entry">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusInputBackground}" />
+
+        <Setter
+            Property="PlaceholderColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="15" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="50" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="50" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="1" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Focused">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="BackgroundColor"
+                                Value="{StaticResource NexusSurfaceElevated}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.50" />
+
+                            <Setter
+                                Property="TextColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <Style TargetType="Editor">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusInputBackground}" />
+
+        <Setter
+            Property="PlaceholderColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="15" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="100" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="50" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="Focused">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="BackgroundColor"
+                                Value="{StaticResource NexusSurfaceElevated}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.50" />
+
+                            <Setter
+                                Property="TextColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- SELECTORES                                         -->
+    <!-- ================================================= -->
+
+    <Style TargetType="Picker">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="TitleColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusInputBackground}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="15" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="50" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="50" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="Focused">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="BackgroundColor"
+                                Value="{StaticResource NexusSurfaceElevated}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.50" />
+
+                            <Setter
+                                Property="TextColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                            <Setter
+                                Property="TitleColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <Style TargetType="DatePicker">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusInputBackground}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="15" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="50" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="50" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="Focused">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="BackgroundColor"
+                                Value="{StaticResource NexusSurfaceElevated}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.50" />
+
+                            <Setter
+                                Property="TextColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <Style TargetType="TimePicker">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusInputBackground}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="15" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="50" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="50" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.50" />
+
+                            <Setter
+                                Property="TextColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- ETIQUETAS Y TIPOGRAFÍA                             -->
+    <!-- ================================================= -->
+
+    <Style TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="Transparent" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="14" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="TextColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <Style
+        x:Key="Headline"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontSize"
+            Value="32" />
+
+        <Setter
+            Property="HorizontalOptions"
+            Value="Center" />
+
+        <Setter
+            Property="HorizontalTextAlignment"
+            Value="Center" />
+
+    </Style>
+
+
+    <Style
+        x:Key="SubHeadline"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusSilver}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontSize"
+            Value="24" />
+
+        <Setter
+            Property="HorizontalOptions"
+            Value="Center" />
+
+        <Setter
+            Property="HorizontalTextAlignment"
+            Value="Center" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusPageTitle"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontSize"
+            Value="28" />
+
+        <Setter
+            Property="FontAttributes"
+            Value="Bold" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusPageSubtitle"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextSecondary}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="14" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusSectionTitle"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusSilver}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontSize"
+            Value="17" />
+
+        <Setter
+            Property="FontAttributes"
+            Value="Bold" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusFieldLabel"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextSecondary}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontSize"
+            Value="13" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusMutedText"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+        <Setter
+            Property="FontSize"
+            Value="13" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusSuccessText"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusSuccess}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontAttributes"
+            Value="Bold" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusWarningText"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusWarning}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontAttributes"
+            Value="Bold" />
+
+    </Style>
+
+
+    <Style
+        x:Key="NexusDangerText"
+        TargetType="Label">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusDanger}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansSemibold" />
+
+        <Setter
+            Property="FontAttributes"
+            Value="Bold" />
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- BÚSQUEDA                                           -->
+    <!-- ================================================= -->
+
+    <Style TargetType="SearchBar">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="PlaceholderColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+        <Setter
+            Property="CancelButtonColor"
+            Value="{StaticResource NexusSilver}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusInputBackground}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="15" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="50" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="50" />
+
+    </Style>
+
+
+    <Style TargetType="SearchHandler">
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="PlaceholderColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusInputBackground}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="15" />
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- BOTONES DE IMAGEN                                  -->
+    <!-- ================================================= -->
+
+    <Style TargetType="ImageButton">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="Transparent" />
+
+        <Setter
+            Property="Opacity"
+            Value="1" />
+
+        <Setter
+            Property="BorderColor"
+            Value="Transparent" />
+
+        <Setter
+            Property="BorderWidth"
+            Value="0" />
+
+        <Setter
+            Property="CornerRadius"
+            Value="10" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="44" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="44" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.80" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.65" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.35" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- RADIOBUTTON                                        -->
+    <!-- ================================================= -->
+
+    <Style TargetType="RadioButton">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="Transparent" />
+
+        <Setter
+            Property="TextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="FontFamily"
+            Value="OpenSansRegular" />
+
+        <Setter
+            Property="FontSize"
+            Value="14" />
+
+        <Setter
+            Property="MinimumHeightRequest"
+            Value="44" />
+
+        <Setter
+            Property="MinimumWidthRequest"
+            Value="44" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="TextColor"
+                                Value="{StaticResource NexusTextMuted}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- SLIDER                                             -->
+    <!-- ================================================= -->
+
+    <Style TargetType="Slider">
+
+        <Setter
+            Property="MinimumTrackColor"
+            Value="{StaticResource NexusPrimary}" />
+
+        <Setter
+            Property="MaximumTrackColor"
+            Value="{StaticResource NexusBorder}" />
+
+        <Setter
+            Property="ThumbColor"
+            Value="{StaticResource NexusAccent}" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="MinimumTrackColor"
+                                Value="{StaticResource NexusGray}" />
+
+                            <Setter
+                                Property="MaximumTrackColor"
+                                Value="{StaticResource NexusBorder}" />
+
+                            <Setter
+                                Property="ThumbColor"
+                                Value="{StaticResource NexusGray}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- SWITCH                                             -->
+    <!-- ================================================= -->
+
+    <Style TargetType="Switch">
+
+        <Setter
+            Property="OnColor"
+            Value="{StaticResource NexusPrimary}" />
+
+        <Setter
+            Property="ThumbColor"
+            Value="{StaticResource NexusSilver}" />
+
+        <Setter
+            Property="VisualStateManager.VisualStateGroups">
+
+            <VisualStateGroupList>
+
+                <VisualStateGroup x:Name="CommonStates">
+
+                    <VisualState x:Name="Normal" />
+
+                    <VisualState x:Name="On">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="OnColor"
+                                Value="{StaticResource NexusPrimary}" />
+
+                            <Setter
+                                Property="ThumbColor"
+                                Value="{StaticResource NexusTextPrimary}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Off">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="ThumbColor"
+                                Value="{StaticResource NexusGray}" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+
+                            <Setter
+                                Property="Opacity"
+                                Value="0.45" />
+
+                        </VisualState.Setters>
+                    </VisualState>
+
+                </VisualStateGroup>
+
+            </VisualStateGroupList>
+
+        </Setter>
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- OTROS CONTROLES                                    -->
+    <!-- ================================================= -->
+
+    <Style TargetType="SwipeItem">
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusSurface}" />
+
+    </Style>
+
+
+    <Style TargetType="Shadow">
+
+        <Setter
+            Property="Radius"
+            Value="14" />
+
+        <Setter
+            Property="Opacity"
+            Value="0.35" />
+
+        <Setter
+            Property="Brush"
+            Value="{StaticResource Black}" />
+
+        <Setter
+            Property="Offset"
+            Value="0,5" />
+
+    </Style>
+
+
+    <!-- ================================================= -->
+    <!-- PÁGINAS Y NAVEGACIÓN                               -->
+    <!-- ================================================= -->
+
+    <Style
+        TargetType="Page"
+        ApplyToDerivedTypes="True">
+
+        <Setter
+            Property="Padding"
+            Value="0" />
+
+        <Setter
+            Property="BackgroundColor"
+            Value="{StaticResource NexusBackground}" />
+
+    </Style>
+
+
+    <Style
+        TargetType="Shell"
+        ApplyToDerivedTypes="True">
+
+        <Setter
+            Property="Shell.BackgroundColor"
+            Value="{StaticResource NexusSurface}" />
+
+        <Setter
+            Property="Shell.ForegroundColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="Shell.TitleColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="Shell.DisabledColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+        <Setter
+            Property="Shell.UnselectedColor"
+            Value="{StaticResource NexusSilver}" />
+
+        <Setter
+            Property="Shell.NavBarHasShadow"
+            Value="False" />
+
+        <Setter
+            Property="Shell.TabBarBackgroundColor"
+            Value="{StaticResource NexusSurface}" />
+
+        <Setter
+            Property="Shell.TabBarForegroundColor"
+            Value="{StaticResource NexusAccent}" />
+
+        <Setter
+            Property="Shell.TabBarTitleColor"
+            Value="{StaticResource NexusAccent}" />
+
+        <Setter
+            Property="Shell.TabBarUnselectedColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+    </Style>
+
+
+    <Style TargetType="NavigationPage">
+
+        <Setter
+            Property="BarBackgroundColor"
+            Value="{StaticResource NexusSurface}" />
+
+        <Setter
+            Property="BarTextColor"
+            Value="{StaticResource NexusTextPrimary}" />
+
+        <Setter
+            Property="IconColor"
+            Value="{StaticResource NexusSilver}" />
+
+    </Style>
+
+
+    <Style TargetType="TabbedPage">
+
+        <Setter
+            Property="BarBackgroundColor"
+            Value="{StaticResource NexusSurface}" />
+
+        <Setter
+            Property="BarTextColor"
+            Value="{StaticResource NexusAccent}" />
+
+        <Setter
+            Property="UnselectedTabColor"
+            Value="{StaticResource NexusTextMuted}" />
+
+        <Setter
+            Property="SelectedTabColor"
+            Value="{StaticResource NexusAccent}" />
+
+    </Style>
+
+</ResourceDictionary>

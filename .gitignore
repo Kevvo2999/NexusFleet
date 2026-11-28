@@ -1,0 +1,54 @@
+# Visual Studio
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.csproj.user
+
+# Compilaciones .NET MAUI
+[Bb]in/
+[Oo]bj/
+artifacts/
+TestResults/
+
+# Paquetes Android
+*.apk
+*.aab
+
+# Certificados y firmas digitales
+*.keystore
+*.jks
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Credenciales y configuraciones privadas
+.env
+.env.*
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+secrets.json
+appsettings.Development.json
+appsettings.Production.json
+
+# Bases de datos locales
+*.db
+*.db3
+*.sqlite
+*.sqlite3
+
+# Archivos temporales
+*.log
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store
+
+# Configuracion privada de Firebase
+CarWashManager.App/Core/Constants/FirebaseSettings.cs

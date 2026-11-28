@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+
+<Application
+    x:Class="CarWashManager.App.App"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:ui="clr-namespace:CarWashManager.App.Core.Behaviors">
+
+    <Application.Resources>
+
+        <ResourceDictionary>
+
+            <ResourceDictionary.MergedDictionaries>
+
+                <!-- Primero se cargan los colores -->
+                <ResourceDictionary
+                    Source="Resources/Styles/Colors.xaml" />
+
+                <!-- Después los estilos que utilizan esos colores -->
+                <ResourceDictionary
+                    Source="Resources/Styles/Styles.xaml" />
+
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Tarjetas grandes clickeables -->
+            <Style
+                x:Key="PressableCardBorderStyle"
+                TargetType="Border">
+
+                <Setter
+                    Property="ui:ModernTouch.IsEnabled"
+                    Value="True" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedScale"
+                    Value="0.96" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedOpacity"
+                    Value="0.84" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedAnimationDuration"
+                    Value="70" />
+
+                <Setter
+                    Property="ui:ModernTouch.DefaultAnimationDuration"
+                    Value="110" />
+
+                <Setter
+                    Property="ui:ModernTouch.HapticEnabled"
+                    Value="True" />
+
+            </Style>
+
+            <!-- Botones/tarjetas pequeñas de navegación -->
+            <Style
+                x:Key="PressableSmallBorderStyle"
+                TargetType="Border">
+
+                <Setter
+                    Property="ui:ModernTouch.IsEnabled"
+                    Value="True" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedScale"
+                    Value="0.94" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedOpacity"
+                    Value="0.78" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedAnimationDuration"
+                    Value="60" />
+
+                <Setter
+                    Property="ui:ModernTouch.DefaultAnimationDuration"
+                    Value="100" />
+
+                <Setter
+                    Property="ui:ModernTouch.HapticEnabled"
+                    Value="True" />
+
+            </Style>
+
+            <!-- Tarjetas de listas: historial, empresas, trabajadores, pendientes -->
+            <Style
+                x:Key="PressableListItemBorderStyle"
+                TargetType="Border">
+
+                <Setter
+                    Property="ui:ModernTouch.IsEnabled"
+                    Value="True" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedScale"
+                    Value="0.985" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedOpacity"
+                    Value="0.88" />
+
+                <Setter
+                    Property="ui:ModernTouch.PressedAnimationDuration"
+                    Value="65" />
+
+                <Setter
+                    Property="ui:ModernTouch.DefaultAnimationDuration"
+                    Value="105" />
+
+                <Setter
+                    Property="ui:ModernTouch.HapticEnabled"
+                    Value="True" />
+
+            </Style>
+
+        </ResourceDictionary>
+
+    </Application.Resources>
+
+</Application>

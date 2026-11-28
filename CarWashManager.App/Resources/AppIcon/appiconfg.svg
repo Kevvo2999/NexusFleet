@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<svg
+    width="456"
+    height="456"
+    viewBox="0 0 456 456"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg">
+
+	<defs>
+
+		<linearGradient
+            id="nexusRed"
+            x1="180"
+            y1="60"
+            x2="760"
+            y2="700"
+            gradientUnits="userSpaceOnUse">
+
+			<stop
+                offset="0"
+                stop-color="#F0063B" />
+
+			<stop
+                offset="0.55"
+                stop-color="#D80034" />
+
+			<stop
+                offset="1"
+                stop-color="#B70B2B" />
+
+		</linearGradient>
+
+		<linearGradient
+            id="nexusSilver"
+            x1="390"
+            y1="60"
+            x2="760"
+            y2="710"
+            gradientUnits="userSpaceOnUse">
+
+			<stop
+                offset="0"
+                stop-color="#F4F4F6" />
+
+			<stop
+                offset="0.48"
+                stop-color="#C4C5C9" />
+
+			<stop
+                offset="1"
+                stop-color="#85878D" />
+
+		</linearGradient>
+
+	</defs>
+
+	<g transform="translate(75 90) scale(0.35)">
+
+		<path
+            d="M398 49H635L826 225V496L710 389V240L590 131H487L398 49Z"
+            fill="url(#nexusSilver)" />
+
+		<path
+            d="M285 284L778 732H631L285 411V284Z"
+            fill="url(#nexusSilver)" />
+
+		<path
+            d="M123 121L259 33L826 549V706L247 194V449H123V121Z"
+            fill="url(#nexusRed)" />
+
+		<circle
+            cx="89"
+            cy="529"
+            r="17"
+            fill="url(#nexusRed)" />
+
+		<rect
+            x="125"
+            y="512"
+            width="180"
+            height="34"
+            rx="17"
+            fill="url(#nexusRed)" />
+
+		<circle
+            cx="49"
+            cy="599"
+            r="17"
+            fill="url(#nexusRed)" />
+
+		<rect
+            x="87"
+            y="582"
+            width="281"
+            height="34"
+            rx="17"
+            fill="url(#nexusRed)" />
+
+		<circle
+            cx="116"
+            cy="669"
+            r="17"
+            fill="url(#nexusRed)" />
+
+		<rect
+            x="153"
+            y="652"
+            width="152"
+            height="34"
+            rx="17"
+            fill="url(#nexusRed)" />
+
+	</g>
+
+</svg>

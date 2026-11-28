@@ -1,0 +1,1224 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="CarWashManager.App.Features.WorkRecords.Views.WorkRecordsListPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:CarWashManager.App.Core.Converters"
+    xmlns:entities="clr-namespace:CarWashManager.App.Data.Entities"
+    xmlns:viewModels="clr-namespace:CarWashManager.App.Features.WorkRecords.ViewModels"
+    x:DataType="viewModels:WorkRecordsListViewModel"
+    BackgroundColor="#0B0D0F"
+    NavigationPage.HasNavigationBar="False"
+    SafeAreaEdges="All"
+    Shell.NavBarIsVisible="False"
+    Title="Historial de trabajos">
+
+    <ContentPage.Resources>
+
+        <converters:UtcToLocalDateTimeConverter
+            x:Key="UtcToLocalDateTimeConverter" />
+
+        <Style
+            x:Key="HistoryFieldBorder"
+            TargetType="Border">
+
+            <Setter Property="BackgroundColor" Value="#171B20" />
+            <Setter Property="HeightRequest" Value="56" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Stroke" Value="#2B3239" />
+            <Setter Property="StrokeThickness" Value="1" />
+
+            <Setter Property="StrokeShape">
+                <Setter.Value>
+                    <RoundRectangle CornerRadius="10" />
+                </Setter.Value>
+            </Setter>
+
+        </Style>
+
+        <Style
+            x:Key="HistoryPicker"
+            TargetType="Picker">
+
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HorizontalOptions" Value="Fill" />
+            <Setter Property="TextColor" Value="#F4F6F8" />
+            <Setter Property="TitleColor" Value="#737C86" />
+            <Setter Property="VerticalOptions" Value="Fill" />
+
+        </Style>
+
+        <Style
+            x:Key="HistoryMetadata"
+            TargetType="Label">
+
+            <Setter Property="FontFamily" Value="OpenSansRegular" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="LineBreakMode" Value="WordWrap" />
+            <Setter Property="TextColor" Value="#929AA3" />
+
+        </Style>
+
+        <Style
+            x:Key="HistoryActionButton"
+            TargetType="Button">
+
+            <Setter Property="BorderWidth" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontFamily" Value="OpenSansSemibold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="HeightRequest" Value="54" />
+            <Setter Property="TextColor" Value="#F4F6F8" />
+
+        </Style>
+
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,72">
+
+        <Grid.Background>
+
+            <LinearGradientBrush
+                EndPoint="1,1"
+                StartPoint="0,0">
+
+                <GradientStop
+                    Color="#0B0D0F"
+                    Offset="0" />
+
+                <GradientStop
+                    Color="#0C0D10"
+                    Offset="0.62" />
+
+                <GradientStop
+                    Color="#16090D"
+                    Offset="1" />
+
+            </LinearGradientBrush>
+
+        </Grid.Background>
+
+        <ScrollView
+            Grid.Row="0"
+            HorizontalScrollBarVisibility="Never"
+            VerticalScrollBarVisibility="Never">
+
+            <VerticalStackLayout
+                x:Name="HistoryContent"
+                Padding="16,18,16,34"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="430"
+                Spacing="0">
+
+                <!-- Encabezado -->
+                <Grid
+                    ColumnDefinitions="44,4,*"
+                    ColumnSpacing="12">
+
+                    <Border
+                        x:Name="BackNavigationButton"
+                        Grid.Column="0"
+                        BackgroundColor="#171B20"
+                        HeightRequest="44"
+                        HorizontalOptions="Start"
+                        SemanticProperties.Description="Volver a la pantalla anterior"
+                        Stroke="#2B3239"
+                        StrokeThickness="1"
+                        VerticalOptions="Center"
+                        WidthRequest="44">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="11" />
+                        </Border.StrokeShape>
+
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnBackClicked" />
+                        </Border.GestureRecognizers>
+
+                        <Path
+                            Margin="13"
+                            Aspect="Uniform"
+                            Data="M15,4 L7,12 L15,20"
+                            Stroke="#F4F6F8"
+                            StrokeLineCap="Round"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2.5" />
+
+                    </Border>
+
+                    <BoxView
+                        Grid.Column="1"
+                        BackgroundColor="#E13650"
+                        CornerRadius="2"
+                        HeightRequest="34"
+                        VerticalOptions="Center"
+                        WidthRequest="4" />
+
+                    <VerticalStackLayout
+                        Grid.Column="2"
+                        Spacing="1"
+                        VerticalOptions="Center">
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="21"
+                            Text="HISTORIAL"
+                            TextColor="#F4F6F8" />
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="12"
+                            Text="Consulta, auditoría y reportes"
+                            TextColor="#929AA3" />
+
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <BoxView
+                    Margin="0,18,0,0"
+                    BackgroundColor="#252B31"
+                    HeightRequest="1" />
+
+                <!-- Panel de filtros -->
+                <Border
+                    Margin="0,18,0,0"
+                    Padding="14"
+                    BackgroundColor="#111519"
+                    Stroke="#252C32"
+                    StrokeThickness="1">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="13" />
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="0">
+
+                        <Grid
+                            ColumnDefinitions="4,*"
+                            ColumnSpacing="9">
+
+                            <BoxView
+                                Grid.Column="0"
+                                BackgroundColor="#E13650"
+                                CornerRadius="2"
+                                HeightRequest="16"
+                                VerticalOptions="Center"
+                                WidthRequest="4" />
+
+                            <Label
+                                Grid.Column="1"
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="11"
+                                Text="FILTROS DE CONSULTA"
+                                TextColor="#A7AEB7"
+                                VerticalTextAlignment="Center" />
+
+                        </Grid>
+
+                        <Label
+                            Margin="0,5,0,0"
+                            FontFamily="OpenSansRegular"
+                            FontSize="12"
+                            LineBreakMode="WordWrap"
+                            Text="Selecciona la empresa y el período que deseas revisar."
+                            TextColor="#7F8892" />
+
+                        <!-- Empresa y período -->
+                        <Grid
+                            Margin="0,14,0,0"
+                            ColumnDefinitions="*,*"
+                            ColumnSpacing="10">
+
+                            <Border
+                                x:Name="CompanyFilterBorder"
+                                Grid.Column="0"
+                                Style="{StaticResource HistoryFieldBorder}">
+
+                                <Grid ColumnDefinitions="*,28">
+
+                                    <Picker
+                                        x:Name="CompanyPicker"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,26,0"
+                                        HandlerChanged="OnBorderlessControlHandlerChanged"
+                                        IsEnabled="{Binding IsNotBusy}"
+                                        ItemDisplayBinding="{Binding Name}"
+                                        ItemsSource="{Binding Companies}"
+                                        SelectedIndexChanged="OnCompanyChanged"
+                                        SelectedItem="{Binding SelectedCompany}"
+                                        SemanticProperties.Description="Filtrar por empresa"
+                                        Style="{StaticResource HistoryPicker}"
+                                        Title="Empresa" />
+
+                                    <Path
+                                        Grid.Column="1"
+                                        Margin="5"
+                                        Aspect="Uniform"
+                                        Data="M4,7 L10,13 L16,7"
+                                        InputTransparent="True"
+                                        Stroke="#A7AEB7"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="2"
+                                        VerticalOptions="Center" />
+
+                                </Grid>
+
+                            </Border>
+
+                            <Border
+                                x:Name="ReportTypeFilterBorder"
+                                Grid.Column="1"
+                                Style="{StaticResource HistoryFieldBorder}">
+
+                                <Grid ColumnDefinitions="*,28">
+
+                                    <Picker
+                                        x:Name="ReportTypePicker"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,26,0"
+                                        HandlerChanged="OnBorderlessControlHandlerChanged"
+                                        IsEnabled="{Binding IsNotBusy}"
+                                        ItemsSource="{Binding ReportTypes}"
+                                        SelectedIndexChanged="OnReportTypeChanged"
+                                        SelectedItem="{Binding SelectedReportType}"
+                                        SemanticProperties.Description="Seleccionar período del historial"
+                                        Style="{StaticResource HistoryPicker}"
+                                        Title="Período" />
+
+                                    <Path
+                                        Grid.Column="1"
+                                        Margin="5"
+                                        Aspect="Uniform"
+                                        Data="M4,7 L10,13 L16,7"
+                                        InputTransparent="True"
+                                        Stroke="#A7AEB7"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="2"
+                                        VerticalOptions="Center" />
+
+                                </Grid>
+
+                            </Border>
+
+                        </Grid>
+
+                        <!-- Día -->
+                        <VerticalStackLayout
+                            Margin="0,13,0,0"
+                            IsVisible="{Binding IsDailyReport}"
+                            Spacing="6">
+
+                            <Label
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="10"
+                                Text="DÍA DE CONSULTA"
+                                TextColor="#929AA3" />
+
+                            <Border
+                                x:Name="DailyDateFieldBorder"
+                                Style="{StaticResource HistoryFieldBorder}">
+
+                                <Grid ColumnDefinitions="*,30">
+
+                                    <DatePicker
+                                        x:Name="DailyDatePicker"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,28,0"
+                                        BackgroundColor="Transparent"
+                                        Date="{Binding DailyDate}"
+                                        DateSelected="OnDateFilterChanged"
+                                        FontFamily="OpenSansRegular"
+                                        FontSize="14"
+                                        Format="dd/MM/yyyy"
+                                        HandlerChanged="OnBorderlessControlHandlerChanged"
+                                        IsEnabled="{Binding IsNotBusy}"
+                                        TextColor="#F4F6F8" />
+
+                                    <Path
+                                        Grid.Column="1"
+                                        Margin="5"
+                                        Aspect="Uniform"
+                                        Data="M4,5 H16 V17 H4 Z M7,3 V7 M13,3 V7 M4,9 H16"
+                                        InputTransparent="True"
+                                        Stroke="#A7AEB7"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.7" />
+
+                                </Grid>
+
+                            </Border>
+
+                        </VerticalStackLayout>
+
+                        <!-- Rango de fechas -->
+                        <Grid
+                            Margin="0,13,0,0"
+                            ColumnDefinitions="*,*"
+                            ColumnSpacing="10"
+                            IsVisible="{Binding IsPeriodReport}"
+                            RowDefinitions="Auto,56"
+                            RowSpacing="6">
+
+                            <Label
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="10"
+                                Text="DESDE"
+                                TextColor="#929AA3" />
+
+                            <Label
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="10"
+                                Text="HASTA"
+                                TextColor="#929AA3" />
+
+                            <Border
+                                x:Name="StartDateFieldBorder"
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Style="{StaticResource HistoryFieldBorder}">
+
+                                <Grid ColumnDefinitions="*,28">
+
+                                    <DatePicker
+                                        x:Name="StartDatePicker"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,25,0"
+                                        BackgroundColor="Transparent"
+                                        Date="{Binding StartDate}"
+                                        DateSelected="OnDateFilterChanged"
+                                        FontFamily="OpenSansRegular"
+                                        FontSize="13"
+                                        Format="dd/MM/yyyy"
+                                        HandlerChanged="OnBorderlessControlHandlerChanged"
+                                        IsEnabled="{Binding IsNotBusy}"
+                                        TextColor="#F4F6F8" />
+
+                                    <Path
+                                        Grid.Column="1"
+                                        Margin="5"
+                                        Aspect="Uniform"
+                                        Data="M4,5 H16 V17 H4 Z M7,3 V7 M13,3 V7 M4,9 H16"
+                                        InputTransparent="True"
+                                        Stroke="#A7AEB7"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.7" />
+
+                                </Grid>
+
+                            </Border>
+
+                            <Border
+                                x:Name="EndDateFieldBorder"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                Style="{StaticResource HistoryFieldBorder}">
+
+                                <Grid ColumnDefinitions="*,28">
+
+                                    <DatePicker
+                                        x:Name="EndDatePicker"
+                                        Grid.Column="0"
+                                        Grid.ColumnSpan="2"
+                                        Margin="0,0,25,0"
+                                        BackgroundColor="Transparent"
+                                        Date="{Binding EndDate}"
+                                        DateSelected="OnDateFilterChanged"
+                                        FontFamily="OpenSansRegular"
+                                        FontSize="13"
+                                        Format="dd/MM/yyyy"
+                                        HandlerChanged="OnBorderlessControlHandlerChanged"
+                                        IsEnabled="{Binding IsNotBusy}"
+                                        TextColor="#F4F6F8" />
+
+                                    <Path
+                                        Grid.Column="1"
+                                        Margin="5"
+                                        Aspect="Uniform"
+                                        Data="M4,5 H16 V17 H4 Z M7,3 V7 M13,3 V7 M4,9 H16"
+                                        InputTransparent="True"
+                                        Stroke="#A7AEB7"
+                                        StrokeLineCap="Round"
+                                        StrokeLineJoin="Round"
+                                        StrokeThickness="1.7" />
+
+                                </Grid>
+
+                            </Border>
+
+                        </Grid>
+
+                        <!-- Excel: solo administrador -->
+                        <Button
+                            Margin="0,14,0,0"
+                            BackgroundColor="#1A1F24"
+                            BorderColor="#353D45"
+                            Command="{Binding GenerateExcelCommand}"
+                            IsEnabled="{Binding CanGenerateSelectedCompanyExcel}"
+                            IsVisible="{Binding CanGenerateExcelReports}"
+                            Pressed="OnActionButtonPressed"
+                            Released="OnActionButtonReleased"
+                            Style="{StaticResource HistoryActionButton}"
+                            Text="Generar reporte (Excel)" />
+
+                        <Label
+                            Margin="0,7,0,0"
+                            FontFamily="OpenSansRegular"
+                            FontSize="10"
+                            HorizontalTextAlignment="Center"
+                            IsVisible="{Binding ShowExcelCompanyHint}"
+                            Text="Selecciona una empresa específica para habilitar el reporte."
+                            TextColor="#929AA3" />
+
+                        <!-- Carga -->
+                        <HorizontalStackLayout
+                            Margin="0,14,0,0"
+                            HorizontalOptions="Center"
+                            IsVisible="{Binding IsBusy}"
+                            Spacing="8">
+
+                            <ActivityIndicator
+                                Color="#E13650"
+                                HeightRequest="19"
+                                IsRunning="{Binding IsBusy}"
+                                WidthRequest="19" />
+
+                            <Label
+                                FontFamily="OpenSansRegular"
+                                FontSize="11"
+                                Text="Consultando registros..."
+                                TextColor="#929AA3"
+                                VerticalTextAlignment="Center" />
+
+                        </HorizontalStackLayout>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+                <!-- Resultados -->
+                <Grid
+                    Margin="0,20,0,0"
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="12">
+
+                    <VerticalStackLayout
+                        Grid.Column="0"
+                        Spacing="2">
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="12"
+                            Text="{Binding ResultsHeading}"
+                            TextColor="#C5CBD2" />
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="10"
+                            Text="REGISTROS OPERATIVOS"
+                            TextColor="#737C86" />
+
+                    </VerticalStackLayout>
+
+                    <Border
+                        Grid.Column="1"
+                        Padding="10,5"
+                        BackgroundColor="#171B20"
+                        Stroke="#2B3239"
+                        StrokeThickness="1"
+                        VerticalOptions="Center">
+
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="10"
+                            Text="{Binding ResultCountText}"
+                            TextColor="#A7AEB7" />
+
+                    </Border>
+
+                </Grid>
+
+                <!-- Mensajes -->
+                <Border
+                    Margin="0,14,0,0"
+                    Padding="12"
+                    BackgroundColor="#171B20"
+                    IsVisible="{Binding HasMessage}"
+                    Stroke="#4B3037"
+                    StrokeThickness="1">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="9" />
+                    </Border.StrokeShape>
+
+                    <Grid
+                        ColumnDefinitions="4,*"
+                        ColumnSpacing="10">
+
+                        <BoxView
+                            Grid.Column="0"
+                            BackgroundColor="#E13650"
+                            CornerRadius="2"
+                            VerticalOptions="Fill" />
+
+                        <Label
+                            Grid.Column="1"
+                            FontFamily="OpenSansRegular"
+                            FontSize="11"
+                            LineBreakMode="WordWrap"
+                            Text="{Binding Message}"
+                            TextColor="#D3D7DC" />
+
+                    </Grid>
+
+                </Border>
+
+                <!-- Estado vacío -->
+                <Border
+                    Margin="0,16,0,0"
+                    Padding="18"
+                    BackgroundColor="#12161A"
+                    IsVisible="{Binding ShowEmptyState}"
+                    Stroke="#2A3036"
+                    StrokeThickness="1">
+
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+
+                    <Grid
+                        ColumnDefinitions="48,*"
+                        ColumnSpacing="14">
+
+                        <Grid
+                            Grid.Column="0"
+                            HeightRequest="44"
+                            VerticalOptions="Center"
+                            WidthRequest="44">
+
+                            <Ellipse
+                                Fill="#1C2126"
+                                Stroke="#30373E"
+                                StrokeThickness="1" />
+
+                            <Path
+                                Margin="12"
+                                Aspect="Uniform"
+                                Data="M4,4 H16 V20 H4 Z M7,8 H13 M7,12 H13 M7,16 H11"
+                                Stroke="#929AA3"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="1.8" />
+
+                        </Grid>
+
+                        <VerticalStackLayout
+                            Grid.Column="1"
+                            Spacing="3"
+                            VerticalOptions="Center">
+
+                            <Label
+                                FontAttributes="Bold"
+                                FontFamily="OpenSansSemibold"
+                                FontSize="14"
+                                Text="No hay registros para mostrar"
+                                TextColor="#F4F6F8" />
+
+                            <Label
+                                FontFamily="OpenSansRegular"
+                                FontSize="11"
+                                LineBreakMode="WordWrap"
+                                Text="Prueba otra empresa, fecha o período de consulta."
+                                TextColor="#929AA3" />
+
+                        </VerticalStackLayout>
+
+                    </Grid>
+
+                </Border>
+
+                <!-- Tarjetas -->
+                <VerticalStackLayout
+                    Margin="0,16,0,0"
+                    BindableLayout.ItemsSource="{Binding Records}"
+                    IsVisible="{Binding HasRecords}"
+                    Spacing="12">
+
+                    <BindableLayout.ItemTemplate>
+
+                        <DataTemplate x:DataType="entities:WorkRecord">
+
+                            <Border
+                                Padding="0"
+                                BackgroundColor="#12161A"
+                                Stroke="#2A3036"
+                                StrokeThickness="1">
+
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="12" />
+                                </Border.StrokeShape>
+
+                                <Grid ColumnDefinitions="4,*">
+
+                                    <BoxView
+                                        Grid.Column="0"
+                                        BackgroundColor="#27B37E"
+                                        VerticalOptions="Fill">
+
+                                        <BoxView.Triggers>
+
+                                            <DataTrigger
+                                                Binding="{Binding Status}"
+                                                TargetType="BoxView"
+                                                Value="pending_delivery">
+
+                                                <Setter
+                                                    Property="BackgroundColor"
+                                                    Value="#F5A623" />
+
+                                            </DataTrigger>
+
+                                        </BoxView.Triggers>
+
+                                    </BoxView>
+
+                                    <VerticalStackLayout
+                                        Grid.Column="1"
+                                        Padding="15"
+                                        Spacing="0">
+
+                                        <!-- Estado y empresa -->
+                                        <Grid
+                                            ColumnDefinitions="*,Auto"
+                                            ColumnSpacing="12">
+
+                                            <HorizontalStackLayout
+                                                Grid.Column="0"
+                                                Spacing="8">
+
+                                                <Ellipse
+                                                    Fill="#27B37E"
+                                                    HeightRequest="8"
+                                                    VerticalOptions="Center"
+                                                    WidthRequest="8">
+
+                                                    <Ellipse.Triggers>
+
+                                                        <DataTrigger
+                                                            Binding="{Binding Status}"
+                                                            TargetType="Ellipse"
+                                                            Value="pending_delivery">
+
+                                                            <Setter
+                                                                Property="Fill"
+                                                                Value="#F5A623" />
+
+                                                        </DataTrigger>
+
+                                                    </Ellipse.Triggers>
+
+                                                </Ellipse>
+
+                                                <Label
+                                                    FontAttributes="Bold"
+                                                    FontFamily="OpenSansSemibold"
+                                                    FontSize="12"
+                                                    Text="ENTREGADO"
+                                                    TextColor="#27B37E"
+                                                    VerticalTextAlignment="Center">
+
+                                                    <Label.Triggers>
+
+                                                        <DataTrigger
+                                                            Binding="{Binding Status}"
+                                                            TargetType="Label"
+                                                            Value="pending_delivery">
+
+                                                            <Setter
+                                                                Property="Text"
+                                                                Value="PENDIENTE" />
+
+                                                            <Setter
+                                                                Property="TextColor"
+                                                                Value="#F5A623" />
+
+                                                        </DataTrigger>
+
+                                                    </Label.Triggers>
+
+                                                </Label>
+
+                                            </HorizontalStackLayout>
+
+                                            <Label
+                                                Grid.Column="1"
+                                                FontFamily="OpenSansRegular"
+                                                FontSize="11"
+                                                HorizontalTextAlignment="End"
+                                                LineBreakMode="TailTruncation"
+                                                MaxLines="1"
+                                                MaximumWidthRequest="145"
+                                                Text="{Binding CompanyNameSnapshot}"
+                                                TextColor="#A7AEB7" />
+
+                                        </Grid>
+
+                                        <!-- Matrícula y fecha -->
+                                        <Grid
+                                            Margin="0,11,0,0"
+                                            ColumnDefinitions="*,Auto"
+                                            ColumnSpacing="10">
+
+                                            <Label
+                                                Grid.Column="0"
+                                                FontAttributes="Bold"
+                                                FontFamily="OpenSansSemibold"
+                                                FontSize="22"
+                                                LineBreakMode="TailTruncation"
+                                                MaxLines="1"
+                                                Text="{Binding LicensePlate}"
+                                                TextColor="#F4F6F8" />
+
+                                            <Label
+                                                Grid.Column="1"
+                                                FontFamily="OpenSansRegular"
+                                                FontSize="10"
+                                                HorizontalTextAlignment="End"
+                                                Text="{Binding CreatedAt, Converter={StaticResource UtcToLocalDateTimeConverter}, StringFormat='{0:dd/MM/yyyy · HH:mm}'}"
+                                                TextColor="#929AA3"
+                                                VerticalTextAlignment="Center" />
+
+                                        </Grid>
+
+                                        <Label
+                                            Margin="0,3,0,0"
+                                            Style="{StaticResource HistoryMetadata}">
+
+                                            <Label.FormattedText>
+
+                                                <FormattedString>
+                                                    <Span Text="{Binding VehicleModel}" />
+                                                    <Span Text=" · " />
+                                                    <Span Text="{Binding VehicleColor}" />
+                                                </FormattedString>
+
+                                            </Label.FormattedText>
+
+                                        </Label>
+
+                                        <Label
+                                            Margin="0,5,0,0"
+                                            Style="{StaticResource HistoryMetadata}"
+                                            Text="{Binding Service, StringFormat='Servicio: {0}'}" />
+
+                                        <Label
+                                            Margin="0,5,0,0"
+                                            Style="{StaticResource HistoryMetadata}"
+                                            Text="{Binding WorkerNameSnapshot, StringFormat='Operario: {0}'}" />
+
+                                        <!-- Información de silla para bebé -->
+                                        <Label
+                                            Margin="0,5,0,0"
+                                            Style="{StaticResource HistoryMetadata}"
+                                            Text="Silla para bebé: No">
+
+                                            <Label.Triggers>
+
+                                                <DataTrigger
+                                                    Binding="{Binding HasBabySeat}"
+                                                    TargetType="Label"
+                                                    Value="True">
+
+                                                    <Setter
+                                                        Property="Text"
+                                                        Value="Silla para bebé: Sí" />
+
+                                                    <Setter
+                                                        Property="TextColor"
+                                                        Value="#27B37E" />
+
+                                                </DataTrigger>
+
+                                            </Label.Triggers>
+
+                                        </Label>
+
+                                        <BoxView
+                                            Margin="0,13,0,12"
+                                            BackgroundColor="#2A3036"
+                                            HeightRequest="1" />
+
+                                        <!-- Receptor y firma -->
+                                        <Grid
+                                            ColumnDefinitions="*,22"
+                                            ColumnSpacing="10">
+
+                                            <Label
+                                                Grid.Column="0"
+                                                FontFamily="OpenSansRegular"
+                                                FontSize="12"
+                                                LineBreakMode="TailTruncation"
+                                                MaxLines="1"
+                                                Text="{Binding SignedByName, StringFormat='Receptor: {0} · Firma OK'}"
+                                                TextColor="#929AA3">
+
+                                                <Label.Triggers>
+
+                                                    <DataTrigger
+                                                        Binding="{Binding Status}"
+                                                        TargetType="Label"
+                                                        Value="pending_delivery">
+
+                                                        <Setter
+                                                            Property="Text"
+                                                            Value="Receptor sin asignar · Firma pendiente" />
+
+                                                    </DataTrigger>
+
+                                                </Label.Triggers>
+
+                                            </Label>
+
+                                            <Path
+                                                Grid.Column="1"
+                                                Margin="2"
+                                                Aspect="Uniform"
+                                                Data="M3,10 L8,15 L17,5"
+                                                Stroke="#27B37E"
+                                                StrokeLineCap="Round"
+                                                StrokeLineJoin="Round"
+                                                StrokeThickness="2.5">
+
+                                                <Path.Triggers>
+
+                                                    <DataTrigger
+                                                        Binding="{Binding Status}"
+                                                        TargetType="Path"
+                                                        Value="pending_delivery">
+
+                                                        <Setter
+                                                            Property="Stroke"
+                                                            Value="#929AA3" />
+
+                                                    </DataTrigger>
+
+                                                </Path.Triggers>
+
+                                            </Path>
+
+                                        </Grid>
+
+                                        <!-- Auditoría de corrección -->
+                                        <Border
+                                            Margin="0,14,0,0"
+                                            Padding="12"
+                                            BackgroundColor="#3A2815"
+                                            IsVisible="{Binding HasAdministrativeCorrection}"
+                                            Stroke="#805215"
+                                            StrokeThickness="1">
+
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="8" />
+                                            </Border.StrokeShape>
+
+                                            <VerticalStackLayout Spacing="5">
+
+                                                <Label
+                                                    FontAttributes="Bold"
+                                                    FontFamily="OpenSansSemibold"
+                                                    FontSize="12"
+                                                    Text="CORREGIDO ADMINISTRATIVAMENTE"
+                                                    TextColor="#F5A623" />
+
+                                                <Label
+                                                    FontFamily="OpenSansRegular"
+                                                    FontSize="11"
+                                                    LineBreakMode="WordWrap"
+                                                    Text="{Binding CorrectionReason, StringFormat='Motivo: {0}'}"
+                                                    TextColor="#F7D486" />
+
+                                                <Label
+                                                    FontFamily="OpenSansRegular"
+                                                    FontSize="10"
+                                                    LineBreakMode="WordWrap"
+                                                    Text="{Binding CorrectedByNameSnapshot, StringFormat='Corregido por: {0}'}"
+                                                    TextColor="#C5CBD2" />
+
+                                                <Label
+                                                    FontFamily="OpenSansRegular"
+                                                    FontSize="10"
+                                                    Text="{Binding CorrectedAt, Converter={StaticResource UtcToLocalDateTimeConverter}, StringFormat='Fecha: {0:dd/MM/yyyy · HH:mm}'}"
+                                                    TextColor="#C5CBD2" />
+
+                                            </VerticalStackLayout>
+
+                                        </Border>
+
+                                        <!-- Acción administrativa -->
+                                        <Button
+                                            Margin="0,14,0,0"
+                                            BackgroundColor="#C91E26"
+                                            BorderColor="#E13650"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.RequestCorrectionCommand}"
+                                            CommandParameter="{Binding .}"
+                                            IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.CanCorrectDeliveredRecords}"
+                                            Pressed="OnActionButtonPressed"
+                                            Released="OnActionButtonReleased"
+                                            Style="{StaticResource HistoryActionButton}"
+                                            Text="Corregir registro">
+
+                                            <Button.Triggers>
+
+                                                <DataTrigger
+                                                    Binding="{Binding Status}"
+                                                    TargetType="Button"
+                                                    Value="pending_delivery">
+
+                                                    <Setter
+                                                        Property="IsVisible"
+                                                        Value="False" />
+
+                                                </DataTrigger>
+
+                                            </Button.Triggers>
+
+                                        </Button>
+
+                                    </VerticalStackLayout>
+
+                                </Grid>
+
+                            </Border>
+
+                        </DataTemplate>
+
+                    </BindableLayout.ItemTemplate>
+
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+
+        </ScrollView>
+
+        <!-- Navegación inferior -->
+        <Grid
+            Grid.Row="1"
+            BackgroundColor="#15191D"
+            RowDefinitions="1,*">
+
+            <BoxView
+                Grid.Row="0"
+                BackgroundColor="#293038" />
+
+            <Grid
+                x:Name="BottomNavigation"
+                Grid.Row="1"
+                ColumnDefinitions="*,*,*,*"
+                HorizontalOptions="Center"
+                MaximumWidthRequest="430">
+
+                <Grid
+                    x:Name="HomeNavigationItem"
+                    Grid.Column="0"
+                    BackgroundColor="Transparent"
+                    SemanticProperties.Description="Volver al panel principal">
+
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHomeClicked" />
+                    </Grid.GestureRecognizers>
+
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        Spacing="3"
+                        VerticalOptions="Center">
+
+                        <Grid
+                            HeightRequest="25"
+                            HorizontalOptions="Center"
+                            WidthRequest="25">
+
+                            <Path
+                                Aspect="Uniform"
+                                Data="M3,11 L12,3 L21,11 V21 H15 V14 H9 V21 H3 Z"
+                                Stroke="#929AA3"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="2" />
+
+                        </Grid>
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="10"
+                            Text="Inicio"
+                            TextColor="#929AA3" />
+
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <Grid
+                    x:Name="RegisterNavigationItem"
+                    Grid.Column="1"
+                    BackgroundColor="Transparent"
+                    SemanticProperties.Description="Registrar un vehículo">
+
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRegisterClicked" />
+                    </Grid.GestureRecognizers>
+
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        Spacing="3"
+                        VerticalOptions="Center">
+
+                        <Grid
+                            HeightRequest="25"
+                            HorizontalOptions="Center"
+                            WidthRequest="25">
+
+                            <Ellipse
+                                Stroke="#929AA3"
+                                StrokeThickness="2" />
+
+                            <Path
+                                Margin="6"
+                                Aspect="Uniform"
+                                Data="M12,5 V19 M5,12 H19"
+                                Stroke="#929AA3"
+                                StrokeLineCap="Round"
+                                StrokeThickness="2" />
+
+                        </Grid>
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="10"
+                            Text="Registrar"
+                            TextColor="#929AA3" />
+
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <Grid
+                    x:Name="PendingNavigationItem"
+                    Grid.Column="2"
+                    BackgroundColor="Transparent"
+                    SemanticProperties.Description="Abrir entregas pendientes">
+
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPendingDeliveriesClicked" />
+                    </Grid.GestureRecognizers>
+
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        Spacing="3"
+                        VerticalOptions="Center">
+
+                        <Grid
+                            HeightRequest="25"
+                            HorizontalOptions="Center"
+                            WidthRequest="25">
+
+                            <Ellipse
+                                Stroke="#929AA3"
+                                StrokeThickness="2" />
+
+                            <Path
+                                Margin="5"
+                                Aspect="Uniform"
+                                Data="M12,5 V12 L17,15"
+                                Stroke="#929AA3"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="2" />
+
+                        </Grid>
+
+                        <Label
+                            FontFamily="OpenSansRegular"
+                            FontSize="10"
+                            Text="Entregas"
+                            TextColor="#929AA3" />
+
+                    </VerticalStackLayout>
+
+                </Grid>
+
+                <Grid
+                    Grid.Column="3"
+                    BackgroundColor="#1A1519">
+
+                    <BoxView
+                        BackgroundColor="#E13650"
+                        HeightRequest="2"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Start"
+                        WidthRequest="30" />
+
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        Spacing="3"
+                        VerticalOptions="Center">
+
+                        <Grid
+                            HeightRequest="25"
+                            HorizontalOptions="Center"
+                            WidthRequest="25">
+
+                            <Path
+                                Aspect="Uniform"
+                                Data="M6,3 H15 L19,7 V21 H6 Z M15,3 V7 H19 M9,11 H16 M9,15 H16 M9,19 H14"
+                                Stroke="#E13650"
+                                StrokeLineCap="Round"
+                                StrokeLineJoin="Round"
+                                StrokeThickness="1.8" />
+
+                        </Grid>
+
+                        <Label
+                            FontAttributes="Bold"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="10"
+                            Text="Historial"
+                            TextColor="#F4F6F8" />
+
+                    </VerticalStackLayout>
+
+                </Grid>
+
+            </Grid>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>  

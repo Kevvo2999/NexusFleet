@@ -1,0 +1,219 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ================================================= -->
+    <!-- IDENTIDAD NEXUS AUTOMOTIVE                         -->
+    <!-- ================================================= -->
+
+    <!-- Fondos -->
+    <Color x:Key="NexusBackground">
+        #050505
+    </Color>
+
+    <Color x:Key="NexusSurface">
+        #111318
+    </Color>
+
+    <Color x:Key="NexusSurfaceElevated">
+        #181B21
+    </Color>
+
+    <Color x:Key="NexusInputBackground">
+        #15171B
+    </Color>
+
+    <!-- Colores corporativos -->
+    <Color x:Key="NexusPrimary">
+        #830627
+    </Color>
+
+    <Color x:Key="NexusPrimaryDark">
+        #610217
+    </Color>
+
+    <Color x:Key="NexusAccent">
+        #A7284D
+    </Color>
+
+    <Color x:Key="NexusSilver">
+        #B1B3B6
+    </Color>
+
+    <Color x:Key="NexusGray">
+        #676B70
+    </Color>
+
+    <!-- Texto -->
+    <Color x:Key="NexusTextPrimary">
+        #F5F5F5
+    </Color>
+
+    <Color x:Key="NexusTextSecondary">
+        #C8CBD0
+    </Color>
+
+    <Color x:Key="NexusTextMuted">
+        #8B9098
+    </Color>
+
+    <!-- Bordes -->
+    <Color x:Key="NexusBorder">
+        #343840
+    </Color>
+
+    <Color x:Key="NexusBorderLight">
+        #4B5059
+    </Color>
+
+    <!-- Estados -->
+    <Color x:Key="NexusSuccess">
+        #15803D
+    </Color>
+
+    <Color x:Key="NexusWarning">
+        #D97706
+    </Color>
+
+    <Color x:Key="NexusDanger">
+        #B91C1C
+    </Color>
+
+    <Color x:Key="NexusInfo">
+        #2563EB
+    </Color>
+
+    <!-- Transparencias -->
+    <Color x:Key="NexusOverlay">
+        #99000000
+    </Color>
+
+    <Color x:Key="Transparent">
+        Transparent
+    </Color>
+
+
+    <!-- ================================================= -->
+    <!-- COLORES GENERALES COMPATIBLES CON EL PROYECTO      -->
+    <!-- ================================================= -->
+
+    <Color x:Key="Primary">
+        #830627
+    </Color>
+
+    <Color x:Key="PrimaryDark">
+        #610217
+    </Color>
+
+    <Color x:Key="PrimaryDarkText">
+        #F5F5F5
+    </Color>
+
+    <Color x:Key="Secondary">
+        #B1B3B6
+    </Color>
+
+    <Color x:Key="SecondaryDarkText">
+        #F5F5F5
+    </Color>
+
+    <Color x:Key="Tertiary">
+        #A7284D
+    </Color>
+
+    <Color x:Key="White">
+        #FFFFFF
+    </Color>
+
+    <Color x:Key="Black">
+        #000000
+    </Color>
+
+    <Color x:Key="OffWhite">
+        #F5F5F5
+    </Color>
+
+    <Color x:Key="Magenta">
+        #A7284D
+    </Color>
+
+    <Color x:Key="MidnightBlue">
+        #111318
+    </Color>
+
+
+    <!-- ================================================= -->
+    <!-- ESCALA DE GRISES                                   -->
+    <!-- ================================================= -->
+
+    <Color x:Key="Gray50">
+        #F8FAFC
+    </Color>
+
+    <Color x:Key="Gray100">
+        #F1F5F9
+    </Color>
+
+    <Color x:Key="Gray200">
+        #E2E8F0
+    </Color>
+
+    <Color x:Key="Gray300">
+        #CBD5E1
+    </Color>
+
+    <Color x:Key="Gray400">
+        #94A3B8
+    </Color>
+
+    <Color x:Key="Gray500">
+        #64748B
+    </Color>
+
+    <Color x:Key="Gray600">
+        #475569
+    </Color>
+
+    <Color x:Key="Gray700">
+        #334155
+    </Color>
+
+    <Color x:Key="Gray800">
+        #1E293B
+    </Color>
+
+    <Color x:Key="Gray900">
+        #0F172A
+    </Color>
+
+    <SolidColorBrush
+        x:Key="PrimaryBrush"
+        Color="{StaticResource Primary}" />
+
+    <SolidColorBrush
+        x:Key="SecondaryBrush"
+        Color="{StaticResource Secondary}" />
+
+    <SolidColorBrush
+        x:Key="TertiaryBrush"
+        Color="{StaticResource Tertiary}" />
+
+    <SolidColorBrush
+        x:Key="NexusBackgroundBrush"
+        Color="{StaticResource NexusBackground}" />
+
+    <SolidColorBrush
+        x:Key="NexusSurfaceBrush"
+        Color="{StaticResource NexusSurface}" />
+
+    <SolidColorBrush
+        x:Key="NexusPrimaryBrush"
+        Color="{StaticResource NexusPrimary}" />
+
+    <SolidColorBrush
+        x:Key="NexusBorderBrush"
+        Color="{StaticResource NexusBorder}" />
+
+</ResourceDictionary>
