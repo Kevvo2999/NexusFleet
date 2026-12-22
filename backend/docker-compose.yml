@@ -133,6 +133,8 @@ services:
       DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-10}
       DB_CONNECT_RETRY_DELAY_SECONDS: ${DB_CONNECT_RETRY_DELAY_SECONDS:-2}
     # Sin puerto publicado: solo es accesible desde nexus-network.
+      # Mensajería: el publicador de outbox envía los eventos a RabbitMQ.
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
     expose:
       - "8000"
     depends_on:
@@ -169,6 +171,8 @@ services:
       VEHICLES_SERVICE_URL: ${VEHICLES_SERVICE_URL:-http://vehicles-service:8000}
       INTERNAL_TIMEOUT_SECONDS: ${INTERNAL_TIMEOUT_SECONDS:-2}
     # Sin puerto publicado: solo es accesible desde nexus-network.
+      # Mensajería: el publicador de outbox envía los eventos a RabbitMQ.
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
     expose:
       - "8000"
     depends_on:

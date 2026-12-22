@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    Integer,
     DateTime,
     Enum,
     ForeignKey,
@@ -65,6 +66,11 @@ class ServiceRequest(Base):
         server_default=ServiceStatus.PENDING.value,
     )
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Número de versión de la entidad: crece con cada cambio y ordena los
+    # eventos de una misma orden sin depender de relojes (Sección 4.1).
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default="1"
+    )
     created_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

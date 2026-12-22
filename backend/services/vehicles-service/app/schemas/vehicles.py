@@ -60,6 +60,7 @@ class VehicleRead(BaseModel):
     year: int
     branch: str
     status: VehicleStatus
+    version: int
     created_at: datetime
 
 

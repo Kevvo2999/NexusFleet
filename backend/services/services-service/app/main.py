@@ -1,5 +1,7 @@
 """Punto de entrada del microservicio de solicitudes de servicio."""
 
+import asyncio
+import contextlib
 import logging
 from contextlib import asynccontextmanager
 
@@ -9,7 +11,10 @@ from starlette.responses import JSONResponse
 
 from app.clients import UsersInternalClient, VehiclesInternalClient
 from app.core.config import get_settings
-from app.core.database import engine, wait_for_database
+from app.core.database import SessionLocal, engine, wait_for_database
+from app.events.outbox import restore_clock
+from app.events.publisher import RabbitPublisher
+from app.events.relay import OutboxRelay
 from app.core.logging import configure_logging
 from app.core.middleware import RequestIDMiddleware
 from app.routers import health, requests
@@ -36,11 +41,39 @@ async def lifespan(app: FastAPI):
     )
 
     await wait_for_database()
+    async with SessionLocal() as session:
+        await restore_clock(session)
+
+    relay_task = None
+    relay = None
+    if settings.outbox_relay_enabled and settings.rabbitmq_url:
+        relay = OutboxRelay(
+            SessionLocal,
+            RabbitPublisher(
+                settings.rabbitmq_url,
+                settings.events_exchange,
+                settings.events_audit_queue,
+            ),
+            batch_size=settings.outbox_batch_size,
+            poll_interval=settings.outbox_poll_interval_seconds,
+        )
+        relay_task = asyncio.create_task(relay.run(), name="outbox-relay")
+    else:
+        logger.warning(
+            "Publicador de outbox desactivado",
+            extra={"event": "outbox_relay_disabled"},
+        )
+
     logger.info("services-service listo", extra={"event": "ready"})
 
     try:
         yield
     finally:
+        if relay is not None and relay_task is not None:
+            await relay.stop()
+            relay_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await relay_task
         await app.state.users_client.close()
         await app.state.vehicles_client.close()
         await engine.dispose()

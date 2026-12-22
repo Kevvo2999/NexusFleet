@@ -1,18 +1,32 @@
 """Operaciones de negocio sobre vehículos."""
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.events.outbox import add_event
 from app.models import Vehicle, VehicleStatus, VehicleStatusHistory
 from app.schemas.vehicles import (
     InternalVehicleStatusUpdateRequest,
     VehicleCreateRequest,
     VehicleUpdateRequest,
 )
+
+
+def _vehicle_data(vehicle: Vehicle) -> dict:
+    return {
+        "vehicle_id": vehicle.id,
+        "organization_id": vehicle.organization_id,
+        "plate": vehicle.plate,
+        "brand": vehicle.brand,
+        "model": vehicle.model,
+        "year": vehicle.year,
+        "branch": vehicle.branch,
+        "status": vehicle.status,
+    }
 
 
 async def list_vehicles(
@@ -68,6 +82,7 @@ async def create_vehicle(
         )
 
     vehicle = Vehicle(
+        id=uuid4(),
         organization_id=organization_id,
         plate=plate,
         brand=payload.brand.strip(),
@@ -75,8 +90,18 @@ async def create_vehicle(
         year=payload.year,
         branch=payload.branch.strip(),
         status=VehicleStatus.AVAILABLE,
+        version=1,
     )
     db.add(vehicle)
+    add_event(
+        db,
+        event_type="vehiculo.registrado",
+        aggregate_type="vehiculo",
+        aggregate_id=vehicle.id,
+        aggregate_version=vehicle.version,
+        organization_id=organization_id,
+        data=_vehicle_data(vehicle),
+    )
 
     try:
         await db.commit()
@@ -122,6 +147,17 @@ async def update_vehicle(
         vehicle.year = payload.year
     if payload.branch is not None:
         vehicle.branch = payload.branch.strip()
+
+    vehicle.version += 1
+    add_event(
+        db,
+        event_type="vehiculo.actualizado",
+        aggregate_type="vehiculo",
+        aggregate_id=vehicle.id,
+        aggregate_version=vehicle.version,
+        organization_id=vehicle.organization_id,
+        data=_vehicle_data(vehicle),
+    )
 
     try:
         await db.commit()
@@ -172,6 +208,21 @@ async def update_internal_status(
         return vehicle, previous_status
 
     vehicle.status = payload.status
+    vehicle.version += 1
+    add_event(
+        db,
+        event_type="vehiculo.estado-cambiado",
+        aggregate_type="vehiculo",
+        aggregate_id=vehicle.id,
+        aggregate_version=vehicle.version,
+        organization_id=vehicle.organization_id,
+        data={
+            **_vehicle_data(vehicle),
+            "from_status": previous_status,
+            "to_status": payload.status,
+            "changed_by": payload.changed_by,
+        },
+    )
     db.add(
         VehicleStatusHistory(
             vehicle_id=vehicle.id,

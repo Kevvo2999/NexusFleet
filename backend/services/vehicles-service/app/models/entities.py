@@ -53,6 +53,10 @@ class Vehicle(Base):
         default=VehicleStatus.AVAILABLE,
         server_default=VehicleStatus.AVAILABLE.value,
     )
+    # Número de versión de la entidad (orden de cambios sin reloj global).
+    version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=1, server_default="1"
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

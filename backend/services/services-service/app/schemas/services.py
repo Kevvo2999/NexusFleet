@@ -29,6 +29,7 @@ class ServiceRequestRead(BaseModel):
     provider_org_id: UUID
     type: ServiceType
     status: ServiceStatus
+    version: int
     notes: str | None
     created_by: UUID
     created_at: datetime

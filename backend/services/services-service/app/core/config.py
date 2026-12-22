@@ -28,6 +28,15 @@ class Settings(BaseSettings):
     vehicles_service_url: str = "http://vehicles-service:8000"
     internal_timeout_seconds: float = 2.0
 
+    # Mensajería (RabbitMQ). Sin URL, el publicador de outbox no arranca y los
+    # eventos se acumulan en la base de datos hasta que se configure.
+    rabbitmq_url: str | None = None
+    events_exchange: str = "nexus.eventos"
+    events_audit_queue: str | None = "nexus.auditoria"
+    outbox_relay_enabled: bool = True
+    outbox_poll_interval_seconds: float = 1.0
+    outbox_batch_size: int = 100
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

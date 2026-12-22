@@ -2,7 +2,7 @@
 
 import logging
 from datetime import datetime, timezone
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
 from sqlalchemy import or_, select
@@ -16,6 +16,7 @@ from app.clients import (
     VehiclesInternalClient,
 )
 from app.core.deps import Identity
+from app.events.outbox import add_event
 from app.models import (
     ACTIVE_SERVICE_STATUSES,
     ServiceRequest,
@@ -81,6 +82,17 @@ def _vehicle_status_for(
     }:
         return VEHICLE_AVAILABLE
     return None
+
+
+def _order_data(request: ServiceRequest) -> dict:
+    return {
+        "order_id": request.id,
+        "vehicle_id": request.vehicle_id,
+        "requester_org_id": request.requester_org_id,
+        "provider_org_id": request.provider_org_id,
+        "type": request.type,
+        "status": request.status,
+    }
 
 
 def _is_participant(identity: Identity, request: ServiceRequest) -> bool:
@@ -223,6 +235,7 @@ async def create_request(
         )
 
     service_request = ServiceRequest(
+        id=uuid4(),  # se asigna aquí para referenciarlo en el evento
         vehicle_id=payload.vehicle_id,
         requester_org_id=identity.organization_id,
         provider_org_id=payload.provider_org_id,
@@ -230,8 +243,24 @@ async def create_request(
         status=ServiceStatus.PENDING,
         notes=payload.notes.strip() if payload.notes else None,
         created_by=identity.user_id,
+        version=1,
     )
     db.add(service_request)
+
+    # Mismo COMMIT que la orden: o existen ambos, o ninguno (patrón outbox).
+    add_event(
+        db,
+        event_type="orden.creada",
+        aggregate_type="orden",
+        aggregate_id=service_request.id,
+        aggregate_version=service_request.version,
+        organization_id=service_request.requester_org_id,
+        data={
+            **_order_data(service_request),
+            "notes": service_request.notes,
+            "created_by": identity.user_id,
+        },
+    )
 
     try:
         await db.commit()
@@ -311,15 +340,33 @@ async def transition_request(
 
     from_status = request.status
     request.status = target
+    request.version += 1
     request.updated_at = datetime.now(timezone.utc)
+    comment = payload.comment.strip() if payload.comment else None
     db.add(
         ServiceStatusHistory(
             service_request_id=request.id,
             from_status=from_status,
             to_status=target,
             changed_by=identity.user_id,
-            comment=payload.comment.strip() if payload.comment else None,
+            comment=comment,
         )
+    )
+    add_event(
+        db,
+        event_type="orden.estado-cambiado",
+        aggregate_type="orden",
+        aggregate_id=request.id,
+        aggregate_version=request.version,
+        organization_id=request.requester_org_id,
+        data={
+            **_order_data(request),
+            "from_status": from_status,
+            "to_status": target,
+            "changed_by": identity.user_id,
+            "changed_by_org_id": identity.organization_id,
+            "comment": comment,
+        },
     )
 
     try:

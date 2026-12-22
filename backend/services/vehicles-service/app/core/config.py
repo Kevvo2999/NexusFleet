@@ -23,6 +23,14 @@ class Settings(BaseSettings):
     db_connect_retries: int = 10
     db_connect_retry_delay_seconds: float = 2.0
 
+    # Mensajería (RabbitMQ). Sin URL, el publicador de outbox no arranca.
+    rabbitmq_url: str | None = None
+    events_exchange: str = "nexus.eventos"
+    events_audit_queue: str | None = "nexus.auditoria"
+    outbox_relay_enabled: bool = True
+    outbox_poll_interval_seconds: float = 1.0
+    outbox_batch_size: int = 100
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
