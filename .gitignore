@@ -52,3 +52,6 @@ Thumbs.db
 
 # Configuracion privada de Firebase
 CarWashManager.App/Core/Constants/FirebaseSettings.cs
+
+# Plantillas de variables de entorno (sí se versionan)
+!.env.example

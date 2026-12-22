@@ -1,0 +1,1 @@
+"""Esquemas del vehicles-service."""

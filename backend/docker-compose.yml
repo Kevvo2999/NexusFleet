@@ -1,0 +1,233 @@
+name: nexus-fleet
+
+services:
+  # Base de datos relacional compartida físicamente, con una base por servicio.
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexus-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: postgres
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - nexus-network
+
+  # Broker de mensajes. En esta fase solo se deja disponible con su panel.
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: nexus-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:?Define RABBITMQ_DEFAULT_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:?Define RABBITMQ_DEFAULT_PASS en .env}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    networks:
+      - nexus-network
+
+  # Almacenamiento de objetos para fotos y videos de fases posteriores.
+  # MinIO dejó de publicar imágenes oficiales en Docker Hub; esta imagen se
+  # compila desde el código fuente oficial de la versión indicada.
+  minio:
+    image: coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
+    container_name: nexus-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Define MINIO_ROOT_USER en .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Define MINIO_ROOT_PASSWORD en .env}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mc alias set local http://localhost:9000 \"$${MINIO_ROOT_USER}\" \"$${MINIO_ROOT_PASSWORD}\" >/dev/null 2>&1 && mc ready local >/dev/null 2>&1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - nexus-network
+
+  # Microservicio de usuarios: organizaciones, usuarios, roles y autenticación.
+  users-service:
+    build:
+      context: ./services/users-service
+    container_name: nexus-users-service
+    restart: unless-stopped
+    init: true
+    environment:
+      SERVICE_NAME: users-service
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: users_db
+      DB_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-10}
+      DB_CONNECT_RETRY_DELAY_SECONDS: ${DB_CONNECT_RETRY_DELAY_SECONDS:-2}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+      REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
+      # Proveedor de identidad federado (opcional). Sin valor, /auth/firebase responde 503.
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+    # Sin puerto publicado: solo es accesible desde nexus-network a través del gateway.
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - nexus-network
+
+  # Microservicio de vehículos: registro, edición e historial de estados.
+  vehicles-service:
+    build:
+      context: ./services/vehicles-service
+    container_name: nexus-vehicles-service
+    restart: unless-stopped
+    init: true
+    environment:
+      SERVICE_NAME: vehicles-service
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: vehicles_db
+      DB_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-10}
+      DB_CONNECT_RETRY_DELAY_SECONDS: ${DB_CONNECT_RETRY_DELAY_SECONDS:-2}
+    # Sin puerto publicado: solo es accesible desde nexus-network.
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - nexus-network
+
+  # Microservicio de solicitudes de lavado/mantenimiento y su máquina de estados.
+  services-service:
+    build:
+      context: ./services/services-service
+    container_name: nexus-services-service
+    restart: unless-stopped
+    init: true
+    environment:
+      SERVICE_NAME: services-service
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: services_db
+      DB_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-10}
+      DB_CONNECT_RETRY_DELAY_SECONDS: ${DB_CONNECT_RETRY_DELAY_SECONDS:-2}
+      USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://users-service:8000}
+      VEHICLES_SERVICE_URL: ${VEHICLES_SERVICE_URL:-http://vehicles-service:8000}
+      INTERNAL_TIMEOUT_SECONDS: ${INTERNAL_TIMEOUT_SECONDS:-2}
+    # Sin puerto publicado: solo es accesible desde nexus-network.
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      users-service:
+        condition: service_healthy
+      vehicles-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - nexus-network
+
+  # API Gateway: único punto de entrada HTTP para los clientes.
+  gateway:
+    build:
+      context: ./services/gateway
+    container_name: nexus-gateway
+    restart: unless-stopped
+    init: true
+    environment:
+      SERVICE_NAME: gateway
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://users-service:8000}
+      VEHICLES_SERVICE_URL: ${VEHICLES_SERVICE_URL:-http://vehicles-service:8000}
+      SERVICES_SERVICE_URL: ${SERVICES_SERVICE_URL:-http://services-service:8000}
+      REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-5}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+    ports:
+      - "${GATEWAY_PORT:-8000}:8000"
+    depends_on:
+      users-service:
+        condition: service_healthy
+      vehicles-service:
+        condition: service_healthy
+      services-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - nexus-network
+
+networks:
+  nexus-network:
+    name: nexus-network
+    driver: bridge
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
+  minio_data:
