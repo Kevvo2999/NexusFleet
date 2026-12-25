@@ -13,6 +13,7 @@ os.environ.setdefault("JWT_ALGORITHM", "HS256")
 os.environ.setdefault("USERS_SERVICE_URL", "http://users-service:8000")
 os.environ.setdefault("VEHICLES_SERVICE_URL", "http://vehicles-service:8000")
 os.environ.setdefault("SERVICES_SERVICE_URL", "http://services-service:8000")
+os.environ.setdefault("MONITORING_SERVICE_URL", "http://monitoring-service:8000")
 
 import httpx
 import jwt
@@ -103,10 +104,16 @@ async def services_upstream() -> FakeUpstream:
 
 
 @pytest_asyncio.fixture
-async def client(upstream, vehicles_upstream, services_upstream):
+async def monitoring_upstream() -> FakeUpstream:
+    return FakeUpstream("monitoring-service")
+
+
+@pytest_asyncio.fixture
+async def client(upstream, vehicles_upstream, services_upstream, monitoring_upstream):
     app.state.users_client = upstream
     app.state.vehicles_client = vehicles_upstream
     app.state.services_client = services_upstream
+    app.state.monitoring_client = monitoring_upstream
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as http_client:
         yield http_client

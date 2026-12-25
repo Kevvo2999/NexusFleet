@@ -97,5 +97,5 @@ async def test_health_includes_all_services(client):
     body = response.json()
     assert body["status"] == "ok"
     assert body["services"]["gateway"]["status"] == "up"
-    for name in ("users-service", "vehicles-service", "services-service"):
+    for name in ("users-service", "vehicles-service", "services-service", "monitoring-service"):
         assert body["services"][name]["status"] == "up"

@@ -7,3 +7,4 @@ CREATE DATABASE vehicles_db;
 CREATE DATABASE services_db;
 CREATE DATABASE incidents_db;
 CREATE DATABASE notifications_db;
+CREATE DATABASE monitoring_db;

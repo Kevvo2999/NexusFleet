@@ -13,14 +13,21 @@
     eventos que quedan pendientes en la bandeja de salida, vuelve a arrancar
     RabbitMQ y comprueba que se publican solos, sin pérdida.
 
+  Modo -EnVivo:
+    Muestra las credenciales de prueba y espera a que inicies sesión en
+    http://localhost:8000/demo/monitor; después avanza la orden paso a paso
+    para ver cada cambio llegar en tiempo real.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\scripts\probar-eventos.ps1
+  powershell -ExecutionPolicy Bypass -File .\scripts\probar-eventos.ps1 -EnVivo
   powershell -ExecutionPolicy Bypass -File .\scripts\probar-eventos.ps1 -Resiliencia
 #>
 param(
     [string] $Gateway = "http://localhost:8000",
     [string] $RabbitUi = "http://localhost:15672",
-    [switch] $Resiliencia
+    [switch] $Resiliencia,
+    [switch] $EnVivo
 )
 
 $ErrorActionPreference = "Stop"
@@ -81,7 +88,7 @@ function New-Order($rental, $wash, $suffix) {
 Step "Comprobando que el backend responde"
 $health = Api GET "/api/health"
 if ($health.status -ne "ok") { throw "El backend no está sano: $($health | ConvertTo-Json -Depth 5)" }
-Ok "gateway, users, vehicles y services arriba"
+Ok "gateway, users, vehicles, services y monitoring arriba"
 
 # --- 1. Datos de prueba ---------------------------------------------------------
 $suffix = Get-Date -Format "MMddHHmmss"
@@ -104,12 +111,25 @@ foreach ($o in @(
 Api POST "/api/users/organization-links" @{ provider_org_id = $orgs.wash.org } $orgs.rental.token | Out-Null
 Ok "Vínculo RentCar -> Lavado creado"
 
+$pause = 0
+if ($EnVivo) {
+    $pause = 3
+    Write-Host "`n   Credenciales de prueba (válidas para el monitor):" -ForegroundColor Yellow
+    Write-Host "     RentCar (solicitante): rental-$suffix@demo.nexus.ec" -ForegroundColor Yellow
+    Write-Host "     Lavado  (proveedor)  : wash-$suffix@demo.nexus.ec" -ForegroundColor Yellow
+    Write-Host "     Contraseña (ambas)   : $password" -ForegroundColor Yellow
+    Write-Host "`n   1. Abre $Gateway/demo/monitor (puedes abrir dos ventanas, una por empresa)."
+    Write-Host "   2. Inicia sesión y espera a ver 'En vivo'."
+    Read-Host "   3. Pulsa Enter aquí para empezar"
+}
+
 # --- Parte A ------------------------------------------------------------------
 Step "PARTE A - Flujo normal de una orden"
 $a = New-Order $orgs.rental.token $orgs.wash $suffix
 Ok "Vehículo $($a.vehicle.plate) registrado (versión $($a.vehicle.version))"
 Ok "Orden $($a.order.id) creada en estado $($a.order.status)"
 foreach ($st in "ACCEPTED", "IN_PROGRESS", "COMPLETED") {
+    Start-Sleep -Seconds $pause
     $r = Api POST "/api/services/requests/$($a.order.id)/transition" @{ to_status = $st } $orgs.wash.token
     Ok "Orden -> $($r.status) (versión $($r.version))"
 }

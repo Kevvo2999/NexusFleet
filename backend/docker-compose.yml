@@ -49,6 +49,22 @@ services:
   # Almacenamiento de objetos para fotos y videos de fases posteriores.
   # MinIO dejó de publicar imágenes oficiales en Docker Hub; esta imagen se
   # compila desde el código fuente oficial de la versión indicada.
+  # Caché y difusión entre réplicas de Monitoreo (pub/sub).
+  redis:
+    image: redis:7-alpine
+    container_name: nexus-redis
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nexus-network
+
   minio:
     image: coollabsio/minio:RELEASE.2025-10-15T17-29-55Z
     container_name: nexus-minio
@@ -132,9 +148,9 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-10}
       DB_CONNECT_RETRY_DELAY_SECONDS: ${DB_CONNECT_RETRY_DELAY_SECONDS:-2}
-    # Sin puerto publicado: solo es accesible desde nexus-network.
       # Mensajería: el publicador de outbox envía los eventos a RabbitMQ.
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
+    # Sin puerto publicado: solo es accesible desde nexus-network.
     expose:
       - "8000"
     depends_on:
@@ -170,9 +186,9 @@ services:
       USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://users-service:8000}
       VEHICLES_SERVICE_URL: ${VEHICLES_SERVICE_URL:-http://vehicles-service:8000}
       INTERNAL_TIMEOUT_SECONDS: ${INTERNAL_TIMEOUT_SECONDS:-2}
-    # Sin puerto publicado: solo es accesible desde nexus-network.
       # Mensajería: el publicador de outbox envía los eventos a RabbitMQ.
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
+    # Sin puerto publicado: solo es accesible desde nexus-network.
     expose:
       - "8000"
     depends_on:
@@ -181,6 +197,43 @@ services:
       users-service:
         condition: service_healthy
       vehicles-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - nexus-network
+
+  # Proyecciones de lectura y tiempo real (WebSocket) a partir de los eventos.
+  monitoring-service:
+    build:
+      context: ./services/monitoring-service
+    container_name: nexus-monitoring-service
+    restart: unless-stopped
+    init: true
+    environment:
+      SERVICE_NAME: monitoring-service
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: monitoring_db
+      DB_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-10}
+      DB_CONNECT_RETRY_DELAY_SECONDS: ${DB_CONNECT_RETRY_DELAY_SECONDS:-2}
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
+      REDIS_URL: redis://redis:6379/0
+    # Sin puerto publicado: los clientes entran por el gateway (/ws/v1/estados).
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
@@ -205,6 +258,7 @@ services:
       USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://users-service:8000}
       VEHICLES_SERVICE_URL: ${VEHICLES_SERVICE_URL:-http://vehicles-service:8000}
       SERVICES_SERVICE_URL: ${SERVICES_SERVICE_URL:-http://services-service:8000}
+      MONITORING_SERVICE_URL: ${MONITORING_SERVICE_URL:-http://monitoring-service:8000}
       REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-5}
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
@@ -216,6 +270,8 @@ services:
       vehicles-service:
         condition: service_healthy
       services-service:
+        condition: service_healthy
+      monitoring-service:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
