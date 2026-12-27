@@ -33,6 +33,8 @@ SERVICE_LABELS = {
     "users": "servicio de usuarios",
     "vehicles": "servicio de vehículos",
     "services": "servicio de solicitudes",
+    "monitoring": "servicio de monitoreo",
+    "notifications": "servicio de notificaciones",
 }
 
 

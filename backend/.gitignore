@@ -1,6 +1,9 @@
 # Variables de entorno reales (nunca se versionan)
 .env
 
+# Credenciales, como la cuenta de servicio de Firebase
+secrets/
+
 # Python
 __pycache__/
 *.py[cod]

@@ -65,6 +65,33 @@ async def test_services_route_forwards_to_requests_path(
     assert services_upstream.headers["x-user-role"] == "OPERATOR"
 
 
+async def test_notifications_route_requires_token_and_forwards_identity(
+    client, notifications_upstream
+):
+    denied = await client.get("/api/notifications/notifications")
+    assert denied.status_code == 401
+    assert notifications_upstream.calls == []
+
+    token = make_token(
+        organization_id="44444444-4444-4444-4444-444444444444", role="TECHNICIAN"
+    )
+    response = await client.get(
+        "/api/notifications/notifications?unread=true",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-Org-Id": "88888888-8888-8888-8888-888888888888",
+        },
+    )
+
+    assert response.status_code == 200
+    call = notifications_upstream.calls[0]
+    assert call["path"] == "/notifications" and call["query"] == [("unread", "true")]
+    assert (
+        notifications_upstream.headers["x-org-id"]
+        == "44444444-4444-4444-4444-444444444444"
+    )
+
+
 async def test_internal_paths_are_blocked_on_all_prefixes(
     client, upstream, vehicles_upstream, services_upstream
 ):
@@ -97,5 +124,11 @@ async def test_health_includes_all_services(client):
     body = response.json()
     assert body["status"] == "ok"
     assert body["services"]["gateway"]["status"] == "up"
-    for name in ("users-service", "vehicles-service", "services-service", "monitoring-service"):
+    for name in (
+        "users-service",
+        "vehicles-service",
+        "services-service",
+        "monitoring-service",
+        "notifications-service",
+    ):
         assert body["services"][name]["status"] == "up"

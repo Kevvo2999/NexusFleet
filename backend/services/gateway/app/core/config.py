@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     vehicles_service_url: str = "http://localhost:8002"
     services_service_url: str = "http://localhost:8003"
     monitoring_service_url: str = "http://localhost:8004"
+    notifications_service_url: str = "http://localhost:8005"
     request_timeout_seconds: float = 5.0
 
     # Secreto compartido con users-service para validar los JWT.

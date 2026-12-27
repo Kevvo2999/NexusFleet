@@ -244,6 +244,45 @@ services:
     networks:
       - nexus-network
 
+  # Avisos por organización y envío push (FCM) a partir de los eventos de órdenes.
+  notifications-service:
+    build:
+      context: ./services/notifications-service
+    container_name: nexus-notifications-service
+    restart: unless-stopped
+    init: true
+    environment:
+      SERVICE_NAME: notifications-service
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: notifications_db
+      DB_USER: ${POSTGRES_USER:?Define POSTGRES_USER en .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+      DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-10}
+      DB_CONNECT_RETRY_DELAY_SECONDS: ${DB_CONNECT_RETRY_DELAY_SECONDS:-2}
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
+      FIREBASE_CREDENTIALS_PATH: /run/firebase/service-account.json
+    volumes:
+      # Opcional: secrets/firebase/service-account.json activa el envío real por
+      # FCM. Sin ese archivo, el envío push es simulado. Nunca se versiona.
+      - ./secrets/firebase:/run/firebase:ro
+    # Sin puerto publicado: los clientes entran por el gateway.
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - nexus-network
+
   # API Gateway: único punto de entrada HTTP para los clientes.
   gateway:
     build:
@@ -259,6 +298,7 @@ services:
       VEHICLES_SERVICE_URL: ${VEHICLES_SERVICE_URL:-http://vehicles-service:8000}
       SERVICES_SERVICE_URL: ${SERVICES_SERVICE_URL:-http://services-service:8000}
       MONITORING_SERVICE_URL: ${MONITORING_SERVICE_URL:-http://monitoring-service:8000}
+      NOTIFICATIONS_SERVICE_URL: ${NOTIFICATIONS_SERVICE_URL:-http://notifications-service:8000}
       REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-5}
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
@@ -272,6 +312,8 @@ services:
       services-service:
         condition: service_healthy
       monitoring-service:
+        condition: service_healthy
+      notifications-service:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]

@@ -1,0 +1,2 @@
+# Los scripts de los contenedores fallan si Git los convierte a CRLF en Windows.
+*.sh text eol=lf
