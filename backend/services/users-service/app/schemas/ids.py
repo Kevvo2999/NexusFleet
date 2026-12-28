@@ -13,4 +13,5 @@ def _entity_id(prefix: str):
 
 OrgId = _entity_id("org")
 UserId = _entity_id("usr")
+BranchId = _entity_id("suc")
 LinkId = _entity_id("lnk")

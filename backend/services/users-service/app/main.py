@@ -13,6 +13,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import RequestIDMiddleware
 from app.routers import (
     auth,
+    branches,
     health,
     internal,
     me,
@@ -81,5 +82,6 @@ app.include_router(auth.router, prefix="/v1")
 app.include_router(me.router, prefix="/v1")
 app.include_router(users.router, prefix="/v1")
 app.include_router(organizations.router, prefix="/v1")
+app.include_router(branches.router, prefix="/v1")
 app.include_router(organization_links.router, prefix="/v1")
 app.include_router(internal.router)

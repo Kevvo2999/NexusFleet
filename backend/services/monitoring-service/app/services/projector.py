@@ -60,7 +60,7 @@ def _apply_vehicle(existing: VehicleProjection | None, envelope: dict, data: dic
     projection.plate = data["plate"]
     projection.brand = data["brand"]
     projection.model = data["model"]
-    projection.branch = data["branch"]
+    projection.branch_id = data.get("branch_id")
     projection.status = data.get("to_status") or data["status"]
     projection.version = int(envelope["entityversion"])
     projection.last_event_id = envelope["id"]

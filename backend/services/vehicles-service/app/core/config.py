@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     db_connect_retries: int = 10
     db_connect_retry_delay_seconds: float = 2.0
 
+    # users-service es el dueño de las sucursales.
+    users_service_url: str = "http://users-service:8000"
+    internal_timeout_seconds: float = 2.0
+
     # Mensajería (RabbitMQ). Sin URL, el publicador de outbox no arranca.
     rabbitmq_url: str | None = None
     events_exchange: str = "nexus.eventos"

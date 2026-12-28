@@ -1,6 +1,9 @@
 """Pruebas de endpoints de vehículos."""
 
 from tests.helpers import (
+    BRANCH_B,
+    BRANCH_CENTRO,
+    BRANCH_NORTE,
     ORG_A,
     ORG_B,
     USER_A,
@@ -46,7 +49,7 @@ async def test_plate_is_normalized_and_unique_per_organization(client):
     other_org = await client.post(
         "/v1/vehiculos",
         headers=identity_headers(organization_id=ORG_B, user_id=USER_B),
-        json=vehicle_payload(plate="ABC-123"),
+        json=vehicle_payload(plate="ABC-123", branch_id=BRANCH_B),
     )
     assert other_org.status_code == 201
 
@@ -77,27 +80,27 @@ async def test_supervisor_can_create_and_update_vehicle(client):
     response = await client.patch(
         f"/v1/vehiculos/{vehicle['id']}",
         headers=identity_headers(role="SUPERVISOR"),
-        json={"brand": "Honda", "branch": "Norte"},
+        json={"brand": "Honda", "branch_id": BRANCH_NORTE},
     )
     assert response.status_code == 200
     assert response.json()["brand"] == "Honda"
-    assert response.json()["branch"] == "Norte"
+    assert response.json()["branch_id"] == BRANCH_NORTE
 
 
 async def test_list_filters_and_organization_isolation(client):
-    await create_vehicle(client, plate="AAA-111", branch="Centro")
-    await create_vehicle(client, plate="BBB-222", branch="Norte")
+    await create_vehicle(client, plate="AAA-111", branch_id=BRANCH_CENTRO)
+    await create_vehicle(client, plate="BBB-222", branch_id=BRANCH_NORTE)
     other = await client.post(
         "/v1/vehiculos",
         headers=identity_headers(organization_id=ORG_B, user_id=USER_B),
-        json=vehicle_payload(plate="CCC-333"),
+        json=vehicle_payload(plate="CCC-333", branch_id=BRANCH_B),
     )
     assert other.status_code == 201
 
     filtered = await client.get(
         "/v1/vehiculos",
         headers=identity_headers(),
-        params={"branch": "Norte"},
+        params={"branch_id": BRANCH_NORTE},
     )
     assert filtered.status_code == 200
     assert [item["plate"] for item in filtered.json()] == ["BBB-222"]

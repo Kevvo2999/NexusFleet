@@ -76,7 +76,7 @@ function Audit-Messages {
 function New-Order($rental, $wash, $suffix) {
     $plate = "PB" + (Get-Random -Minimum 1000 -Maximum 9999)
     $vehicle = Api POST "/v1/vehiculos" @{
-        plate = $plate; brand = "Toyota"; model = "Corolla"; year = 2022; branch = "Quito Norte"
+        plate = $plate; brand = "Toyota"; model = "Corolla"; year = 2022; branch_id = $branch.id
     } $rental
     $order = Api POST "/v1/ordenes" @{
         vehicle_id = $vehicle.id; provider_org_id = $wash.org; type = "WASH"; notes = "Lavado completo $suffix"
@@ -109,6 +109,7 @@ foreach ($o in @(
     Ok "$($o.name)  ($($o.type))"
 }
 Api POST "/v1/vinculos" @{ provider_org_id = $orgs.wash.org } $orgs.rental.token | Out-Null
+$branch = Api POST "/v1/sucursales" @{ name = "Quito Norte" } $orgs.rental.token
 Ok "Vínculo RentCar -> Lavado creado"
 
 $pause = 0

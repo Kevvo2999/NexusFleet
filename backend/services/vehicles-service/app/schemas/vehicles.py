@@ -5,7 +5,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import VehicleStatus
-from app.schemas.ids import HistoryId, OrgId, UserId, VehicleId
+from app.schemas.ids import BranchId, HistoryId, OrgId, UserId, VehicleId
 
 
 class VehicleCreateRequest(BaseModel):
@@ -13,7 +13,7 @@ class VehicleCreateRequest(BaseModel):
     brand: str = Field(min_length=1, max_length=80)
     model: str = Field(min_length=1, max_length=80)
     year: int = Field(ge=1886, le=2100)
-    branch: str = Field(min_length=1, max_length=120)
+    branch_id: BranchId
 
     @field_validator("plate")
     @classmethod
@@ -26,7 +26,7 @@ class VehicleUpdateRequest(BaseModel):
     brand: str | None = Field(default=None, min_length=1, max_length=80)
     model: str | None = Field(default=None, min_length=1, max_length=80)
     year: int | None = Field(default=None, ge=1886, le=2100)
-    branch: str | None = Field(default=None, min_length=1, max_length=120)
+    branch_id: BranchId | None = None
 
     @field_validator("plate")
     @classmethod
@@ -42,7 +42,7 @@ class VehicleUpdateRequest(BaseModel):
                 self.brand,
                 self.model,
                 self.year,
-                self.branch,
+                self.branch_id,
             )
         ):
             raise ValueError("Debes indicar al menos un campo a modificar.")
@@ -58,7 +58,9 @@ class VehicleRead(BaseModel):
     brand: str
     model: str
     year: int
-    branch: str
+    branch_id: BranchId | None = Field(
+        description="Nulo solo mientras se vincula un vehículo anterior a las sucursales."
+    )
     status: VehicleStatus
     version: int
     created_at: datetime

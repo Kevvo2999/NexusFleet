@@ -114,7 +114,7 @@ const LABELS = { PENDING: "Pendiente", ACCEPTED: "Aceptada", IN_PROGRESS: "En pr
   LOW: "Baja", MEDIUM: "Media", HIGH: "Alta", CRITICAL: "Crítica" };
 const ACTIVE = new Set(["PENDING", "ACCEPTED", "IN_PROGRESS"]);
 const OPEN_INCIDENT = new Set(["REPORTED", "IN_REVIEW"]);
-const state = { access: null, refresh: null, lastSeq: 0, events: 0, orders: new Map(), vehicles: new Map(), incidents: new Map(), ws: null, retry: 0 };
+const state = { access: null, refresh: null, lastSeq: 0, events: 0, orders: new Map(), vehicles: new Map(), incidents: new Map(), branches: new Map(), ws: null, retry: 0 };
 const $ = (id) => document.getElementById(id);
 // Los textos los escriben los usuarios, también los de otra empresa.
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -145,7 +145,7 @@ function render() {
   $("orders-empty").classList.toggle("hidden", orders.length > 0);
   const vehicles = [...state.vehicles.values()].sort((a, b) => a.plate.localeCompare(b.plate));
   $("vehicles").innerHTML = vehicles.map((v) => `<tr class="${v.flash ? "flash" : ""}"><td><b>${esc(v.plate)}</b></td><td>${esc(v.brand)} ${esc(v.model)}</td>
-    <td>${esc(v.branch)}</td><td>${badge(v.status)}</td><td class="mono">v${v.version}</td></tr>`).join("");
+    <td>${esc(state.branches.get(v.branch_id))}</td><td>${badge(v.status)}</td><td class="mono">v${v.version}</td></tr>`).join("");
   $("vehicles-empty").classList.toggle("hidden", vehicles.length > 0);
   const incidents = [...state.incidents.values()].sort((a, b) => (b.updated || 0) - (a.updated || 0));
   $("incidents").innerHTML = incidents.map((i) => `<tr class="${i.flash ? "flash" : ""}"><td><b>${esc(i.plate)}</b></td><td>${esc(i.title)}</td>
@@ -187,8 +187,9 @@ function apply(message) {
   } else if (ev.entity === "vehiculo") {
     const prev = state.vehicles.get(ev.entity_id);
     if (!prev || ev.version > prev.version) {
-      state.vehicles.set(ev.entity_id, { plate: d.plate, brand: d.brand, model: d.model, branch: d.branch,
+      state.vehicles.set(ev.entity_id, { plate: d.plate, brand: d.brand, model: d.model, branch_id: d.branch_id,
         status: d.to_status || d.status, version: ev.version, flash: true });
+      if (d.branch_id && !state.branches.has(d.branch_id)) loadBranches().then(render).catch(() => {});
     }
   } else if (ev.entity === "incidente") {
     const prev = state.incidents.get(ev.entity_id);
@@ -200,7 +201,12 @@ function apply(message) {
   addFeed(ev); render();
 }
 
+async function loadBranches() {
+  state.branches = new Map((await api("/v1/sucursales")).map((b) => [b.id, b.name]));
+}
+
 async function loadSnapshot() {
+  await loadBranches();
   const snap = await api("/v1/monitoreo/resumen");
   state.org = snap.organization_id; state.lastSeq = snap.last_seq;
   state.orders.clear(); state.vehicles.clear(); state.incidents.clear();

@@ -96,7 +96,7 @@ $signature = "iVBORw0KGgoAAAANSUhEUgAAAUAAAABuAQAAAAB+Ovf1AAACw0lEQVR4nO2XP27UQB
 function New-CompletedOrder {
     $vehicle = Api POST "/v1/vehiculos" @{
         plate = "PB" + (Get-Random -Minimum 1000 -Maximum 9999)
-        brand = "Toyota"; model = "Corolla"; year = 2022; branch = "Quito Norte"
+        brand = "Toyota"; model = "Corolla"; year = 2022; branch_id = $branch.id
     } $rental.token
     $order = Api POST "/v1/ordenes" @{
         vehicle_id = $vehicle.id; provider_org_id = $wash.org; type = "WASH"
@@ -138,6 +138,7 @@ foreach ($o in @(
 }
 $rental = $orgs.rental; $wash = $orgs.wash; $other = $orgs.other
 Api POST "/v1/vinculos" @{ provider_org_id = $wash.org } $rental.token | Out-Null
+$branch = Api POST "/v1/sucursales" @{ name = "Quito Norte" } $rental.token
 Ok "RentCar, Lavado Express y una empresa ajena"
 
 # --- Parte A --------------------------------------------------------------------

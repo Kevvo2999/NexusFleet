@@ -43,7 +43,7 @@ async def test_status_change_and_update_write_events(client, session_factory):
     assert changed.json()["vehicle"]["version"] == 2
 
     edited = await client.patch(
-        f"/v1/vehiculos/{vehicle['id']}", headers=identity_headers(), json={"branch": "Norte"}
+        f"/v1/vehiculos/{vehicle['id']}", headers=identity_headers(), json={"brand": "Honda"}
     )
     assert edited.status_code == 200, edited.text
     assert edited.json()["version"] == 3

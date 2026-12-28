@@ -148,6 +148,9 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
       DB_CONNECT_RETRIES: ${DB_CONNECT_RETRIES:-10}
       DB_CONNECT_RETRY_DELAY_SECONDS: ${DB_CONNECT_RETRY_DELAY_SECONDS:-2}
+      # users-service es el dueño de las sucursales.
+      USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://users-service:8000}
+      INTERNAL_TIMEOUT_SECONDS: ${INTERNAL_TIMEOUT_SECONDS:-2}
       # Mensajería: el publicador de outbox envía los eventos a RabbitMQ.
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
     # Sin puerto publicado: solo es accesible desde nexus-network.
@@ -155,6 +158,8 @@ services:
       - "8000"
     depends_on:
       postgres:
+        condition: service_healthy
+      users-service:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]

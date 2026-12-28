@@ -14,6 +14,7 @@ RESOURCES = {
     "auth": "users",
     "usuarios": "users",
     "organizaciones": "users",
+    "sucursales": "users",
     "vinculos": "users",
     "vehiculos": "vehicles",
     "ordenes": "services",

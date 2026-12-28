@@ -256,6 +256,9 @@ Todas las rutas, incluidas las de incidentes, lavadero, avisos y monitoreo, est�
 | GET | `/v1/usuarios` | ADMIN, SUPERVISOR | Lista usuarios de la propia organización. |
 | PATCH | `/v1/usuarios/{id}` | ADMIN | Cambia rol y/o activa-desactiva. |
 | GET | `/v1/organizaciones/mia` | Autenticado | Organización del usuario actual. |
+| GET | `/v1/sucursales?active=` | Autenticado | Sucursales de su organización. |
+| POST | `/v1/sucursales` | ADMIN | Crea una sucursal. |
+| PATCH | `/v1/sucursales/{id}` | ADMIN | Renombra, da de baja o reactiva. |
 | POST | `/v1/vinculos` | ADMIN | Vincula su organización con otra. |
 | GET | `/v1/vinculos` | Autenticado | Lista los vínculos de su organización. |
 
@@ -264,7 +267,7 @@ Todas las rutas, incluidas las de incidentes, lavadero, avisos y monitoreo, est�
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
 | POST | `/v1/vehiculos` | ADMIN, SUPERVISOR | Crea un vehículo en la organización. |
-| GET | `/v1/vehiculos?status=&branch=` | Autenticado | Lista vehículos con filtros opcionales. |
+| GET | `/v1/vehiculos?status=&branch_id=` | Autenticado | Lista vehículos con filtros opcionales. |
 | GET | `/v1/vehiculos/{id}` | Autenticado | Detalle del vehículo. |
 | PATCH | `/v1/vehiculos/{id}` | ADMIN, SUPERVISOR | Edita datos del vehículo (no el estado). |
 | GET | `/v1/vehiculos/{id}/historial` | Autenticado | Historial de estados. |
@@ -331,13 +334,18 @@ curl -s -X POST http://localhost:8000/v1/vinculos \
 
 ### Flujo completo de la Fase 3
 
-1. La organización `RENTAL` crea un vehículo:
+1. La organización `RENTAL` crea una sucursal y un vehículo en ella:
 
    ```bash
+   curl -s -X POST http://localhost:8000/v1/sucursales \
+     -H "Authorization: Bearer $TOKEN_RENTAL" \
+     -H "Content-Type: application/json" \
+     -d '{"name":"Centro"}'
+
    curl -s -X POST http://localhost:8000/v1/vehiculos \
      -H "Authorization: Bearer $TOKEN_RENTAL" \
      -H "Content-Type: application/json" \
-     -d '{"plate":"ABC-123","brand":"Toyota","model":"Corolla","year":2022,"branch":"Centro"}'
+     -d '{"plate":"ABC-123","brand":"Toyota","model":"Corolla","year":2022,"branch_id":"<suc-...>"}'
    ```
 
 2. Crea una solicitud de lavado indicando el vehículo y la organización

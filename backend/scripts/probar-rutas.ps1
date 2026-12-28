@@ -93,12 +93,13 @@ Check-Id $rental.org "org" "Organización"
 Check-Id (Api GET "/v1/usuarios/yo" $null $rental.token).id "usr" "Usuario"
 Check ((Code-Of "/v1/organizaciones/$($wash.org)" $rental.token) -eq 404) "Una empresa sin vínculo no se puede ver"
 Api POST "/v1/vinculos" @{ provider_org_id = $wash.org } $rental.token | Out-Null
+$branch = Api POST "/v1/sucursales" @{ name = "Quito Norte" } $rental.token
 Check ((Api GET "/v1/organizaciones/$($wash.org)" $null $rental.token).name -like "Lavado Express*") "Con el vínculo, sí"
 
 Step "Vehículos, órdenes e incidentes"
 $vehicle = Api POST "/v1/vehiculos" @{
     plate = "PB" + (Get-Random -Minimum 1000 -Maximum 9999)
-    brand = "Toyota"; model = "Corolla"; year = 2022; branch = "Quito Norte"
+    brand = "Toyota"; model = "Corolla"; year = 2022; branch_id = $branch.id
 } $rental.token
 Check-Id $vehicle.id "veh" "Vehículo"
 $order = Api POST "/v1/ordenes" @{ vehicle_id = $vehicle.id; provider_org_id = $wash.org; type = "WASH" } $rental.token

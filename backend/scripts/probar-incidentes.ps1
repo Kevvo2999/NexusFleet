@@ -147,9 +147,10 @@ $rental = $orgs.rental; $wash = $orgs.wash; $shop = $orgs.shop; $other = $orgs.o
 foreach ($provider in @($wash, $shop)) {
     Api POST "/v1/vinculos" @{ provider_org_id = $provider.org } $rental.token | Out-Null
 }
+$branch = Api POST "/v1/sucursales" @{ name = "Quito Norte" } $rental.token
 $vehicle = Api POST "/v1/vehiculos" @{
     plate = "PB" + (Get-Random -Minimum 1000 -Maximum 9999)
-    brand = "Toyota"; model = "Corolla"; year = 2022; branch = "Quito Norte"
+    brand = "Toyota"; model = "Corolla"; year = 2022; branch_id = $branch.id
 } $rental.token
 $order = Api POST "/v1/ordenes" @{
     vehicle_id = $vehicle.id; provider_org_id = $wash.org; type = "WASH"; notes = "Prueba de incidentes"

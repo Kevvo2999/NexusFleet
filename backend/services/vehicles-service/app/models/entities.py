@@ -34,7 +34,7 @@ class Vehicle(Base):
             name="uq_vehicles_org_plate",
         ),
         Index("ix_vehicles_org_status", "organization_id", "status"),
-        Index("ix_vehicles_org_branch", "organization_id", "branch"),
+        Index("ix_vehicles_org_branch", "organization_id", "branch_id"),
     )
 
     id: Mapped[str] = mapped_column(
@@ -47,7 +47,10 @@ class Vehicle(Base):
     brand: Mapped[str] = mapped_column(String(80), nullable=False)
     model: Mapped[str] = mapped_column(String(80), nullable=False)
     year: Mapped[int] = mapped_column(Integer, nullable=False)
-    branch: Mapped[str] = mapped_column(String(120), nullable=False)
+    # Sucursal en users-service. Solo es nula mientras se vincula un vehículo antiguo.
+    branch_id: Mapped[str | None] = mapped_column(EntityId("suc"))
+    # Nombre escrito a mano antes de que existieran las sucursales.
+    legacy_branch: Mapped[str | None] = mapped_column("branch", String(120))
     status: Mapped[VehicleStatus] = mapped_column(
         Enum(VehicleStatus, name="vehicle_status", native_enum=False),
         nullable=False,

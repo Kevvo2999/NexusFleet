@@ -5,6 +5,7 @@ from sqlalchemy import exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.clients import UpstreamError, UsersInternalClient
 from app.events.ids import new_id
 from app.events.outbox import add_event
 from app.models import Vehicle, VehicleBlock, VehicleStatus, VehicleStatusHistory
@@ -23,7 +24,7 @@ def _vehicle_data(vehicle: Vehicle) -> dict:
         "brand": vehicle.brand,
         "model": vehicle.model,
         "year": vehicle.year,
-        "branch": vehicle.branch,
+        "branch_id": vehicle.branch_id,
         "status": vehicle.status,
     }
 
@@ -33,13 +34,13 @@ async def list_vehicles(
     organization_id: str,
     *,
     vehicle_status: VehicleStatus | None = None,
-    branch: str | None = None,
+    branch_id: str | None = None,
 ) -> list[Vehicle]:
     statement = select(Vehicle).where(Vehicle.organization_id == organization_id)
     if vehicle_status is not None:
         statement = statement.where(Vehicle.status == vehicle_status)
-    if branch:
-        statement = statement.where(Vehicle.branch == branch.strip())
+    if branch_id is not None:
+        statement = statement.where(Vehicle.branch_id == branch_id)
 
     result = await db.execute(statement.order_by(Vehicle.created_at, Vehicle.plate))
     return list(result.scalars().all())
@@ -64,8 +65,47 @@ async def get_vehicle(
     return vehicle
 
 
+def add_update_event(db: AsyncSession, vehicle: Vehicle) -> None:
+    vehicle.version += 1
+    add_event(
+        db,
+        event_type="vehiculo.actualizado",
+        aggregate_type="vehiculo",
+        aggregate_id=vehicle.id,
+        aggregate_version=vehicle.version,
+        organization_id=vehicle.organization_id,
+        data=_vehicle_data(vehicle),
+    )
+
+
+async def _require_branch(
+    users: UsersInternalClient, organization_id: str, branch_id: str, request_id: str
+) -> None:
+    """La sucursal debe ser de la empresa y estar activa."""
+    try:
+        branch = await users.get_branch(organization_id, branch_id, request_id)
+    except UpstreamError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="No se pudo comprobar la sucursal. Intenta de nuevo.",
+            headers={"Retry-After": "5"},
+        ) from exc
+    if branch is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Sucursal no encontrada."
+        )
+    if not branch["is_active"]:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="La sucursal está dada de baja."
+        )
+
+
 async def create_vehicle(
-    db: AsyncSession, organization_id: str, payload: VehicleCreateRequest
+    db: AsyncSession,
+    organization_id: str,
+    payload: VehicleCreateRequest,
+    users: UsersInternalClient,
+    request_id: str,
 ) -> Vehicle:
     plate = payload.plate.strip().upper()
     existing = await db.execute(
@@ -80,6 +120,7 @@ async def create_vehicle(
             detail="Ya existe un vehículo con esa placa en la organización.",
         )
 
+    await _require_branch(users, organization_id, payload.branch_id, request_id)
     vehicle = Vehicle(
         id=new_id("veh"),
         organization_id=organization_id,
@@ -87,7 +128,7 @@ async def create_vehicle(
         brand=payload.brand.strip(),
         model=payload.model.strip(),
         year=payload.year,
-        branch=payload.branch.strip(),
+        branch_id=payload.branch_id,
         status=VehicleStatus.AVAILABLE,
         version=1,
     )
@@ -120,8 +161,14 @@ async def update_vehicle(
     organization_id: str,
     vehicle_id: str,
     payload: VehicleUpdateRequest,
+    users: UsersInternalClient,
+    request_id: str,
 ) -> Vehicle:
     vehicle = await get_vehicle(db, organization_id, vehicle_id)
+    if payload.branch_id not in (None, vehicle.branch_id):
+        await _require_branch(users, organization_id, payload.branch_id, request_id)
+    # Bloqueada: la versión no se repite si a la vez cambia el estado.
+    vehicle = await lock_vehicle(db, vehicle_id)
 
     if payload.plate is not None:
         plate = payload.plate.strip().upper()
@@ -144,19 +191,10 @@ async def update_vehicle(
         vehicle.model = payload.model.strip()
     if payload.year is not None:
         vehicle.year = payload.year
-    if payload.branch is not None:
-        vehicle.branch = payload.branch.strip()
+    if payload.branch_id is not None:
+        vehicle.branch_id = payload.branch_id
 
-    vehicle.version += 1
-    add_event(
-        db,
-        event_type="vehiculo.actualizado",
-        aggregate_type="vehiculo",
-        aggregate_id=vehicle.id,
-        aggregate_version=vehicle.version,
-        organization_id=vehicle.organization_id,
-        data=_vehicle_data(vehicle),
-    )
+    add_update_event(db, vehicle)
 
     try:
         await db.commit()

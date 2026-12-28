@@ -72,7 +72,7 @@ async def snapshot(identity: CurrentIdentity, db: DbSession) -> dict:
                 "plate": v.plate,
                 "brand": v.brand,
                 "model": v.model,
-                "branch": v.branch,
+                "branch_id": v.branch_id,
                 "status": v.status,
                 "version": v.version,
                 "updated_at": v.updated_at.isoformat(),

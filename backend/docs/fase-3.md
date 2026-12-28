@@ -43,7 +43,7 @@ gateway :8000
 
 | Tabla | Columnas principales |
 | --- | --- |
-| `vehicles` | `id` (UUID), `organization_id`, `plate`, `brand`, `model`, `year`, `branch`, `status`, `created_at` |
+| `vehicles` | `id` (UUID), `organization_id`, `plate`, `brand`, `model`, `year`, `branch_id`, `status`, `created_at` |
 | `vehicle_status_history` | `id`, `vehicle_id`, `from_status`, `to_status`, `changed_by`, `changed_at` |
 
 - La placa es única **por organización** (`uq_vehicles_org_plate`).
@@ -127,7 +127,7 @@ Reglas adicionales:
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
 | POST | `/v1/vehiculos` | ADMIN, SUPERVISOR | Crea un vehículo en la organización. |
-| GET | `/v1/vehiculos?status=&branch=` | Autenticado | Lista vehículos de la organización con filtros opcionales. |
+| GET | `/v1/vehiculos?status=&branch_id=` | Autenticado | Lista vehículos de la organización con filtros opcionales. |
 | GET | `/v1/vehiculos/{id}` | Autenticado | Detalle de un vehículo. |
 | PATCH | `/v1/vehiculos/{id}` | ADMIN, SUPERVISOR | Edita placa, marca, modelo, año o sucursal. |
 | GET | `/v1/vehiculos/{id}/historial` | Autenticado | Historial de estados del vehículo. |
@@ -174,7 +174,7 @@ curl -s -X POST http://localhost:8000/v1/vehiculos \
     "brand": "Toyota",
     "model": "Corolla",
     "year": 2022,
-    "branch": "Centro"
+    "branch_id": "<suc-...>"
   }'
 ```
 

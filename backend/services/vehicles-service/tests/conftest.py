@@ -21,6 +21,7 @@ from sqlalchemy.pool import StaticPool
 from app.core.deps import get_db
 from app.main import app
 from app.models import Base
+from tests.helpers import FakeUsers
 
 TEST_DATABASE_URL = "sqlite+aiosqlite://"
 
@@ -45,12 +46,18 @@ async def session_factory():
 
 
 @pytest_asyncio.fixture
-async def client(session_factory):
+async def users() -> FakeUsers:
+    return FakeUsers()
+
+
+@pytest_asyncio.fixture
+async def client(session_factory, users):
     async def override_get_db():
         async with session_factory() as session:
             yield session
 
     app.dependency_overrides[get_db] = override_get_db
+    app.state.users_client = users
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as http_client:
         yield http_client

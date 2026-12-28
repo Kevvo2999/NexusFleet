@@ -60,7 +60,7 @@ class VehicleProjection(Base):
     plate: Mapped[str] = mapped_column(String(32), nullable=False)
     brand: Mapped[str] = mapped_column(String(80), nullable=False)
     model: Mapped[str] = mapped_column(String(80), nullable=False)
-    branch: Mapped[str] = mapped_column(String(120), nullable=False)
+    branch_id: Mapped[str | None] = mapped_column(String(48))
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     last_event_id: Mapped[str] = mapped_column(String(48), nullable=False)

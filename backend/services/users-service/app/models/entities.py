@@ -41,6 +41,30 @@ class Organization(Base):
     users: Mapped[list["User"]] = relationship(back_populates="organization")
 
 
+class Branch(Base):
+    __tablename__ = "branches"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "name_key", name="uq_branches_org_name"),
+    )
+
+    id: Mapped[str] = mapped_column(
+        EntityId("suc"), primary_key=True, default=lambda: new_id("suc")
+    )
+    organization_id: Mapped[str] = mapped_column(
+        EntityId("org"), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    # Nombre en minúsculas: "Quito Norte" y "quito norte" son la misma sucursal.
+    # casefold puede alargar el texto ("ß" pasa a "ss").
+    name_key: Mapped[str] = mapped_column(String(240), nullable=False)
+    is_active: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="true"
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
 class User(Base):
     __tablename__ = "users"
 

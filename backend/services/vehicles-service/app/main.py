@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.responses import JSONResponse
 
+from app.clients import UsersInternalClient
 from app.core.config import get_settings
 from app.core.database import SessionLocal, engine, wait_for_database
 from app.core.logging import configure_logging
@@ -18,6 +19,7 @@ from app.events.outbox import restore_clock
 from app.events.publisher import RabbitPublisher
 from app.events.relay import OutboxRelay
 from app.routers import health, internal, vehicles
+from app.services.branch_backfill import run_backfill
 
 configure_logging()
 logger = logging.getLogger("app.main")
@@ -61,11 +63,23 @@ async def lifespan(app: FastAPI):
         consumer = EventConsumer(settings, SessionLocal)
         consumer_task = asyncio.create_task(consumer.run(), name="event-consumer")
 
+    users_client = UsersInternalClient(
+        settings.users_service_url, settings.internal_timeout_seconds
+    )
+    app.state.users_client = users_client
+    backfill_task = asyncio.create_task(
+        run_backfill(SessionLocal, users_client), name="branch-backfill"
+    )
+
     logger.info("vehicles-service listo", extra={"event": "ready"})
 
     try:
         yield
     finally:
+        backfill_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await backfill_task
+        await users_client.close()
         if consumer is not None and consumer_task is not None:
             await consumer.stop()
             consumer_task.cancel()

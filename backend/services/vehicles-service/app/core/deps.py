@@ -4,9 +4,10 @@ from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.clients import UsersInternalClient
 from app.core.database import SessionLocal
 from app.events.ids import parse_id
 from app.models import UserRole
@@ -69,3 +70,15 @@ def require_roles(*roles: UserRole) -> Callable[..., Identity]:
         return identity
 
     return dependency
+
+
+def get_users_client(request: Request) -> UsersInternalClient:
+    return request.app.state.users_client
+
+
+def get_request_id(request: Request) -> str:
+    return request.state.request_id
+
+
+UsersClientDep = Annotated[UsersInternalClient, Depends(get_users_client)]
+RequestId = Annotated[str, Depends(get_request_id)]

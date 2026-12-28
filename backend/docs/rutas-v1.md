@@ -18,6 +18,7 @@ ya no existen.
 |---|---|---|---|
 | `org` | Organización | `evd` | Evidencia |
 | `usr` | Usuario | `ntf` | Notificación |
+| `suc` | Sucursal | | |
 | `veh` | Vehículo | `evt` | Evento |
 | `ord` | Orden de servicio | `cor` | Correlación de una petición |
 | `inc` | Incidente | `ins` | Instancia de un servicio |
@@ -49,13 +50,15 @@ El documento no define prefijo para otras entidades. Se usan `lnk` (vínculo),
 | `GET`, `PATCH /v1/usuarios/{usr-id}` | Un usuario de la empresa |
 | `GET /v1/organizaciones/mia` | Empresa propia |
 | `GET /v1/organizaciones/{org-id}` | La propia o una vinculada |
+| `GET`, `POST /v1/sucursales` | Sucursales de la empresa. Filtro `?active=` |
+| `GET`, `PATCH /v1/sucursales/{suc-id}` | Consultar, renombrar, dar de baja o reactivar |
 | `GET`, `POST /v1/vinculos` | Vínculos entre empresas |
 
 ### Vehículos
 
 | Ruta | Uso |
 |---|---|
-| `GET`, `POST /v1/vehiculos` | Listar y registrar |
+| `GET`, `POST /v1/vehiculos` | Listar y registrar. Filtros `?status=` y `?branch_id=` |
 | `GET`, `PATCH /v1/vehiculos/{veh-id}` | Consultar y editar |
 | `GET /v1/vehiculos/{veh-id}/historial` | Cambios de estado |
 
@@ -102,8 +105,6 @@ El documento no define prefijo para otras entidades. Se usan `lnk` (vínculo),
 
 ## Diferencias que quedan con el documento
 
-- Las sucursales (`suc-`, `/v1/sucursales`) aún no existen como entidad: el
-  vehículo guarda la sucursal como texto.
 - La edición no usa todavía `If-Match`.
 - La comunicación interna es HTTP, no gRPC.
 

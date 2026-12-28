@@ -107,7 +107,7 @@ function Add-Phone($org, $phoneToken) {
 function New-Order($rental, $wash) {
     $vehicle = Api POST "/v1/vehiculos" @{
         plate = "PB" + (Get-Random -Minimum 1000 -Maximum 9999)
-        brand = "Toyota"; model = "Corolla"; year = 2022; branch = "Quito Norte"
+        brand = "Toyota"; model = "Corolla"; year = 2022; branch_id = $branch.id
     } $rental.token
     return Api POST "/v1/ordenes" @{
         vehicle_id = $vehicle.id; provider_org_id = $wash.org; type = "WASH"; notes = "Prueba de avisos"
@@ -147,6 +147,7 @@ foreach ($o in @(
 }
 $rental = $orgs.rental; $wash = $orgs.wash
 Api POST "/v1/vinculos" @{ provider_org_id = $wash.org } $rental.token | Out-Null
+$branch = Api POST "/v1/sucursales" @{ name = "Quito Norte" } $rental.token
 Add-Phone $rental "demo-ok-$suffix"
 Add-Phone $rental "demo-falla-2-$suffix"
 Add-Phone $rental "demo-baja-$suffix"

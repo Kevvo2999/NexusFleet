@@ -141,14 +141,14 @@ async def test_internal_and_unknown_paths_are_not_forwarded(
 
 async def test_encoded_question_mark_stays_in_the_path(client, vehicles_upstream):
     response = await client.get(
-        "/v1/vehiculos/a%3Fstatus=X?branch=Norte",
+        "/v1/vehiculos/a%3Fstatus=X?status=AVAILABLE",
         headers={"Authorization": f"Bearer {make_token()}"},
     )
 
     assert response.status_code == 200
     call = vehicles_upstream.calls[0]
     assert call["path"] == "/v1/vehiculos/a%3Fstatus%3DX"
-    assert call["query"] == [("branch", "Norte")]
+    assert call["query"] == [("status", "AVAILABLE")]
 
 
 async def test_generated_request_id_is_a_correlation_id(client):

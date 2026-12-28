@@ -8,6 +8,7 @@ ORG_OTHER = "org-cccccccc-cccc-cccc-cccc-cccccccccccc"
 USER = "usr-11111111-1111-1111-1111-111111111111"
 ORDER_ID = "ord-0193f3a5-3c4d-7e5f-a06b-8c9d0e1f2a34"
 VEHICLE_ID = "veh-0193f3a4-7c1e-7b2a-9d3f-5a6b7c8d9e01"
+BRANCH_ID = "suc-0193f3a0-5b6c-7d7e-8f90-1a2b3c4d5e6f"
 INCIDENT_ID = "inc-0193f3a6-1b2c-7d3e-8f4a-5b6c7d8e9f01"
 
 
@@ -56,7 +57,7 @@ def vehicle_event(version: int, status: str, *, org: str = ORG_RENT, vehicle_id:
             "brand": "Toyota",
             "model": "Corolla",
             "year": 2022,
-            "branch": "Quito Norte",
+            "branch_id": BRANCH_ID,
             "status": status,
         },
     }
