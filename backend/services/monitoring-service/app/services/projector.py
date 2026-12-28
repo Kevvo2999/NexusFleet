@@ -16,7 +16,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.events.clock import clock
-from app.models import OrderProjection, ProcessedEvent, StateChange, VehicleProjection
+from app.models import (
+    IncidentProjection,
+    OrderProjection,
+    ProcessedEvent,
+    StateChange,
+    VehicleProjection,
+)
 
 logger = logging.getLogger("app.projector")
 
@@ -27,6 +33,8 @@ def _audience(event_type: str, data: dict[str, Any]) -> list[str]:
         orgs = [data.get("requester_org_id"), data.get("provider_org_id")]
     elif event_type.startswith("vehiculo."):
         orgs = [data.get("organization_id")]
+    elif event_type.startswith("incidente."):
+        orgs = [data.get(key) for key in ("owner_org_id", "provider_org_id", "workshop_org_id")]
     else:
         orgs = []
     return sorted({str(org) for org in orgs if org})
@@ -53,6 +61,26 @@ def _apply_vehicle(existing: VehicleProjection | None, envelope: dict, data: dic
     projection.model = data["model"]
     projection.branch = data["branch"]
     projection.status = data.get("to_status") or data["status"]
+    projection.version = int(envelope["entityversion"])
+    projection.last_event_id = envelope["id"]
+    projection.updated_at = datetime.now(timezone.utc)
+    return projection
+
+
+def _apply_incident(
+    existing: IncidentProjection | None, envelope: dict, data: dict
+) -> IncidentProjection:
+    projection = existing or IncidentProjection(incident_id=str(data["incident_id"]))
+    projection.vehicle_id = str(data["vehicle_id"])
+    projection.plate = data["plate"]
+    projection.order_id = data.get("order_id")
+    projection.owner_org_id = str(data["owner_org_id"])
+    projection.provider_org_id = data.get("provider_org_id")
+    projection.workshop_org_id = data.get("workshop_org_id")
+    projection.type = data["type"]
+    projection.severity = data["severity"]
+    projection.title = data["title"]
+    projection.status = data["status"]
     projection.version = int(envelope["entityversion"])
     projection.last_event_id = envelope["id"]
     projection.updated_at = datetime.now(timezone.utc)
@@ -91,6 +119,10 @@ async def apply_event(session: AsyncSession, envelope: dict[str, Any]) -> list[S
         entity_type, entity_id = "vehiculo", str(data.get("vehicle_id"))
         existing = await session.get(VehicleProjection, entity_id)
         apply = _apply_vehicle
+    elif event_type.startswith("incidente."):
+        entity_type, entity_id = "incidente", str(data.get("incident_id"))
+        existing = await session.get(IncidentProjection, entity_id)
+        apply = _apply_incident
     else:
         return []  # tipo desconocido: solo queda registrado en el inbox
 

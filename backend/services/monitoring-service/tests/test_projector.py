@@ -3,9 +3,19 @@
 from sqlalchemy import func, select
 
 from app.events.clock import clock
-from app.models import OrderProjection, ProcessedEvent, StateChange, VehicleProjection
+from app.models import IncidentProjection, OrderProjection, ProcessedEvent, StateChange, VehicleProjection
 from app.services.projector import process_event
-from tests.helpers import ORDER_ID, ORG_RENT, ORG_WASH, VEHICLE_ID, order_event, vehicle_event
+from tests.helpers import (
+    INCIDENT_ID,
+    ORDER_ID,
+    ORG_OTHER,
+    ORG_RENT,
+    ORG_WASH,
+    VEHICLE_ID,
+    incident_event,
+    order_event,
+    vehicle_event,
+)
 
 
 async def count(session_factory, model) -> int:
@@ -59,9 +69,31 @@ async def test_vehicle_event_only_reaches_owner(session_factory):
         assert projection.status == "IN_SERVICE" and projection.version == 2
 
 
+async def test_incident_reaches_owner_and_provider(session_factory):
+    messages = await process_event(session_factory, incident_event(1, "REPORTED"))
+    await process_event(session_factory, incident_event(3, "RESOLVED"))
+    late = await process_event(session_factory, incident_event(2, "IN_REVIEW"))
+
+    assert [m["org"] for m in messages] == [ORG_RENT, ORG_WASH] and late == []
+    assert messages[0]["event"]["entity"] == "incidente"
+    async with session_factory() as s:
+        projection = await s.get(IncidentProjection, INCIDENT_ID)
+        assert (projection.status, projection.version) == ("RESOLVED", 3)
+
+
+async def test_assigned_workshop_also_sees_the_incident(session_factory):
+    event = incident_event(2, "REPORTED", provider=None, workshop_org_id=ORG_OTHER)
+    assert [m["org"] for m in await process_event(session_factory, event)] == [ORG_RENT, ORG_OTHER]
+
+
+async def test_incident_without_order_only_reaches_owner(session_factory):
+    messages = await process_event(session_factory, incident_event(1, "REPORTED", provider=None))
+    assert [m["org"] for m in messages] == [ORG_RENT]
+
+
 async def test_unknown_event_type_is_only_recorded(session_factory):
     event = order_event(1, "PENDING")
-    event["type"] = "incidente.reportado"
+    event["type"] = "factura.emitida"
 
     assert await process_event(session_factory, event) == []
     assert await count(session_factory, ProcessedEvent) == 1

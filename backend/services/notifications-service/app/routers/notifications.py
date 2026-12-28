@@ -51,7 +51,7 @@ async def list_notifications(
             NotificationResponse(
                 id=n.id,
                 event_type=n.event_type,
-                order_id=n.entity_id,
+                entity_id=n.entity_id,
                 version=n.entity_version,
                 title=n.title,
                 body=n.body,

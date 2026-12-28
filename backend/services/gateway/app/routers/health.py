@@ -18,6 +18,7 @@ UPSTREAMS = (
     ("services-service", "services_client"),
     ("monitoring-service", "monitoring_client"),
     ("notifications-service", "notifications_client"),
+    ("incidents-service", "incidents_client"),
 )
 
 

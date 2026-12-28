@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
     Enum,
     ForeignKey,
@@ -96,3 +97,20 @@ class VehicleStatusHistory(Base):
     )
 
     vehicle: Mapped[Vehicle] = relationship(back_populates="history")
+
+
+class VehicleBlock(Base):
+    """Incidente grave que impide marcar el vehículo como disponible.
+
+    ``incident_version`` descarta eventos repetidos o tardíos: solo se aplica uno
+    más reciente que el último visto de ese incidente.
+    """
+
+    __tablename__ = "vehicle_blocks"
+
+    incident_id: Mapped[str] = mapped_column(String(48), primary_key=True)
+    vehicle_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("vehicles.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    incident_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    active: Mapped[bool] = mapped_column(Boolean, nullable=False)

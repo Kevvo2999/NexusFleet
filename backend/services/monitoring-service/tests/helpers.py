@@ -8,6 +8,7 @@ ORG_OTHER = "cccccccc-cccc-cccc-cccc-cccccccccccc"
 USER = "11111111-1111-1111-1111-111111111111"
 ORDER_ID = "0193f3a5-3c4d-7e5f-a06b-8c9d0e1f2a34"
 VEHICLE_ID = "0193f3a4-7c1e-7b2a-9d3f-5a6b7c8d9e01"
+INCIDENT_ID = "inc-0193f3a6-1b2c-7d3e-8f4a-5b6c7d8e9f01"
 
 
 def headers(org: str = ORG_RENT, role: str = "ADMIN") -> dict[str, str]:
@@ -57,5 +58,31 @@ def vehicle_event(version: int, status: str, *, org: str = ORG_RENT, vehicle_id:
             "year": 2022,
             "branch": "Quito Norte",
             "status": status,
+        },
+    }
+
+
+def incident_event(version: int, status: str, *, provider: str | None = ORG_WASH, **extra) -> dict:
+    return {
+        "id": new_id("evt"),
+        "type": "incidente.reportado" if version == 1 else "incidente.estado-cambiado",
+        "source": "incidents-service",
+        "time": "2026-12-27T17:00:00+00:00",
+        "org": ORG_RENT,
+        "entityversion": version,
+        "lc": version,
+        "data": {
+            "incident_id": INCIDENT_ID,
+            "vehicle_id": VEHICLE_ID,
+            "plate": "PBA-1234",
+            "order_id": ORDER_ID if provider else None,
+            "owner_org_id": ORG_RENT,
+            "provider_org_id": provider,
+            "reported_by_org_id": provider or ORG_RENT,
+            "type": "DAMAGE",
+            "severity": "HIGH",
+            "status": status,
+            "title": "Rayón en la puerta",
+            **extra,
         },
     }

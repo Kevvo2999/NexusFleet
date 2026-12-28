@@ -1,7 +1,7 @@
 """Modelos del monitoring-service.
 
 - ``processed_events``: bandeja de entrada (inbox) para descartar duplicados.
-- ``order_projections`` y ``vehicle_projections``: proyecciones de lectura con
+- ``order_projections``, ``vehicle_projections`` e ``incident_projections``: proyecciones de lectura con
   el último estado conocido de cada entidad (consistencia eventual acotada).
 - ``state_changes``: registro de cambios por organización. Su ``seq`` creciente
   es el cursor con el que un cliente WebSocket recupera lo que se perdió.
@@ -61,6 +61,32 @@ class VehicleProjection(Base):
     brand: Mapped[str] = mapped_column(String(80), nullable=False)
     model: Mapped[str] = mapped_column(String(80), nullable=False)
     branch: Mapped[str] = mapped_column(String(120), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    last_event_id: Mapped[str] = mapped_column(String(48), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow
+    )
+
+
+class IncidentProjection(Base):
+    __tablename__ = "incident_projections"
+    __table_args__ = (
+        Index("ix_incident_projections_owner", "owner_org_id"),
+        Index("ix_incident_projections_provider", "provider_org_id"),
+        Index("ix_incident_projections_workshop", "workshop_org_id"),
+    )
+
+    incident_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    vehicle_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    plate: Mapped[str] = mapped_column(String(32), nullable=False)
+    order_id: Mapped[str | None] = mapped_column(String(64))
+    owner_org_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    provider_org_id: Mapped[str | None] = mapped_column(String(64))
+    workshop_org_id: Mapped[str | None] = mapped_column(String(64))
+    type: Mapped[str] = mapped_column(String(32), nullable=False)
+    severity: Mapped[str] = mapped_column(String(32), nullable=False)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     last_event_id: Mapped[str] = mapped_column(String(48), nullable=False)

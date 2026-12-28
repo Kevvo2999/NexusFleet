@@ -1,7 +1,8 @@
 # Notificaciones (iteración 2, paso 3)
 
-`notifications-service` escucha los eventos `orden.*` de RabbitMQ y crea un
-aviso para cada empresa que participa en la orden (solicitante y proveedor).
+`notifications-service` escucha los eventos `orden.*` e `incidente.*` de RabbitMQ
+y crea un aviso para cada empresa que participa: solicitante y proveedor de la
+orden, y además el taller si el incidente se le derivó.
 Además envía un push a los teléfonos de esa empresa, salvo al de quien hizo el
 cambio.
 

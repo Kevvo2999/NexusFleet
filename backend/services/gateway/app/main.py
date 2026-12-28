@@ -11,6 +11,7 @@ from app.core.middleware import RequestIDMiddleware
 from app.routers import (
     demo,
     health,
+    incidents_proxy,
     monitoring_proxy,
     notifications_proxy,
     realtime_proxy,
@@ -48,6 +49,10 @@ async def lifespan(app: FastAPI):
         base_url=settings.notifications_service_url,
         timeout=settings.request_timeout_seconds,
     )
+    app.state.incidents_client = ServiceClient(
+        base_url=settings.incidents_service_url,
+        timeout=settings.request_timeout_seconds,
+    )
     logger.info(
         "Gateway iniciado",
         extra={"event": "startup", "upstream": settings.users_service_url},
@@ -60,6 +65,7 @@ async def lifespan(app: FastAPI):
         await app.state.services_client.close()
         await app.state.monitoring_client.close()
         await app.state.notifications_client.close()
+        await app.state.incidents_client.close()
         logger.info("Gateway detenido", extra={"event": "shutdown"})
 
 
@@ -77,6 +83,7 @@ app.include_router(vehicles_proxy.router)
 app.include_router(services_proxy.router)
 app.include_router(monitoring_proxy.router)
 app.include_router(notifications_proxy.router)
+app.include_router(incidents_proxy.router)
 app.include_router(realtime_proxy.router)
 if settings.environment != "production":
     app.include_router(demo.router)

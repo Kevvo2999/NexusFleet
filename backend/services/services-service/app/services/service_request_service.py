@@ -135,6 +135,11 @@ async def get_request(
     return request
 
 
+async def get_internal_request(db: AsyncSession, request_id: UUID) -> ServiceRequest:
+    """Sin filtro por organización: solo para otros microservicios."""
+    return await _get_request(db, request_id)
+
+
 async def list_requests(
     db: AsyncSession,
     identity: Identity,

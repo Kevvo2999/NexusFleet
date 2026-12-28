@@ -3,12 +3,12 @@
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.events.outbox import add_event
-from app.models import Vehicle, VehicleStatus, VehicleStatusHistory
+from app.models import Vehicle, VehicleBlock, VehicleStatus, VehicleStatusHistory
 from app.schemas.vehicles import (
     InternalVehicleStatusUpdateRequest,
     VehicleCreateRequest,
@@ -195,19 +195,30 @@ async def get_internal_vehicle(db: AsyncSession, vehicle_id: UUID) -> Vehicle:
     return vehicle
 
 
-async def update_internal_status(
-    db: AsyncSession,
-    vehicle_id: UUID,
-    payload: InternalVehicleStatusUpdateRequest,
-) -> tuple[Vehicle, VehicleStatus]:
-    """Cambia el estado y registra el historial. Uso exclusivo interno."""
-    vehicle = await get_internal_vehicle(db, vehicle_id)
+async def lock_vehicle(db: AsyncSession, vehicle_id: UUID) -> Vehicle | None:
+    """Bloquea la fila: el estado y los bloqueos se deciden sin carreras."""
+    return await db.scalar(
+        select(Vehicle)
+        .where(Vehicle.id == vehicle_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+
+
+async def has_active_block(db: AsyncSession, vehicle_id: UUID) -> bool:
+    return bool(
+        await db.scalar(
+            select(exists().where(VehicleBlock.vehicle_id == vehicle_id, VehicleBlock.active))
+        )
+    )
+
+
+def change_status(
+    db: AsyncSession, vehicle: Vehicle, new_status: VehicleStatus, changed_by: UUID
+) -> None:
+    """Cambia el estado con su evento y su historial, sin confirmar la transacción."""
     previous_status = vehicle.status
-
-    if previous_status == payload.status:
-        return vehicle, previous_status
-
-    vehicle.status = payload.status
+    vehicle.status = new_status
     vehicle.version += 1
     add_event(
         db,
@@ -219,18 +230,43 @@ async def update_internal_status(
         data={
             **_vehicle_data(vehicle),
             "from_status": previous_status,
-            "to_status": payload.status,
-            "changed_by": payload.changed_by,
+            "to_status": new_status,
+            "changed_by": changed_by,
         },
     )
     db.add(
         VehicleStatusHistory(
             vehicle_id=vehicle.id,
             from_status=previous_status,
-            to_status=payload.status,
-            changed_by=payload.changed_by,
+            to_status=new_status,
+            changed_by=changed_by,
         )
     )
+
+
+async def update_internal_status(
+    db: AsyncSession,
+    vehicle_id: UUID,
+    payload: InternalVehicleStatusUpdateRequest,
+) -> tuple[Vehicle, VehicleStatus]:
+    """Cambia el estado y registra el historial. Uso exclusivo interno."""
+    vehicle = await lock_vehicle(db, vehicle_id)
+    if vehicle is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Vehículo no encontrado.",
+        )
+    previous_status = vehicle.status
+
+    target = payload.status
+    if target == VehicleStatus.AVAILABLE and await has_active_block(db, vehicle_id):
+        # Terminó el servicio, pero sigue abierto un incidente grave.
+        target = VehicleStatus.OUT_OF_SERVICE
+
+    if previous_status == target:
+        return vehicle, previous_status
+
+    change_status(db, vehicle, target, payload.changed_by)
     await db.commit()
     await db.refresh(vehicle)
     return vehicle, previous_status

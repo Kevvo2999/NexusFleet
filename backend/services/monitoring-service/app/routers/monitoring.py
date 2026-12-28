@@ -4,13 +4,13 @@ from fastapi import APIRouter, Query
 from sqlalchemy import func, or_, select
 
 from app.core.deps import CurrentIdentity, DbSession
-from app.models import OrderProjection, StateChange, VehicleProjection
+from app.models import IncidentProjection, OrderProjection, StateChange, VehicleProjection
 from app.services.projector import change_message
 
 router = APIRouter(tags=["monitoring"])
 
 
-@router.get("/snapshot", summary="Estado actual de órdenes y vehículos de la organización")
+@router.get("/snapshot", summary="Estado actual de órdenes, vehículos e incidentes de la organización")
 async def snapshot(identity: CurrentIdentity, db: DbSession) -> dict:
     org = identity.organization_id
     orders = (
@@ -25,6 +25,19 @@ async def snapshot(identity: CurrentIdentity, db: DbSession) -> dict:
             select(VehicleProjection)
             .where(VehicleProjection.organization_id == org)
             .order_by(VehicleProjection.plate)
+        )
+    ).scalars().all()
+    incidents = (
+        await db.execute(
+            select(IncidentProjection)
+            .where(
+                or_(
+                    IncidentProjection.owner_org_id == org,
+                    IncidentProjection.provider_org_id == org,
+                    IncidentProjection.workshop_org_id == org,
+                )
+            )
+            .order_by(IncidentProjection.updated_at.desc())
         )
     ).scalars().all()
     last_seq = (
@@ -60,6 +73,21 @@ async def snapshot(identity: CurrentIdentity, db: DbSession) -> dict:
                 "updated_at": v.updated_at.isoformat(),
             }
             for v in vehicles
+        ],
+        "incidents": [
+            {
+                "incident_id": i.incident_id,
+                "vehicle_id": i.vehicle_id,
+                "plate": i.plate,
+                "order_id": i.order_id,
+                "type": i.type,
+                "severity": i.severity,
+                "title": i.title,
+                "status": i.status,
+                "version": i.version,
+                "updated_at": i.updated_at.isoformat(),
+            }
+            for i in incidents
         ],
     }
 

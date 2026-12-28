@@ -13,7 +13,7 @@ from app.models import Base
 from app.realtime.broadcast import LocalBroadcaster
 from app.realtime.manager import ConnectionManager
 from app.services.projector import process_event
-from tests.helpers import ORG_OTHER, ORG_RENT, ORG_WASH, headers, order_event, vehicle_event
+from tests.helpers import ORG_OTHER, ORG_RENT, ORG_WASH, headers, incident_event, order_event, vehicle_event
 
 
 @asynccontextmanager
@@ -110,6 +110,7 @@ def test_snapshot_and_changes_are_scoped_to_organization(tc):
     feed(tc, vehicle_event(1, "AVAILABLE"))
     feed(tc, order_event(1, "PENDING"))
     feed(tc, order_event(2, "ACCEPTED", "PENDING"))
+    feed(tc, incident_event(1, "REPORTED", provider=None))
 
     rent = tc.get("/snapshot", headers=headers(ORG_RENT)).json()
     wash = tc.get("/snapshot", headers=headers(ORG_WASH)).json()
@@ -117,8 +118,9 @@ def test_snapshot_and_changes_are_scoped_to_organization(tc):
 
     assert rent["orders"][0]["status"] == "ACCEPTED" and rent["orders"][0]["role"] == "requester"
     assert len(rent["vehicles"]) == 1
+    assert [i["status"] for i in rent["incidents"]] == ["REPORTED"] and wash["incidents"] == []
     assert wash["orders"][0]["role"] == "provider" and wash["vehicles"] == []
-    assert other["orders"] == [] and other["vehicles"] == []
+    assert other["orders"] == [] and other["vehicles"] == [] and other["incidents"] == []
 
     changes = tc.get("/changes?since=0", headers=headers(ORG_WASH)).json()["changes"]
     assert [c["event"]["version"] for c in changes] == [1, 2]

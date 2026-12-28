@@ -11,6 +11,7 @@ from starlette.responses import JSONResponse
 
 from app.core.config import get_settings
 from app.core.database import SessionLocal, engine, wait_for_database
+from app.events.consumer import EventConsumer
 from app.events.outbox import restore_clock
 from app.events.publisher import RabbitPublisher
 from app.events.relay import OutboxRelay
@@ -54,11 +55,22 @@ async def lifespan(app: FastAPI):
             extra={"event": "outbox_relay_disabled"},
         )
 
+    consumer = None
+    consumer_task = None
+    if settings.rabbitmq_url:
+        consumer = EventConsumer(settings, SessionLocal)
+        consumer_task = asyncio.create_task(consumer.run(), name="event-consumer")
+
     logger.info("vehicles-service listo", extra={"event": "ready"})
 
     try:
         yield
     finally:
+        if consumer is not None and consumer_task is not None:
+            await consumer.stop()
+            consumer_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await consumer_task
         if relay is not None and relay_task is not None:
             await relay.stop()
             relay_task.cancel()

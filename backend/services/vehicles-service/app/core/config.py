@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     events_exchange: str = "nexus.eventos"
     events_audit_queue: str | None = "nexus.auditoria"
     outbox_relay_enabled: bool = True
+    consumer_queue: str = "nexus.vehiculos.incidentes"
+    consumer_prefetch: int = 10
+    consumer_delivery_limit: int = 5
+    dead_letter_exchange: str = "nexus.dlx"
     outbox_poll_interval_seconds: float = 1.0
     outbox_batch_size: int = 100
 

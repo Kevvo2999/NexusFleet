@@ -390,3 +390,13 @@ async def test_statuses_are_valid_enum_values(client, upstreams):
 
     assert response.status_code == 422
     assert ServiceStatus.PENDING.value == "PENDING"
+
+
+async def test_internal_request_is_readable_by_other_services(client, upstreams):
+    created = await create_request(client, vehicle_id=add_vehicle(upstreams))
+
+    found = await client.get(f"/internal/requests/{created['id']}")
+    missing = await client.get("/internal/requests/99999999-9999-9999-9999-999999999999")
+
+    assert found.status_code == 200 and found.json()["provider_org_id"] == ORG_B
+    assert missing.status_code == 404

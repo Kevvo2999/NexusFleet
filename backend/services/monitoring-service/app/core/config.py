@@ -25,7 +25,9 @@ class Settings(BaseSettings):
     rabbitmq_url: str | None = None
     events_exchange: str = "nexus.eventos"
     consumer_queue: str = "nexus.monitoreo.eventos"
-    consumer_prefetch: int = 20
+    # De uno en uno: si se procesaran en paralelo, un seq posterior podría llegar
+    # antes al cliente, que descartaría el anterior por creerlo repetido.
+    consumer_prefetch: int = 1
     # Tras este número de entregas fallidas, el mensaje va a la cola .dlq.
     consumer_delivery_limit: int = 5
     dead_letter_exchange: str = "nexus.dlx"

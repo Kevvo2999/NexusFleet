@@ -34,7 +34,7 @@
   button { margin-top: 18px; width: 100%; padding: 12px; border: 0; border-radius: 9px; background: var(--red); color: white; font-weight: 600; font-size: 14px; cursor: pointer; }
   button:hover { filter: brightness(1.1); }
   .error { color: #fb7185; font-size: 13px; margin-top: 10px; min-height: 18px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
   .stat .n { font-size: 28px; font-weight: 700; margin-top: 6px; }
   .stat .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
@@ -45,11 +45,11 @@
   tr.flash td { animation: flash 1.6s ease-out; }
   @keyframes flash { from { background: var(--red-soft); } to { background: transparent; } }
   .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .03em; border: 1px solid transparent; }
-  .s-PENDING { color: var(--warn); background: rgba(245,158,11,.12); }
-  .s-ACCEPTED { color: var(--info); background: rgba(56,189,248,.12); }
-  .s-IN_PROGRESS, .s-IN_SERVICE, .s-IN_MAINTENANCE { color: var(--violet); background: rgba(167,139,250,.14); }
-  .s-COMPLETED, .s-AVAILABLE { color: var(--ok); background: rgba(34,197,94,.12); }
-  .s-REJECTED, .s-CANCELLED, .s-OUT_OF_SERVICE { color: #fb7185; background: rgba(251,113,133,.12); }
+  .s-PENDING, .s-REPORTED, .s-MEDIUM { color: var(--warn); background: rgba(245,158,11,.12); }
+  .s-ACCEPTED, .s-LOW { color: var(--info); background: rgba(56,189,248,.12); }
+  .s-IN_PROGRESS, .s-IN_REVIEW, .s-IN_SERVICE, .s-IN_MAINTENANCE { color: var(--violet); background: rgba(167,139,250,.14); }
+  .s-COMPLETED, .s-RESOLVED, .s-CLOSED, .s-AVAILABLE { color: var(--ok); background: rgba(34,197,94,.12); }
+  .s-REJECTED, .s-CANCELLED, .s-HIGH, .s-CRITICAL, .s-OUT_OF_SERVICE { color: #fb7185; background: rgba(251,113,133,.12); }
   .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; color: var(--muted); }
   #feed { max-height: 520px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
   .ev { padding: 10px 12px; border-radius: 10px; background: #0d1014; border: 1px solid var(--line); border-left: 3px solid var(--red); animation: slide .35s ease-out; }
@@ -83,6 +83,7 @@
     <div class="stats">
       <div class="card stat"><div class="k">Órdenes activas</div><div class="n" id="st-active">0</div></div>
       <div class="card stat"><div class="k">Vehículos</div><div class="n" id="st-vehicles">0</div></div>
+      <div class="card stat"><div class="k">Incidentes abiertos</div><div class="n" id="st-incidents">0</div></div>
       <div class="card stat"><div class="k">Eventos recibidos</div><div class="n" id="st-events">0</div></div>
       <div class="card stat"><div class="k">Último seq</div><div class="n" id="st-seq">0</div></div>
     </div>
@@ -91,6 +92,10 @@
         <div class="card"><h3>Órdenes de servicio</h3>
           <table><thead><tr><th>Orden</th><th>Tipo</th><th>Rol</th><th>Estado</th><th>Versión</th></tr></thead><tbody id="orders"></tbody></table>
           <div id="orders-empty" class="empty">Sin órdenes todavía.</div>
+        </div>
+        <div class="card" style="margin-top:18px"><h3>Incidentes</h3>
+          <table><thead><tr><th>Placa</th><th>Incidente</th><th>Gravedad</th><th>Estado</th><th>Versión</th></tr></thead><tbody id="incidents"></tbody></table>
+          <div id="incidents-empty" class="empty">Sin incidentes.</div>
         </div>
         <div class="card" style="margin-top:18px"><h3>Vehículos</h3>
           <table><thead><tr><th>Placa</th><th>Modelo</th><th>Sucursal</th><th>Estado</th><th>Versión</th></tr></thead><tbody id="vehicles"></tbody></table>
@@ -104,12 +109,17 @@
 <script>
 const LABELS = { PENDING: "Pendiente", ACCEPTED: "Aceptada", IN_PROGRESS: "En proceso", COMPLETED: "Completada",
   REJECTED: "Rechazada", CANCELLED: "Cancelada", AVAILABLE: "Disponible", IN_SERVICE: "En lavado",
-  IN_MAINTENANCE: "En taller", OUT_OF_SERVICE: "Fuera de servicio", WASH: "Lavado", MAINTENANCE: "Mantenimiento" };
+  IN_MAINTENANCE: "En taller", OUT_OF_SERVICE: "Fuera de servicio", WASH: "Lavado", MAINTENANCE: "Mantenimiento",
+  REPORTED: "Reportado", IN_REVIEW: "En revisión", RESOLVED: "Resuelto", CLOSED: "Cerrado", DISMISSED: "Descartado",
+  LOW: "Baja", MEDIUM: "Media", HIGH: "Alta", CRITICAL: "Crítica" };
 const ACTIVE = new Set(["PENDING", "ACCEPTED", "IN_PROGRESS"]);
-const state = { access: null, refresh: null, lastSeq: 0, events: 0, orders: new Map(), vehicles: new Map(), ws: null, retry: 0 };
+const OPEN_INCIDENT = new Set(["REPORTED", "IN_REVIEW"]);
+const state = { access: null, refresh: null, lastSeq: 0, events: 0, orders: new Map(), vehicles: new Map(), incidents: new Map(), ws: null, retry: 0 };
 const $ = (id) => document.getElementById(id);
-const badge = (s) => `<span class="badge s-${s}">${LABELS[s] || s}</span>`;
-const short = (id) => String(id).slice(0, 8);
+// Los textos los escriben los usuarios, también los de otra empresa.
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const badge = (s) => `<span class="badge s-${esc(s)}">${esc(LABELS[s] || s)}</span>`;
+const short = (id) => esc(String(id).slice(0, 8));
 
 function setStatus(kind, text) { $("status").className = "pill " + kind; $("status-text").textContent = text; }
 
@@ -130,18 +140,23 @@ async function refreshToken() {
 
 function render() {
   const orders = [...state.orders.values()].sort((a, b) => (b.updated || 0) - (a.updated || 0));
-  $("orders").innerHTML = orders.map((o) => `<tr class="${o.flash ? "flash" : ""}"><td class="mono">${short(o.order_id)}</td><td>${LABELS[o.type] || o.type}</td>
+  $("orders").innerHTML = orders.map((o) => `<tr class="${o.flash ? "flash" : ""}"><td class="mono">${short(o.order_id)}</td><td>${esc(LABELS[o.type] || o.type)}</td>
     <td class="mono">${o.role === "provider" ? "proveedor" : "solicitante"}</td><td>${badge(o.status)}</td><td class="mono">v${o.version}</td></tr>`).join("");
   $("orders-empty").classList.toggle("hidden", orders.length > 0);
   const vehicles = [...state.vehicles.values()].sort((a, b) => a.plate.localeCompare(b.plate));
-  $("vehicles").innerHTML = vehicles.map((v) => `<tr class="${v.flash ? "flash" : ""}"><td><b>${v.plate}</b></td><td>${v.brand} ${v.model}</td>
-    <td>${v.branch}</td><td>${badge(v.status)}</td><td class="mono">v${v.version}</td></tr>`).join("");
+  $("vehicles").innerHTML = vehicles.map((v) => `<tr class="${v.flash ? "flash" : ""}"><td><b>${esc(v.plate)}</b></td><td>${esc(v.brand)} ${esc(v.model)}</td>
+    <td>${esc(v.branch)}</td><td>${badge(v.status)}</td><td class="mono">v${v.version}</td></tr>`).join("");
   $("vehicles-empty").classList.toggle("hidden", vehicles.length > 0);
+  const incidents = [...state.incidents.values()].sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  $("incidents").innerHTML = incidents.map((i) => `<tr class="${i.flash ? "flash" : ""}"><td><b>${esc(i.plate)}</b></td><td>${esc(i.title)}</td>
+    <td>${badge(i.severity)}</td><td>${badge(i.status)}</td><td class="mono">v${i.version}</td></tr>`).join("");
+  $("incidents-empty").classList.toggle("hidden", incidents.length > 0);
+  $("st-incidents").textContent = incidents.filter((i) => OPEN_INCIDENT.has(i.status)).length;
   $("st-active").textContent = orders.filter((o) => ACTIVE.has(o.status)).length;
   $("st-vehicles").textContent = vehicles.length;
   $("st-events").textContent = state.events;
   $("st-seq").textContent = state.lastSeq;
-  orders.forEach((o) => (o.flash = false)); vehicles.forEach((v) => (v.flash = false));
+  orders.forEach((o) => (o.flash = false)); vehicles.forEach((v) => (v.flash = false)); incidents.forEach((i) => (i.flash = false));
 }
 
 function addFeed(ev) {
@@ -149,10 +164,11 @@ function addFeed(ev) {
   if (feed.querySelector(".empty")) feed.innerHTML = "";
   const d = ev.data || {};
   const change = d.to_status ? `${LABELS[d.from_status] || d.from_status} → ${LABELS[d.to_status] || d.to_status}` : (LABELS[d.status] || d.status || "");
-  const what = ev.entity === "vehiculo" ? `Vehículo ${d.plate}` : `Orden ${short(ev.entity_id)}`;
+  const what = ev.entity === "vehiculo" ? `Vehículo ${esc(d.plate)}`
+    : ev.entity === "incidente" ? `${esc(d.plate)}: ${esc(d.title)}` : `Orden ${short(ev.entity_id)}`;
   const el = document.createElement("div");
   el.className = "ev";
-  el.innerHTML = `<div class="t">${ev.type}</div><div class="m">${what} · ${change}</div>
+  el.innerHTML = `<div class="t">${esc(ev.type)}</div><div class="m">${what} · ${esc(change)}</div>
     <div class="m mono">v${ev.version} · lc ${ev.lc} · ${ev.source} · ${new Date(ev.time).toLocaleTimeString()}</div>`;
   feed.prepend(el);
   while (feed.children.length > 60) feed.lastChild.remove();
@@ -174,6 +190,12 @@ function apply(message) {
       state.vehicles.set(ev.entity_id, { plate: d.plate, brand: d.brand, model: d.model, branch: d.branch,
         status: d.to_status || d.status, version: ev.version, flash: true });
     }
+  } else if (ev.entity === "incidente") {
+    const prev = state.incidents.get(ev.entity_id);
+    if (!prev || ev.version > prev.version) {
+      state.incidents.set(ev.entity_id, { plate: d.plate, title: d.title, severity: d.severity,
+        status: d.status, version: ev.version, updated: Date.now(), flash: true });
+    }
   }
   addFeed(ev); render();
 }
@@ -181,9 +203,10 @@ function apply(message) {
 async function loadSnapshot() {
   const snap = await api("/api/monitoring/snapshot");
   state.org = snap.organization_id; state.lastSeq = snap.last_seq;
-  state.orders.clear(); state.vehicles.clear();
+  state.orders.clear(); state.vehicles.clear(); state.incidents.clear();
   snap.orders.forEach((o) => state.orders.set(o.order_id, { ...o, updated: Date.parse(o.updated_at) }));
   snap.vehicles.forEach((v) => state.vehicles.set(v.vehicle_id, v));
+  snap.incidents.forEach((i) => state.incidents.set(i.incident_id, { ...i, updated: Date.parse(i.updated_at) }));
   render();
 }
 

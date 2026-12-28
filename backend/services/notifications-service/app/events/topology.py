@@ -1,10 +1,10 @@
 """Colas de Notificaciones en RabbitMQ (Sección 5 del documento de diseño).
 
-    nexus.eventos ──orden.*──▶ nexus.notificaciones.eventos ──▶ consumidor
-                                     ▲                             │ fallo temporal
-                                     └── ....reintento.{1,10,60}s ◀┤
-                                                                   │ sin reintentos
-                                nexus.notificaciones.eventos.dlq ◀─┘
+    nexus.eventos ──orden.*, incidente.*──▶ nexus.notificaciones.eventos ──▶ consumidor
+                                                 ▲                             │ fallo temporal
+                                                 └── ....reintento.{1,10,60}s ◀┤
+                                                                               │ sin reintentos
+                                            nexus.notificaciones.eventos.dlq ◀─┘
 
 Las colas de reintento no tienen consumidor: el mensaje espera su TTL y
 RabbitMQ lo devuelve solo a la cola principal. Así la espera sobrevive a un
@@ -16,7 +16,7 @@ from aio_pika.abc import AbstractChannel, AbstractQueue
 
 from app.core.config import Settings
 
-BINDING = "orden.*"
+BINDINGS = ("orden.*", "incidente.*")
 
 
 def retry_queue_name(settings: Settings, delay: int) -> str:
@@ -56,7 +56,8 @@ async def declare_topology(channel: AbstractChannel, settings: Settings) -> Abst
             "x-dead-letter-routing-key": dlq.name,
         },
     )
-    await queue.bind(exchange, routing_key=BINDING)
+    for routing_key in BINDINGS:
+        await queue.bind(exchange, routing_key=routing_key)
 
     for delay in settings.retry_delays_seconds:
         await channel.declare_queue(

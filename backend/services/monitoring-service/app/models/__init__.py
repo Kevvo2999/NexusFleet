@@ -2,6 +2,7 @@
 
 from app.models.base import Base
 from app.models.entities import (
+    IncidentProjection,
     OrderProjection,
     ProcessedEvent,
     StateChange,
@@ -10,6 +11,7 @@ from app.models.entities import (
 
 __all__ = [
     "Base",
+    "IncidentProjection",
     "OrderProjection",
     "ProcessedEvent",
     "StateChange",

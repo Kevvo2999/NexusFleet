@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class NotificationResponse(BaseModel):
     id: str
     event_type: str
-    order_id: str
+    entity_id: str = Field(description="Id de la orden o del incidente, según event_type")
     version: int
     title: str
     body: str

@@ -91,7 +91,7 @@ function Queue-Count($name) {
 
 function Notices($org, $orderId) {
     $page = Api GET "/api/notifications/notifications?limit=100" $null $org.token
-    return @($page.notifications | Where-Object { $_.order_id -eq $orderId } | Sort-Object version)
+    return @($page.notifications | Where-Object { $_.entity_id -eq $orderId } | Sort-Object version)
 }
 
 function Push-Count($notices, $state) {

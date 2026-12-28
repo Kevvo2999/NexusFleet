@@ -50,7 +50,12 @@ async def estados(websocket: WebSocket, token: str | None = None, since: int | N
     }
 
     try:
-        upstream = await connect(_upstream_url(since), additional_headers=headers, open_timeout=5)
+        upstream = await connect(
+            _upstream_url(since),
+            additional_headers=headers,
+            open_timeout=5,
+            proxy=None,  # conexión interna: ignora HTTP(S)_PROXY del entorno
+        )
     except Exception as exc:  # noqa: BLE001
         logger.warning(
             "Monitoreo no disponible para tiempo real",

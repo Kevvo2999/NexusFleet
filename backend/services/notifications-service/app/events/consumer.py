@@ -1,4 +1,4 @@
-"""Consumidor de eventos de órdenes para Notificaciones.
+"""Consumidor de eventos de órdenes e incidentes para Notificaciones.
 
 El ACK se envía solo después de guardar el resultado en notifications_db. Si
 algo falla, el mensaje pasa a la cola de reintento que toca (1, 10 y 60 s) y,

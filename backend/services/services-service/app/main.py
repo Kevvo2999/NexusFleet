@@ -17,7 +17,7 @@ from app.events.publisher import RabbitPublisher
 from app.events.relay import OutboxRelay
 from app.core.logging import configure_logging
 from app.core.middleware import RequestIDMiddleware
-from app.routers import health, requests
+from app.routers import health, internal, requests
 
 configure_logging()
 logger = logging.getLogger("app.main")
@@ -111,3 +111,4 @@ async def validation_exception_handler(
 
 app.include_router(health.router)
 app.include_router(requests.router)
+app.include_router(internal.router)

@@ -18,7 +18,7 @@ from app.events.clock import clock
 from app.events.ids import new_id
 from app.models import DeliveryStatus, Device, Notification, ProcessedEvent, PushDelivery
 from app.push.sender import PermanentPushError, PushSender, TransientPushError
-from app.services.messages import render
+from app.services.messages import audience, entity_id, render
 
 logger = logging.getLogger("app.notifier")
 
@@ -47,36 +47,34 @@ async def store_event(
 
         created = 0
         data = envelope.get("data") or {}
-        if event_type.startswith("orden."):
-            actor = str(data.get("changed_by") or data.get("created_by") or "")
-            organizations = {str(data["requester_org_id"]), str(data["provider_org_id"])}
-            for org in sorted(organizations):
-                text = render(event_type, data, org)
-                if text is None:
-                    continue
-                notification = Notification(
-                    id=new_id("ntf"),
-                    organization_id=org,
-                    event_id=event_id,
-                    event_type=event_type,
-                    entity_id=str(data["order_id"]),
-                    entity_version=int(envelope["entityversion"]),
-                    title=text[0],
-                    body=text[1],
+        actor = str(data.get("changed_by") or data.get("created_by") or "")
+        for org in audience(event_type, data):
+            text = render(event_type, data, org)
+            if text is None:
+                continue
+            notification = Notification(
+                id=new_id("ntf"),
+                organization_id=org,
+                event_id=event_id,
+                event_type=event_type,
+                entity_id=entity_id(event_type, data),
+                entity_version=int(envelope["entityversion"]),
+                title=text[0][:160],
+                body=text[1],
+            )
+            session.add(notification)
+            await session.flush()
+            created += 1
+            # El push no se envía a quien hizo el cambio: ya lo sabe.
+            devices = await session.scalars(
+                select(Device.id).where(Device.organization_id == org, Device.user_id != actor)
+            )
+            session.add_all(
+                PushDelivery(
+                    notification_id=notification.id, device_id=device_id, event_id=event_id
                 )
-                session.add(notification)
-                await session.flush()
-                created += 1
-                # El push no se envía a quien hizo el cambio: ya lo sabe.
-                devices = await session.scalars(
-                    select(Device.id).where(Device.organization_id == org, Device.user_id != actor)
-                )
-                session.add_all(
-                    PushDelivery(
-                        notification_id=notification.id, device_id=device_id, event_id=event_id
-                    )
-                    for device_id in devices
-                )
+                for device_id in devices
+            )
         await session.commit()
         return created
 

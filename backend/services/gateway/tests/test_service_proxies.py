@@ -92,6 +92,28 @@ async def test_notifications_route_requires_token_and_forwards_identity(
     )
 
 
+async def test_incidents_route_requires_token_and_keeps_idempotency_key(
+    client, incidents_upstream
+):
+    denied = await client.post("/api/incidents/incidents", json={})
+    assert denied.status_code == 401
+    assert incidents_upstream.calls == []
+
+    response = await client.post(
+        "/api/incidents/incidents",
+        json={},
+        headers={
+            "Authorization": f"Bearer {make_token(role='TECHNICIAN')}",
+            "Idempotency-Key": "reporte-0001",
+        },
+    )
+
+    assert response.status_code == 200
+    assert incidents_upstream.calls[0]["path"] == "/incidents"
+    assert incidents_upstream.headers["idempotency-key"] == "reporte-0001"
+    assert incidents_upstream.headers["x-user-role"] == "TECHNICIAN"
+
+
 async def test_internal_paths_are_blocked_on_all_prefixes(
     client, upstream, vehicles_upstream, services_upstream
 ):
@@ -130,5 +152,6 @@ async def test_health_includes_all_services(client):
         "services-service",
         "monitoring-service",
         "notifications-service",
+        "incidents-service",
     ):
         assert body["services"][name]["status"] == "up"

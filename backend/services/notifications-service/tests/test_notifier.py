@@ -6,7 +6,16 @@ from app.events.clock import clock
 from app.models import DeliveryStatus, Device, Notification, ProcessedEvent, PushDelivery
 from app.push.sender import SimulatedSender
 from app.services.notifier import send_pending, store_event
-from tests.helpers import ORG_OTHER, ORG_RENT, ORG_WASH, USER, USER_2, order_event
+from tests.helpers import (
+    INCIDENT_ID,
+    ORG_OTHER,
+    ORG_RENT,
+    ORG_WASH,
+    USER,
+    USER_2,
+    incident_event,
+    order_event,
+)
 
 
 class RecordingSender(SimulatedSender):
@@ -48,6 +57,38 @@ async def test_status_change_text_includes_comment(session_factory):
     notification = (await rows(session_factory, Notification))[0]
     assert notification.title == "Solicitud de lavado: Rechazada"
     assert "de Pendiente a Rechazada" in notification.body and "Sin cupo hoy" in notification.body
+
+
+async def test_incident_notifies_owner_and_provider(session_factory):
+    assert await store_event(session_factory, incident_event(1, "REPORTED")) == 2
+
+    notification = (await rows(session_factory, Notification))[0]
+    assert notification.title == "Incidente en PBA-1234 (gravedad alta)"
+    assert notification.entity_id == INCIDENT_ID
+
+
+async def test_incident_status_change_and_evidence(session_factory):
+    change = incident_event(
+        2, "IN_REVIEW", provider=None, from_status="REPORTED", to_status="IN_REVIEW"
+    )
+    evidence = incident_event(3, "IN_REVIEW")
+    evidence["type"] = "incidente.evidencia-agregada"
+
+    assert await store_event(session_factory, change) == 1  # sin orden: solo la dueña
+    assert await store_event(session_factory, evidence) == 0  # una foto no genera aviso
+    assert (await rows(session_factory, Notification))[0].title == "Incidente en PBA-1234: En revisión"
+
+
+async def test_assigned_workshop_gets_its_own_text(session_factory):
+    event = incident_event(2, "REPORTED", provider=None, workshop_org_id=ORG_OTHER)
+    event["type"] = "incidente.derivado"
+    await store_event(session_factory, event)
+
+    titles = {n.organization_id: n.title for n in await rows(session_factory, Notification)}
+    assert titles == {
+        ORG_RENT: "Incidente en PBA-1234 derivado al taller",
+        ORG_OTHER: "Te derivaron un incidente: PBA-1234 (gravedad alta)",
+    }
 
 
 async def test_duplicate_event_does_not_repeat_notification_or_push(session_factory):

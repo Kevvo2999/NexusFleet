@@ -120,7 +120,7 @@ class FcmSender:
                 "data": {
                     "notification_id": notification.id,
                     "event_type": notification.event_type,
-                    "order_id": notification.entity_id,
+                    "entity_id": notification.entity_id,
                     "version": str(notification.entity_version),
                 },
                 # Si el mismo aviso llega dos veces, el teléfono lo reemplaza.

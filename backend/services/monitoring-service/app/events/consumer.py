@@ -1,8 +1,8 @@
 """Consumidor de eventos de RabbitMQ para Monitoreo.
 
 Topología (Sección 5, Tabla 21 del documento de diseño):
-- Cola ``nexus.monitoreo.eventos`` de quórum (Raft), enlazada a ``orden.*`` y
-  ``vehiculo.*`` del exchange ``nexus.eventos``.
+- Cola ``nexus.monitoreo.eventos`` de quórum (Raft), enlazada a ``orden.*``,
+  ``vehiculo.*`` e ``incidente.*`` del exchange ``nexus.eventos``.
 - ``prefetch`` acotado (contrapresión).
 - Confirmación manual: se hace ACK solo DESPUÉS de confirmar la transacción.
 - Si el procesamiento falla, el mensaje se reentrega; tras ``x-delivery-limit``
@@ -24,7 +24,7 @@ from app.services.projector import process_event
 
 logger = logging.getLogger("app.consumer")
 
-BINDINGS = ("orden.*", "vehiculo.*")
+BINDINGS = ("orden.*", "vehiculo.*", "incidente.*")
 
 
 class EventConsumer:
