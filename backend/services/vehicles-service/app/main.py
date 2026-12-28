@@ -11,12 +11,12 @@ from starlette.responses import JSONResponse
 
 from app.core.config import get_settings
 from app.core.database import SessionLocal, engine, wait_for_database
+from app.core.logging import configure_logging
+from app.core.middleware import RequestIDMiddleware
 from app.events.consumer import EventConsumer
 from app.events.outbox import restore_clock
 from app.events.publisher import RabbitPublisher
 from app.events.relay import OutboxRelay
-from app.core.logging import configure_logging
-from app.core.middleware import RequestIDMiddleware
 from app.routers import health, internal, vehicles
 
 configure_logging()
@@ -110,5 +110,5 @@ async def validation_exception_handler(
 
 
 app.include_router(health.router)
-app.include_router(vehicles.router)
+app.include_router(vehicles.router, prefix="/v1")
 app.include_router(internal.router)

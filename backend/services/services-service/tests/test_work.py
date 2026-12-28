@@ -40,7 +40,7 @@ def png(width: int = 300, height: int = 100) -> str:
 
 
 async def add_worker(client, name="Ana Pérez", headers=PROVIDER) -> dict:
-    response = await client.post("/workers", json={"full_name": name}, headers=headers)
+    response = await client.post("/v1/trabajadores", json={"full_name": name}, headers=headers)
     assert response.status_code == 201, response.text
     return response.json()
 
@@ -48,7 +48,7 @@ async def add_worker(client, name="Ana Pérez", headers=PROVIDER) -> dict:
 async def register(client, order, worker, headers=OPERATOR, **changes):
     body = {"worker_id": worker["id"], "service": "Lavado completo", "vehicle_color": "Rojo"}
     return await client.put(
-        f"/requests/{order['id']}/work", json=body | changes, headers=headers
+        f"/v1/ordenes/{order['id']}/trabajo", json=body | changes, headers=headers
     )
 
 
@@ -58,13 +58,13 @@ async def deliver(client, order, headers=OPERATOR, signature=None, name="Luis Ve
         "signer_type": "COMPANY_EMPLOYEE",
         "signature_png": signature or png(),
     }
-    return await client.post(f"/requests/{order['id']}/delivery", json=body, headers=headers)
+    return await client.post(f"/v1/ordenes/{order['id']}/entrega", json=body, headers=headers)
 
 
 async def correct(client, order, headers=PROVIDER, **body):
     extra = {"Idempotency-Key": body.pop("key")} if "key" in body else {}
     return await client.post(
-        f"/requests/{order['id']}/corrections", json=body, headers=headers | extra
+        f"/v1/ordenes/{order['id']}/correcciones", json=body, headers=headers | extra
     )
 
 
@@ -85,18 +85,18 @@ async def delivered_order(client, upstreams, **work) -> tuple[dict, dict]:
 
 async def test_workers_are_unique_and_isolated_per_organization(client):
     worker = await add_worker(client)
-    again = await client.post("/workers", json={"full_name": " ana  PÉREZ "}, headers=PROVIDER)
+    again = await client.post("/v1/trabajadores", json={"full_name": " ana  PÉREZ "}, headers=PROVIDER)
     assert again.status_code == 409
     await add_worker(client, headers=identity_headers(organization_id=ORG_C))
     assert (
-        await client.post("/workers", json={"full_name": "Otro"}, headers=OPERATOR)
+        await client.post("/v1/trabajadores", json={"full_name": "Otro"}, headers=OPERATOR)
     ).status_code == 403
 
-    off = await client.patch(f"/workers/{worker['id']}", json={"is_active": False}, headers=PROVIDER)
+    off = await client.patch(f"/v1/trabajadores/{worker['id']}", json={"is_active": False}, headers=PROVIDER)
     assert off.json()["is_active"] is False
-    assert (await client.get("/workers?active=true", headers=OPERATOR)).json() == []
+    assert (await client.get("/v1/trabajadores?active=true", headers=OPERATOR)).json() == []
     foreign = await client.patch(
-        f"/workers/{worker['id']}", json={"is_active": True}, headers=identity_headers()
+        f"/v1/trabajadores/{worker['id']}", json={"is_active": True}, headers=identity_headers()
     )
     assert foreign.status_code == 404
 
@@ -115,7 +115,7 @@ async def test_work_rules(client, upstreams):
     assert (await register(client, order, worker, headers=identity_headers())).status_code == 403
 
     other = await add_worker(client, "Beto Ruiz")
-    await client.patch(f"/workers/{other['id']}", json={"is_active": False}, headers=PROVIDER)
+    await client.patch(f"/v1/trabajadores/{other['id']}", json={"is_active": False}, headers=PROVIDER)
     assert (await register(client, order, other)).status_code == 409
 
 
@@ -129,7 +129,7 @@ async def test_delivery_needs_completed_work_and_signature(client, upstreams):
 
     upstreams.storage.down = True
     assert (await deliver(client, order)).status_code == 503
-    pending = await client.get("/requests?status=COMPLETED&delivered=false", headers=PROVIDER)
+    pending = await client.get("/v1/ordenes?status=COMPLETED&delivered=false", headers=PROVIDER)
     assert [o["id"] for o in pending.json()] == [order["id"]]
     upstreams.storage.down = False
 
@@ -139,7 +139,7 @@ async def test_delivery_needs_completed_work_and_signature(client, upstreams):
     assert (await deliver(client, order, name="Otra Persona")).status_code == 409
     assert (await register(client, order, worker, vehicle_color="Azul")).status_code == 409
 
-    path = f"/requests/{order['id']}/signature"
+    path = f"/v1/ordenes/{order['id']}/firma"
     signature = await client.get(path, headers=identity_headers())  # también la dueña
     assert signature.content == base64.b64decode(png())
     foreign = await client.get(path, headers=identity_headers(organization_id=ORG_C))
@@ -160,9 +160,9 @@ async def test_corrections_keep_every_previous_value(client, upstreams, session_
     assert (await correct(client, order, reason="Sin cambios", service="Lavado completo")).status_code == 422
     await correct(client, order, reason="El color era otro", vehicle_color="Vino")
 
-    listed = await client.get(f"/requests/{order['id']}/corrections", headers=identity_headers())
+    listed = await client.get(f"/v1/ordenes/{order['id']}/correcciones", headers=identity_headers())
     assert [c["reason"] for c in listed.json()] == ["Se anotó mal el trabajador", "El color era otro"]
-    current = await client.get(f"/requests/{order['id']}", headers=PROVIDER)
+    current = await client.get(f"/v1/ordenes/{order['id']}", headers=PROVIDER)
     assert current.json()["worker_name"] == "Beto Ruiz"
 
     async with session_factory() as s:
@@ -181,7 +181,7 @@ async def test_correction_requires_a_delivered_order(client, upstreams):
 
 async def report(client, headers=PROVIDER, **params):
     return await client.get(
-        "/reports/orders.xlsx", params={"from": TODAY, "to": TODAY} | params, headers=headers
+        "/v1/reportes/ordenes.xlsx", params={"from": TODAY, "to": TODAY} | params, headers=headers
     )
 
 

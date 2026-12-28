@@ -3,13 +3,13 @@
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import SessionLocal
+from app.core.ids import parse_id
 from app.models import Organization, User, UserRole
 
 
@@ -25,8 +25,8 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 class Identity:
     """Identidad inyectada por el gateway tras validar el JWT."""
 
-    user_id: UUID
-    organization_id: UUID
+    user_id: str
+    organization_id: str
     role: UserRole
 
 
@@ -44,8 +44,8 @@ def get_identity(
 
     try:
         return Identity(
-            user_id=UUID(x_user_id),
-            organization_id=UUID(x_org_id),
+            user_id=parse_id("usr", x_user_id),
+            organization_id=parse_id("org", x_org_id),
             role=UserRole(x_user_role),
         )
     except ValueError as exc:

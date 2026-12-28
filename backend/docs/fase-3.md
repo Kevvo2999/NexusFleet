@@ -19,13 +19,13 @@ Cliente HTTP
      │  Authorization: Bearer <access_token>
      ▼
 gateway :8000
-     ├── /api/users/* ────────▶ users-service ──────▶ PostgreSQL (users_db)
-     ├── /api/vehicles/* ─────▶ vehicles-service ───▶ PostgreSQL (vehicles_db)
-     ├── /api/services/* ─────▶ services-service ───▶ PostgreSQL (services_db)
+     ├── /v1/usuarios, /v1/auth ▶ users-service ──────▶ PostgreSQL (users_db)
+     ├── /v1/vehiculos ───────▶ vehicles-service ───▶ PostgreSQL (vehicles_db)
+     ├── /v1/ordenes ─────────▶ services-service ───▶ PostgreSQL (services_db)
      │                              │  HTTP interno
      │                              ├──▶ users-service   (vínculo ACTIVE)
      │                              └──▶ vehicles-service (estado del vehículo)
-     └── /api/health ──────────▶ consulta los tres servicios
+     └── /v1/salud ──────────▶ consulta los tres servicios
 ```
 
 - El gateway valida el JWT y añade `X-User-Id`, `X-Org-Id` y `X-User-Role`.
@@ -126,11 +126,11 @@ Reglas adicionales:
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/api/vehicles/vehicles` | ADMIN, SUPERVISOR | Crea un vehículo en la organización. |
-| GET | `/api/vehicles/vehicles?status=&branch=` | Autenticado | Lista vehículos de la organización con filtros opcionales. |
-| GET | `/api/vehicles/vehicles/{id}` | Autenticado | Detalle de un vehículo. |
-| PATCH | `/api/vehicles/vehicles/{id}` | ADMIN, SUPERVISOR | Edita placa, marca, modelo, año o sucursal. |
-| GET | `/api/vehicles/vehicles/{id}/history` | Autenticado | Historial de estados del vehículo. |
+| POST | `/v1/vehiculos` | ADMIN, SUPERVISOR | Crea un vehículo en la organización. |
+| GET | `/v1/vehiculos?status=&branch=` | Autenticado | Lista vehículos de la organización con filtros opcionales. |
+| GET | `/v1/vehiculos/{id}` | Autenticado | Detalle de un vehículo. |
+| PATCH | `/v1/vehiculos/{id}` | ADMIN, SUPERVISOR | Edita placa, marca, modelo, año o sucursal. |
+| GET | `/v1/vehiculos/{id}/historial` | Autenticado | Historial de estados del vehículo. |
 
 El `PATCH` público **no** cambia el estado: los cambios de estado solo se
 realizan por el endpoint interno, para conservar el historial y la máquina de
@@ -140,11 +140,11 @@ estados.
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/api/services/requests` | Solicitante: ADMIN, SUPERVISOR, OPERATOR | Crea una solicitud `PENDING`. |
-| GET | `/api/services/requests?status=&vehicle_id=` | Autenticado (participantes) | Lista solicitudes donde participa la organización. |
-| GET | `/api/services/requests/{id}` | Autenticado (participantes) | Detalle de la solicitud. |
-| POST | `/api/services/requests/{id}/transition` | Según transición | Cambia de estado. |
-| GET | `/api/services/requests/{id}/history` | Autenticado (participantes) | Historial de estados con comentarios. |
+| POST | `/v1/ordenes` | Solicitante: ADMIN, SUPERVISOR, OPERATOR | Crea una solicitud `PENDING`. |
+| GET | `/v1/ordenes?status=&vehicle_id=` | Autenticado (participantes) | Lista solicitudes donde participa la organización. |
+| GET | `/v1/ordenes/{id}` | Autenticado (participantes) | Detalle de la solicitud. |
+| POST | `/v1/ordenes/{id}/transicion` | Según transición | Cambia de estado. |
+| GET | `/v1/ordenes/{id}/historial` | Autenticado (participantes) | Historial de estados con comentarios. |
 
 ### Endpoints internos (no expuestos)
 
@@ -166,7 +166,7 @@ ambas.
 ### 1. Crear un vehículo
 
 ```bash
-curl -s -X POST http://localhost:8000/api/vehicles/vehicles \
+curl -s -X POST http://localhost:8000/v1/vehiculos \
   -H "Authorization: Bearer $TOKEN_RENTAL" \
   -H "Content-Type: application/json" \
   -d '{
@@ -181,7 +181,7 @@ curl -s -X POST http://localhost:8000/api/vehicles/vehicles \
 ### 2. Crear una solicitud de lavado
 
 ```bash
-curl -s -X POST http://localhost:8000/api/services/requests \
+curl -s -X POST http://localhost:8000/v1/ordenes \
   -H "Authorization: Bearer $TOKEN_RENTAL" \
   -H "Content-Type: application/json" \
   -d '{
@@ -213,19 +213,19 @@ Respuesta `201`:
 
 ```bash
 # Aceptar
-curl -s -X POST http://localhost:8000/api/services/requests/<id>/transition \
+curl -s -X POST http://localhost:8000/v1/ordenes/<id>/transicion \
   -H "Authorization: Bearer $TOKEN_WASH" \
   -H "Content-Type: application/json" \
   -d '{"to_status": "ACCEPTED", "comment": "Recibido"}'
 
 # Iniciar: el vehículo pasa a IN_SERVICE (WASH) o IN_MAINTENANCE (MAINTENANCE)
-curl -s -X POST http://localhost:8000/api/services/requests/<id>/transition \
+curl -s -X POST http://localhost:8000/v1/ordenes/<id>/transicion \
   -H "Authorization: Bearer $TOKEN_WASH" \
   -H "Content-Type: application/json" \
   -d '{"to_status": "IN_PROGRESS"}'
 
 # Completar: el vehículo vuelve a AVAILABLE
-curl -s -X POST http://localhost:8000/api/services/requests/<id>/transition \
+curl -s -X POST http://localhost:8000/v1/ordenes/<id>/transicion \
   -H "Authorization: Bearer $TOKEN_WASH" \
   -H "Content-Type: application/json" \
   -d '{"to_status": "COMPLETED", "comment": "Listo"}'
@@ -234,10 +234,10 @@ curl -s -X POST http://localhost:8000/api/services/requests/<id>/transition \
 ### 4. Consultar el historial
 
 ```bash
-curl -s http://localhost:8000/api/vehicles/vehicles/<id>/history \
+curl -s http://localhost:8000/v1/vehiculos/<id>/historial \
   -H "Authorization: Bearer $TOKEN_RENTAL"
 
-curl -s http://localhost:8000/api/services/requests/<id>/history \
+curl -s http://localhost:8000/v1/ordenes/<id>/historial \
   -H "Authorization: Bearer $TOKEN_RENTAL"
 ```
 

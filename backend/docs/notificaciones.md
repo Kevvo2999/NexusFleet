@@ -24,12 +24,13 @@ usa la misma etiqueta para que el segundo reemplace al primero.
 
 | Método y ruta | Uso |
 |---|---|
-| `GET /api/notifications/notifications?unread=&before=&limit=` | Avisos de la empresa y total sin leer |
-| `POST /api/notifications/notifications/{id}/read` | Marcar uno como leído (por usuario) |
-| `POST /api/notifications/notifications/read-all` | Marcar todos como leídos |
-| `POST /api/notifications/devices` | Registrar el token de FCM: `{"token", "platform"}` |
-| `GET /api/notifications/devices` | Teléfonos del usuario |
-| `DELETE /api/notifications/devices/{id}` | Quitar un teléfono (al cerrar sesión) |
+| `GET /v1/notificaciones?unread=&before=&limit=` | Avisos de la empresa y total sin leer |
+| `GET /v1/notificaciones/{id}` | Un aviso |
+| `POST /v1/notificaciones/{id}/leida` | Marcar uno como leído (por usuario) |
+| `POST /v1/notificaciones/leidas` | Marcar todos como leídos |
+| `POST /v1/dispositivos` | Registrar el token de FCM: `{"token", "platform"}` |
+| `GET /v1/dispositivos` | Teléfonos del usuario |
+| `DELETE /v1/dispositivos/{id}` | Quitar un teléfono (al cerrar sesión) |
 
 ## Push simulado o real
 

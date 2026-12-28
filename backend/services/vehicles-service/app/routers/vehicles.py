@@ -1,11 +1,11 @@
 """Endpoints públicos autenticados de vehículos."""
 
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 
 from app.core.deps import CurrentIdentity, DbSession, require_roles
 from app.models import UserRole, Vehicle, VehicleStatus, VehicleStatusHistory
+from app.schemas.ids import VehicleId
 from app.schemas.vehicles import (
     VehicleCreateRequest,
     VehicleRead,
@@ -14,7 +14,7 @@ from app.schemas.vehicles import (
 )
 from app.services import vehicle_service
 
-router = APIRouter(prefix="/vehicles", tags=["vehicles"])
+router = APIRouter(prefix="/vehiculos", tags=["vehicles"])
 
 
 @router.post(
@@ -49,7 +49,7 @@ async def list_vehicles(
 
 @router.get("/{vehicle_id}", response_model=VehicleRead)
 async def get_vehicle(
-    vehicle_id: UUID,
+    vehicle_id: VehicleId,
     db: DbSession,
     identity: CurrentIdentity,
 ) -> Vehicle:
@@ -60,7 +60,7 @@ async def get_vehicle(
 
 @router.patch("/{vehicle_id}", response_model=VehicleRead)
 async def update_vehicle(
-    vehicle_id: UUID,
+    vehicle_id: VehicleId,
     payload: VehicleUpdateRequest,
     db: DbSession,
     identity=Depends(require_roles(UserRole.ADMIN, UserRole.SUPERVISOR)),
@@ -71,11 +71,11 @@ async def update_vehicle(
 
 
 @router.get(
-    "/{vehicle_id}/history",
+    "/{vehicle_id}/historial",
     response_model=list[VehicleStatusHistoryRead],
 )
 async def get_vehicle_history(
-    vehicle_id: UUID,
+    vehicle_id: VehicleId,
     db: DbSession,
     identity: CurrentIdentity,
 ) -> list[VehicleStatusHistory]:

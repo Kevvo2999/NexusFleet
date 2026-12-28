@@ -1,12 +1,14 @@
 """Autenticación: login, emisión y renovación de tokens."""
 
-from uuid import UUID
-
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.firebase import FirebaseTokenError, FirebaseUnavailableError, verify_id_token
+from app.core.firebase import (
+    FirebaseTokenError,
+    FirebaseUnavailableError,
+    verify_id_token,
+)
 from app.core.security import (
     TokenError,
     access_token_expires_in,
@@ -145,8 +147,8 @@ async def refresh_access_token(
         select(User)
         .join(Organization, Organization.id == User.organization_id)
         .where(
-            User.id == UUID(claims["sub"]),
-            User.organization_id == UUID(claims["organization_id"]),
+            User.id == claims["sub"],
+            User.organization_id == claims["organization_id"],
             User.is_active.is_(True),
             Organization.is_active.is_(True),
         )

@@ -1,6 +1,5 @@
 """Modelos de organizaciones, usuarios y vínculos entre organizaciones."""
 
-import uuid
 from datetime import datetime
 
 from sqlalchemy import (
@@ -11,20 +10,21 @@ from sqlalchemy import (
     Index,
     String,
     UniqueConstraint,
-    Uuid,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.ids import new_id
 from app.models.base import Base
 from app.models.enums import LinkStatus, OrganizationType, UserRole
+from app.models.types import EntityId
 
 
 class Organization(Base):
     __tablename__ = "organizations"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    id: Mapped[str] = mapped_column(
+        EntityId("org"), primary_key=True, default=lambda: new_id("org")
     )
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     type: Mapped[OrganizationType] = mapped_column(
@@ -44,11 +44,11 @@ class Organization(Base):
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    id: Mapped[str] = mapped_column(
+        EntityId("usr"), primary_key=True, default=lambda: new_id("usr")
     )
-    organization_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True),
+    organization_id: Mapped[str] = mapped_column(
+        EntityId("org"),
         ForeignKey("organizations.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
@@ -85,17 +85,17 @@ class OrganizationLink(Base):
         Index("ix_organization_links_provider", "provider_org_id"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    id: Mapped[str] = mapped_column(
+        EntityId("lnk"), primary_key=True, default=lambda: new_id("lnk")
     )
-    requester_org_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True),
+    requester_org_id: Mapped[str] = mapped_column(
+        EntityId("org"),
         ForeignKey("organizations.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
     )
-    provider_org_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True),
+    provider_org_id: Mapped[str] = mapped_column(
+        EntityId("org"),
         ForeignKey("organizations.id", ondelete="CASCADE"),
         nullable=False,
     )

@@ -1,15 +1,15 @@
 """Endpoints de usuarios protegidos por rol."""
 
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
 from app.core.deps import DbSession, require_roles
 from app.models import User, UserRole
+from app.schemas.ids import UserId
 from app.schemas.users import UserCreateRequest, UserRead, UserUpdateRequest
 from app.services import user_service
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(prefix="/usuarios", tags=["users"])
 
 
 @router.post(
@@ -33,9 +33,18 @@ async def list_users(
     return await user_service.list_users(db, user.organization_id)
 
 
+@router.get("/{user_id}", response_model=UserRead)
+async def get_user(
+    user_id: UserId,
+    db: DbSession,
+    user: User = Depends(require_roles(UserRole.ADMIN, UserRole.SUPERVISOR)),
+) -> User:
+    return await user_service.get_organization_user(db, user.organization_id, user_id)
+
+
 @router.patch("/{user_id}", response_model=UserRead)
 async def update_user(
-    user_id: UUID,
+    user_id: UserId,
     payload: UserUpdateRequest,
     db: DbSession,
     admin: User = Depends(require_roles(UserRole.ADMIN)),

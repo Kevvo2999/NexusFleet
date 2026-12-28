@@ -11,7 +11,7 @@ from app.events.ids import new_id
 from app.models import Device
 from app.schemas.notifications import DeviceRegisterRequest, DeviceResponse
 
-router = APIRouter(prefix="/devices", tags=["devices"])
+router = APIRouter(prefix="/dispositivos", tags=["devices"])
 
 
 @router.post("", response_model=DeviceResponse, summary="Registrar o renovar el token de FCM")

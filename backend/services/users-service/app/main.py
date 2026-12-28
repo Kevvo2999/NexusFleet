@@ -77,9 +77,9 @@ async def validation_exception_handler(
 
 
 app.include_router(health.router)
-app.include_router(auth.router)
-app.include_router(me.router)
-app.include_router(users.router)
-app.include_router(organizations.router)
-app.include_router(organization_links.router)
+app.include_router(auth.router, prefix="/v1")
+app.include_router(me.router, prefix="/v1")
+app.include_router(users.router, prefix="/v1")
+app.include_router(organizations.router, prefix="/v1")
+app.include_router(organization_links.router, prefix="/v1")
 app.include_router(internal.router)

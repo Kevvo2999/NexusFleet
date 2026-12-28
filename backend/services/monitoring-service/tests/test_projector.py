@@ -104,3 +104,17 @@ async def test_lamport_clock_advances_on_receive(session_factory):
     before = clock.value
     await process_event(session_factory, order_event(1, "PENDING", lc=before + 100))
     assert clock.value == before + 101
+
+
+async def test_event_with_ids_without_prefix_updates_the_same_order(session_factory):
+    """Un evento anterior a los prefijos puede seguir en la cola al actualizar."""
+    await process_event(session_factory, order_event(1, "PENDING"))
+    old = order_event(
+        2, "ACCEPTED", "PENDING",
+        order_id=ORDER_ID[4:], requester=ORG_RENT[4:], provider=ORG_WASH[4:],
+    )
+    messages = await process_event(session_factory, old)
+
+    assert [m["org"] for m in messages] == [ORG_RENT, ORG_WASH]
+    assert messages[0]["event"]["data"]["order_id"] == ORDER_ID
+    assert await count(session_factory, OrderProjection) == 1

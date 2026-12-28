@@ -84,7 +84,7 @@ function Sha256($bytes) {
 }
 
 function Announce($incident, $photo, $org) {
-    return Api POST "/api/incidents/incidents/$($incident.id)/evidences" @{
+    return Api POST "/v1/incidentes/$($incident.id)/evidencias" @{
         sha256 = (Sha256 $photo); filename = "puerta.png"; content_type = "image/png"; size_bytes = $photo.Length
     } $org.token
 }
@@ -96,34 +96,34 @@ function Send-File($upload, $bytes) {
 }
 
 function Confirm-Evidence($incident, $evidence, $org) {
-    return Api POST "/api/incidents/incidents/$($incident.id)/evidences/$($evidence.id)/confirm" $null $org.token
+    return Api POST "/v1/incidentes/$($incident.id)/evidencias/$($evidence.id)/confirmacion" $null $org.token
 }
 
 function Move-Incident($incident, $org, $state) {
     Start-Sleep -Seconds $pause
-    $r = Api POST "/api/incidents/incidents/$($incident.id)/transition" @{ to_status = $state } $org.token
+    $r = Api POST "/v1/incidentes/$($incident.id)/transicion" @{ to_status = $state } $org.token
     Ok "Incidente -> $($r.status) (versión $($r.version))"
 }
 
 # Con un solo aviso devuelve un objeto suelto, que en Windows PowerShell 5.1 no tiene
 # Count: al contar, envuelve siempre la llamada en @(...).
 function Notices($org, $incidentId) {
-    $page = Api GET "/api/notifications/notifications?limit=100" $null $org.token
+    $page = Api GET "/v1/notificaciones?limit=100" $null $org.token
     return @($page.notifications | Where-Object { $_.entity_id -eq $incidentId } | Sort-Object version)
 }
 
 function Projection($org, $incidentId) {
-    $snapshot = Api GET "/api/monitoring/snapshot" $null $org.token
+    $snapshot = Api GET "/v1/monitoreo/resumen" $null $org.token
     return $snapshot.incidents | Where-Object { $_.incident_id -eq $incidentId }
 }
 
 function Vehicle-Becomes($state) {
-    return Wait-Until 30 { (Api GET "/api/vehicles/vehicles/$($vehicle.id)" $null $rental.token).status -eq $state }
+    return Wait-Until 30 { (Api GET "/v1/vehiculos/$($vehicle.id)" $null $rental.token).status -eq $state }
 }
 
 # --- Preparación ----------------------------------------------------------------
 Step "Comprobando que el backend responde"
-$health = Api GET "/api/health"
+$health = Api GET "/v1/salud"
 Check ($health.services.'incidents-service'.status -eq "up") "incidents-service arriba"
 
 $suffix = Get-Date -Format "MMddHHmmss"
@@ -136,22 +136,22 @@ foreach ($o in @(
         @{ key = "shop"; name = "Taller Mecánico $suffix"; type = "WORKSHOP" },
         @{ key = "other"; name = "Empresa Ajena $suffix"; type = "WASH_CENTER" })) {
     $email = "$($o.key)-inc-$suffix@demo.nexus.ec"
-    $reg = Api POST "/api/users/auth/register-organization" @{
+    $reg = Api POST "/v1/auth/registro" @{
         organization_name = $o.name; organization_type = $o.type
         full_name = "Admin $($o.key)"; email = $email; password = $password
     }
-    $login = Api POST "/api/users/auth/login" @{ email = $email; password = $password }
+    $login = Api POST "/v1/auth/login" @{ email = $email; password = $password }
     $orgs[$o.key] = @{ org = $reg.organization.id; token = $login.access_token; email = $email }
 }
 $rental = $orgs.rental; $wash = $orgs.wash; $shop = $orgs.shop; $other = $orgs.other
 foreach ($provider in @($wash, $shop)) {
-    Api POST "/api/users/organization-links" @{ provider_org_id = $provider.org } $rental.token | Out-Null
+    Api POST "/v1/vinculos" @{ provider_org_id = $provider.org } $rental.token | Out-Null
 }
-$vehicle = Api POST "/api/vehicles/vehicles" @{
+$vehicle = Api POST "/v1/vehiculos" @{
     plate = "PB" + (Get-Random -Minimum 1000 -Maximum 9999)
     brand = "Toyota"; model = "Corolla"; year = 2022; branch = "Quito Norte"
 } $rental.token
-$order = Api POST "/api/services/requests" @{
+$order = Api POST "/v1/ordenes" @{
     vehicle_id = $vehicle.id; provider_org_id = $wash.org; type = "WASH"; notes = "Prueba de incidentes"
 } $rental.token
 Ok "Vehículo $($vehicle.plate) con una orden de lavado"
@@ -175,11 +175,11 @@ $report = @{
 # --- Parte A --------------------------------------------------------------------
 Step "PARTE A - El lavadero reporta un daño, con reintentos"
 $key = @{ "Idempotency-Key" = "prueba-$suffix" }
-$incident = Api POST "/api/incidents/incidents" $report $wash.token $key
-foreach ($i in 1..2) { $again = Api POST "/api/incidents/incidents" $report $wash.token $key }
-$list = (Api GET "/api/incidents/incidents?vehicle_id=$($vehicle.id)" $null $rental.token).incidents
+$incident = Api POST "/v1/incidentes" $report $wash.token $key
+foreach ($i in 1..2) { $again = Api POST "/v1/incidentes" $report $wash.token $key }
+$list = (Api GET "/v1/incidentes?vehicle_id=$($vehicle.id)" $null $rental.token).incidents
 Check ($again.id -eq $incident.id -and @($list).Count -eq 1) "El reporte se envió 3 veces y hay un solo incidente"
-$denied = Status-Of { Invoke-RestMethod -Uri "$Gateway/api/incidents/incidents/$($incident.id)" -Headers @{ Authorization = "Bearer $($other.token)" } }
+$denied = Status-Of { Invoke-RestMethod -Uri "$Gateway/v1/incidentes/$($incident.id)" -Headers @{ Authorization = "Bearer $($other.token)" } }
 Check ($denied -eq 404) "Una empresa ajena no puede verlo"
 Check (Vehicle-Becomes "OUT_OF_SERVICE") "El vehículo quedó fuera de servicio por la gravedad del incidente"
 
@@ -198,25 +198,25 @@ $same = (Sha256 ([IO.File]::ReadAllBytes($temp))) -eq (Sha256 $photo)
 Remove-Item $temp
 Check $same "La foto descargada es idéntica a la original"
 
-$second = Api POST "/api/incidents/incidents" (@{ vehicle_id = $vehicle.id; type = "DAMAGE"; severity = "LOW"; title = "Segundo reporte"; description = "Misma foto" }) $rental.token
+$second = Api POST "/v1/incidentes" (@{ vehicle_id = $vehicle.id; type = "DAMAGE"; severity = "LOW"; title = "Segundo reporte"; description = "Misma foto" }) $rental.token
 $reused = Announce $second $photo $rental
 Check ($null -eq $reused.upload -and $reused.evidence.status -eq "READY") "La misma foto en otro incidente no se vuelve a subir"
 
 Step "Derivando al taller"
 Start-Sleep -Seconds $pause
-$assigned = Api POST "/api/incidents/incidents/$($incident.id)/assign" @{ workshop_org_id = $shop.org } $rental.token
+$assigned = Api POST "/v1/incidentes/$($incident.id)/derivacion" @{ workshop_org_id = $shop.org } $rental.token
 Check ($assigned.workshop_org_id -eq $shop.org) "La dueña derivó el incidente al taller"
-$seen = Api GET "/api/incidents/incidents/$($incident.id)/evidences" $null $shop.token
+$seen = Api GET "/v1/incidentes/$($incident.id)/evidencias" $null $shop.token
 Check (@($seen).Count -eq 1) "El taller ve el incidente y su foto"
 Move-Incident $incident $shop "IN_REVIEW"
 Start-Sleep -Seconds $pause
 $diagnosis = @{ text = "Requiere pintura en la puerta" }
 $keyD = @{ "Idempotency-Key" = "diagnostico-$suffix" }
-foreach ($i in 1..2) { Api POST "/api/incidents/incidents/$($incident.id)/diagnoses" $diagnosis $shop.token $keyD | Out-Null }
-$diagnoses = Api GET "/api/incidents/incidents/$($incident.id)/diagnoses" $null $rental.token
+foreach ($i in 1..2) { Api POST "/v1/incidentes/$($incident.id)/diagnosticos" $diagnosis $shop.token $keyD | Out-Null }
+$diagnoses = Api GET "/v1/incidentes/$($incident.id)/diagnosticos" $null $rental.token
 Check (@($diagnoses).Count -eq 1) "El diagnóstico se envió 2 veces y quedó registrado una sola vez"
 Move-Incident $incident $shop "RESOLVED"
-$forbidden = Status-Of { Invoke-RestMethod -Method Post -Uri "$Gateway/api/incidents/incidents/$($incident.id)/transition" -Headers @{ Authorization = "Bearer $($shop.token)" } -ContentType "application/json" -Body '{"to_status":"CLOSED"}' }
+$forbidden = Status-Of { Invoke-RestMethod -Method Post -Uri "$Gateway/v1/incidentes/$($incident.id)/transicion" -Headers @{ Authorization = "Bearer $($shop.token)" } -ContentType "application/json" -Body '{"to_status":"CLOSED"}' }
 Check ($forbidden -eq 403) "El taller no puede cerrarlo: solo la dueña del vehículo"
 Move-Incident $incident $rental "CLOSED"
 Check (Vehicle-Becomes "AVAILABLE") "Al cerrarlo, el vehículo volvió a estar disponible"
@@ -236,11 +236,11 @@ if ($Resiliencia) {
     Step "PARTE B - MinIO y RabbitMQ caídos"
     docker stop nexus-minio nexus-rabbitmq | Out-Null
     try {
-        $offline = Api POST "/api/incidents/incidents" $report $wash.token
+        $offline = Api POST "/v1/incidentes" $report $wash.token
         Ok "El incidente se registró igual"
         $photoB = New-Photo
         $pending = Announce $offline $photoB $wash
-        $code = Status-Of { Invoke-RestMethod -Method Post -Uri "$Gateway/api/incidents/incidents/$($offline.id)/evidences/$($pending.evidence.id)/confirm" -Headers @{ Authorization = "Bearer $($wash.token)" } }
+        $code = Status-Of { Invoke-RestMethod -Method Post -Uri "$Gateway/v1/incidentes/$($offline.id)/evidencias/$($pending.evidence.id)/confirmacion" -Headers @{ Authorization = "Bearer $($wash.token)" } }
         Check ($code -eq 503) "Sin MinIO la foto queda pendiente (HTTP 503) y el incidente sigue disponible"
     } finally {
         docker start nexus-minio nexus-rabbitmq | Out-Null

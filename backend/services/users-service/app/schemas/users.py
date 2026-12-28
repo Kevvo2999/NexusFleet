@@ -1,7 +1,6 @@
 """Esquemas de usuarios."""
 
 from datetime import datetime
-from uuid import UUID
 
 from pydantic import (
     BaseModel,
@@ -14,6 +13,7 @@ from pydantic import (
 )
 
 from app.models import UserRole
+from app.schemas.ids import OrgId, UserId
 
 
 class UserCreateRequest(BaseModel):
@@ -49,8 +49,8 @@ class UserUpdateRequest(BaseModel):
 class UserRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: UUID
-    organization_id: UUID
+    id: UserId
+    organization_id: OrgId
     full_name: str
     email: str
     role: UserRole

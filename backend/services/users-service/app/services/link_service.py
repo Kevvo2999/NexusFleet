@@ -1,6 +1,5 @@
 """Vínculos entre organizaciones (renta ↔ lavado/taller)."""
 
-from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import or_, select
@@ -11,7 +10,7 @@ from app.models import LinkStatus, Organization, OrganizationLink
 from app.schemas.links import OrganizationLinkCreateRequest
 
 
-async def list_links(db: AsyncSession, organization_id: UUID) -> list[OrganizationLink]:
+async def list_links(db: AsyncSession, organization_id: str) -> list[OrganizationLink]:
     result = await db.execute(
         select(OrganizationLink)
         .where(
@@ -26,7 +25,7 @@ async def list_links(db: AsyncSession, organization_id: UUID) -> list[Organizati
 
 
 async def has_active_link(
-    db: AsyncSession, requester_org_id: UUID, provider_org_id: UUID
+    db: AsyncSession, requester_org_id: str, provider_org_id: str
 ) -> bool:
     """Comprueba si existe un vínculo ACTIVE entre dos organizaciones activas."""
     result = await db.execute(
@@ -47,7 +46,7 @@ async def has_active_link(
 
 async def create_link(
     db: AsyncSession,
-    requester_org_id: UUID,
+    requester_org_id: str,
     payload: OrganizationLinkCreateRequest,
 ) -> OrganizationLink:
     if payload.provider_org_id == requester_org_id:

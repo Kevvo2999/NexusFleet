@@ -7,7 +7,7 @@ from app.models import UserRole, Worker
 from app.schemas.work import WorkerCreateRequest, WorkerRead, WorkerUpdateRequest
 from app.services import worker_service
 
-router = APIRouter(prefix="/workers", tags=["workers"])
+router = APIRouter(prefix="/trabajadores", tags=["workers"])
 managers = require_roles(UserRole.ADMIN, UserRole.SUPERVISOR)
 
 

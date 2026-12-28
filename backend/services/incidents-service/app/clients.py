@@ -5,7 +5,6 @@ Las llamadas son internas (red Docker), con timeouts cortos y propagación del
 servicios.
 """
 
-from uuid import UUID
 
 import httpx
 
@@ -34,7 +33,7 @@ class InternalClient:
     async def close(self) -> None:
         await self._client.aclose()
 
-    async def get(self, resource_id: UUID, request_id: str) -> dict:
+    async def get(self, resource_id: str, request_id: str) -> dict:
         try:
             response = await self._client.get(
                 f"{self.path}/{resource_id}", headers={"X-Request-ID": request_id}
@@ -52,7 +51,7 @@ class UsersInternalClient(InternalClient):
     service = "users-service"
     path = "/internal/organization-links"
 
-    async def is_linked(self, requester: UUID, provider: UUID, request_id: str) -> bool:
+    async def is_linked(self, requester: str, provider: str, request_id: str) -> bool:
         """Vínculo activo entre la empresa y un proveedor (lavadero o taller)."""
         try:
             response = await self._client.get(

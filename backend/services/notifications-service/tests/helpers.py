@@ -2,13 +2,13 @@
 
 from app.events.ids import new_id
 
-ORG_RENT = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
-ORG_WASH = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
-ORG_OTHER = "cccccccc-cccc-cccc-cccc-cccccccccccc"
-USER = "11111111-1111-1111-1111-111111111111"
-USER_2 = "22222222-2222-2222-2222-222222222222"
-ORDER_ID = "0193f3a5-3c4d-7e5f-a06b-8c9d0e1f2a34"
-VEHICLE_ID = "0193f3a4-7c1e-7b2a-9d3f-5a6b7c8d9e01"
+ORG_RENT = "org-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+ORG_WASH = "org-bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+ORG_OTHER = "org-cccccccc-cccc-cccc-cccc-cccccccccccc"
+USER = "usr-11111111-1111-1111-1111-111111111111"
+USER_2 = "usr-22222222-2222-2222-2222-222222222222"
+ORDER_ID = "ord-0193f3a5-3c4d-7e5f-a06b-8c9d0e1f2a34"
+VEHICLE_ID = "veh-0193f3a4-7c1e-7b2a-9d3f-5a6b7c8d9e01"
 INCIDENT_ID = "inc-0193f3a6-1b2c-7d3e-8f4a-5b6c7d8e9f01"
 
 

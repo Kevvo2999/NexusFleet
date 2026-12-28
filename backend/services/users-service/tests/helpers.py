@@ -15,7 +15,7 @@ async def register_organization(
     password: str = DEFAULT_PASSWORD,
 ) -> dict:
     response = await client.post(
-        "/auth/register-organization",
+        "/v1/auth/registro",
         json={
             "organization_name": organization_name,
             "organization_type": organization_type,
@@ -46,7 +46,7 @@ async def login(
     password: str = DEFAULT_PASSWORD,
 ) -> dict:
     response = await client.post(
-        "/auth/login",
+        "/v1/auth/login",
         json={"email": email, "password": password},
     )
     assert response.status_code == 200, response.text

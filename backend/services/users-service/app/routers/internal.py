@@ -3,13 +3,13 @@
 No se exponen a través del gateway; solo son accesibles desde ``nexus-network``.
 """
 
-from uuid import UUID
 
 from fastapi import APIRouter
 from sqlalchemy import select
 
 from app.core.deps import DbSession
 from app.models import Organization, User
+from app.schemas.ids import OrgId
 from app.schemas.internal import LinkCheckResponse, NamesRequest, NamesResponse
 from app.services import link_service
 
@@ -22,8 +22,8 @@ router = APIRouter(prefix="/internal", tags=["internal"])
     summary="Comprueba un vínculo ACTIVE entre dos organizaciones",
 )
 async def check_organization_link(
-    requester: UUID,
-    provider: UUID,
+    requester: OrgId,
+    provider: OrgId,
     db: DbSession,
 ) -> LinkCheckResponse:
     linked = await link_service.has_active_link(db, requester, provider)

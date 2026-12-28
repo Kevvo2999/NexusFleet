@@ -90,7 +90,7 @@ function Queue-Count($name) {
 }
 
 function Notices($org, $orderId) {
-    $page = Api GET "/api/notifications/notifications?limit=100" $null $org.token
+    $page = Api GET "/v1/notificaciones?limit=100" $null $org.token
     return @($page.notifications | Where-Object { $_.entity_id -eq $orderId } | Sort-Object version)
 }
 
@@ -101,21 +101,21 @@ function Push-Count($notices, $state) {
 }
 
 function Add-Phone($org, $phoneToken) {
-    Api POST "/api/notifications/devices" @{ token = $phoneToken; platform = "android" } $org.token | Out-Null
+    Api POST "/v1/dispositivos" @{ token = $phoneToken; platform = "android" } $org.token | Out-Null
 }
 
 function New-Order($rental, $wash) {
-    $vehicle = Api POST "/api/vehicles/vehicles" @{
+    $vehicle = Api POST "/v1/vehiculos" @{
         plate = "PB" + (Get-Random -Minimum 1000 -Maximum 9999)
         brand = "Toyota"; model = "Corolla"; year = 2022; branch = "Quito Norte"
     } $rental.token
-    return Api POST "/api/services/requests" @{
+    return Api POST "/v1/ordenes" @{
         vehicle_id = $vehicle.id; provider_org_id = $wash.org; type = "WASH"; notes = "Prueba de avisos"
     } $rental.token
 }
 
 function Move-Order($order, $org, $state) {
-    Api POST "/api/services/requests/$($order.id)/transition" @{ to_status = $state } $org.token | Out-Null
+    Api POST "/v1/ordenes/$($order.id)/transicion" @{ to_status = $state } $org.token | Out-Null
 }
 
 function Show-Notices($title, $notices) {
@@ -127,7 +127,7 @@ function Show-Notices($title, $notices) {
 
 # --- Preparación ----------------------------------------------------------------
 Step "Comprobando que el backend responde"
-$health = Api GET "/api/health"
+$health = Api GET "/v1/salud"
 Check ($health.services.'notifications-service'.status -eq "up") "notifications-service arriba"
 
 $suffix = Get-Date -Format "MMddHHmmss"
@@ -138,15 +138,15 @@ foreach ($o in @(
         @{ key = "rental"; name = "RentCar Ecuador $suffix"; type = "RENTAL" },
         @{ key = "wash"; name = "Lavado Express $suffix"; type = "WASH_CENTER" })) {
     $email = "$($o.key)-ntf-$suffix@demo.nexus.ec"
-    $reg = Api POST "/api/users/auth/register-organization" @{
+    $reg = Api POST "/v1/auth/registro" @{
         organization_name = $o.name; organization_type = $o.type
         full_name = "Admin $($o.key)"; email = $email; password = $password
     }
-    $login = Api POST "/api/users/auth/login" @{ email = $email; password = $password }
+    $login = Api POST "/v1/auth/login" @{ email = $email; password = $password }
     $orgs[$o.key] = @{ org = $reg.organization.id; token = $login.access_token }
 }
 $rental = $orgs.rental; $wash = $orgs.wash
-Api POST "/api/users/organization-links" @{ provider_org_id = $wash.org } $rental.token | Out-Null
+Api POST "/v1/vinculos" @{ provider_org_id = $wash.org } $rental.token | Out-Null
 Add-Phone $rental "demo-ok-$suffix"
 Add-Phone $rental "demo-falla-2-$suffix"
 Add-Phone $rental "demo-baja-$suffix"
@@ -167,7 +167,7 @@ $r = Notices $rental $order.id; $w = Notices $wash $order.id
 Show-Notices "Avisos de RentCar (solicitante)" $r
 Show-Notices "Avisos de Lavado (proveedor)" $w
 Check $done "Cada empresa recibió sus 4 avisos y el teléfono que fallaba los recibió tras los reintentos"
-$phones = @(Api GET "/api/notifications/devices" $null $rental.token | ForEach-Object { $_ })
+$phones = @(Api GET "/v1/dispositivos" $null $rental.token | ForEach-Object { $_ })
 Check ($phones.Count -eq 2) "El teléfono sin la app se dio de baja solo (quedan $($phones.Count))"
 
 Step "Repitiendo a propósito un evento ya procesado"

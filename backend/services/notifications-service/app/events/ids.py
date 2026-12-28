@@ -27,3 +27,32 @@ def correlation_id(request_id: str | None) -> str:
     if not request_id or request_id == "-":
         return new_id("cor")
     return request_id if request_id.startswith("cor-") else f"cor-{request_id}"
+
+
+def parse_id(prefix: str, value: object) -> str:
+    """Devuelve el identificador canónico ``<prefijo>-<uuid>`` o lanza ValueError.
+
+    También admite el UUID sin prefijo de las versiones anteriores, que aún puede
+    llegar en una sesión abierta o en un evento que esperaba en la cola.
+    """
+    text = str(value)
+    start = f"{prefix}-"
+    return start + str(uuid.UUID(text[len(start):] if text.startswith(start) else text))
+
+
+_FIELD_PREFIXES = {
+    "order_id": "ord",
+    "vehicle_id": "veh",
+    "organization_id": "org",
+    "created_by": "usr",
+    "changed_by": "usr",
+}
+
+
+def normalize_ids(data: dict) -> dict:
+    """Datos de un evento con todos sus identificadores en forma ``<prefijo>-<uuid>``."""
+    return {
+        key: parse_id(prefix, value) if prefix and value else value
+        for key, value in data.items()
+        for prefix in [_FIELD_PREFIXES.get(key) or ("org" if key.endswith("_org_id") else None)]
+    }

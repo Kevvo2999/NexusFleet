@@ -8,7 +8,7 @@ esqueleto de servicios funcionando con un solo comando, sin lógica de negocio.
 ```mermaid
 flowchart LR
     Cliente(["Cliente HTTP"]) -->|":8000"| GW["gateway\nFastAPI"]
-    GW -->|"/api/users/*"| US["users-service\nFastAPI :8000"]
+    GW -->|"/v1/usuarios"| US["users-service\nFastAPI :8000"]
     GW -.->|"GET /health"| US
     US -->|"SELECT 1"| PG[("postgres:16\nusers_db")]
     RMQ[("RabbitMQ\n:15672")] -.->|"fases futuras"| US
@@ -66,10 +66,10 @@ y puede desplegarse por separado.
 
 ## Request-id
 
-1. El middleware del gateway lee `X-Request-ID` o genera un UUID.
+1. El middleware del gateway lee `X-Request-ID` o genera un `cor-<UUIDv7>`.
 2. Guarda el valor en un `ContextVar`, lo incluye en los logs JSON y lo devuelve
    en la respuesta.
-3. Al reenviar `/api/users/*`, agrega `X-Request-ID` a la petición hacia
+3. Al reenviar `/v1/*`, agrega `X-Request-ID` a la petición hacia
    users-service.
 4. El middleware de users-service reutiliza ese identificador en sus propios
    logs y en la respuesta.
@@ -82,7 +82,7 @@ logs de ambos servicios.
 - El gateway atrapa errores de conexión y timeouts de `httpx` y responde `503`
   con un JSON que incluye `detail` y `request_id`.
 - Si users-service se detiene, el gateway sigue atendiendo `/health` y
-  `/api/health`; este último reporta `degraded`.
+  `/v1/salud`; este último reporta `degraded`.
 - users-service solo depende de PostgreSQL. RabbitMQ y MinIO se levantan de
   forma independiente y no bloquean el arranque de los servicios de la fase.
 
@@ -101,6 +101,6 @@ logs de ambos servicios.
 
 - [x] `docker compose up --build` levanta todos los contenedores.
 - [x] `GET http://localhost:8000/health` responde `200`.
-- [x] `GET http://localhost:8000/api/users/health` responde `200` a través del gateway.
+- [x] `GET http://localhost:8000/v1/salud` responde `200` a través del gateway.
 - [x] Al detener users-service, el gateway sigue vivo y responde `503` en la ruta proxy.
 - [x] RabbitMQ (`:15672`) y MinIO (`:9001`) son accesibles.

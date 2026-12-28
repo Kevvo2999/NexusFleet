@@ -57,7 +57,7 @@ def make_firebase_token(
 
 
 async def firebase_login(client, token: str):
-    return await client.post("/auth/firebase", json={"id_token": token})
+    return await client.post("/v1/auth/firebase", json={"id_token": token})
 
 
 async def test_first_login_links_existing_user_by_email(client, session_factory):

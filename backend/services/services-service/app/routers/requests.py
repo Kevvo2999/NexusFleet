@@ -1,6 +1,5 @@
 """Endpoints autenticados de solicitudes de servicio."""
 
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, status
 
@@ -12,6 +11,7 @@ from app.core.deps import (
     require_roles,
 )
 from app.models import ServiceRequest, ServiceStatus, ServiceStatusHistory, UserRole
+from app.schemas.ids import OrderId, VehicleId
 from app.schemas.services import (
     ServiceRequestCreateRequest,
     ServiceRequestRead,
@@ -20,7 +20,7 @@ from app.schemas.services import (
 )
 from app.services import service_request_service
 
-router = APIRouter(prefix="/requests", tags=["service-requests"])
+router = APIRouter(prefix="/ordenes", tags=["service-requests"])
 
 
 @router.post(
@@ -54,7 +54,7 @@ async def list_requests(
     db: DbSession,
     identity: CurrentIdentity,
     request_status: ServiceStatus | None = Query(default=None, alias="status"),
-    vehicle_id: UUID | None = None,
+    vehicle_id: VehicleId | None = None,
     delivered: bool | None = None,
 ) -> list[ServiceRequest]:
     return await service_request_service.list_requests(
@@ -68,16 +68,16 @@ async def list_requests(
 
 @router.get("/{request_id}", response_model=ServiceRequestRead)
 async def get_request(
-    request_id: UUID,
+    request_id: OrderId,
     db: DbSession,
     identity: CurrentIdentity,
 ) -> ServiceRequest:
     return await service_request_service.get_request(db, identity, request_id)
 
 
-@router.post("/{request_id}/transition", response_model=ServiceRequestRead)
+@router.post("/{request_id}/transicion", response_model=ServiceRequestRead)
 async def transition_request(
-    request_id: UUID,
+    request_id: OrderId,
     payload: ServiceRequestTransitionRequest,
     request: Request,
     db: DbSession,
@@ -96,11 +96,11 @@ async def transition_request(
 
 
 @router.get(
-    "/{request_id}/history",
+    "/{request_id}/historial",
     response_model=list[ServiceStatusHistoryRead],
 )
 async def get_request_history(
-    request_id: UUID,
+    request_id: OrderId,
     db: DbSession,
     identity: CurrentIdentity,
 ) -> list[ServiceStatusHistory]:

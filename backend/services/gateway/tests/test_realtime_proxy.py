@@ -9,7 +9,7 @@ from tests.conftest import make_token
 
 
 async def test_monitoring_snapshot_requires_token(client, monitoring_upstream):
-    response = await client.get("/api/monitoring/snapshot")
+    response = await client.get("/v1/monitoreo/resumen")
 
     assert response.status_code == 401
     assert monitoring_upstream.calls == []
@@ -19,12 +19,12 @@ async def test_monitoring_snapshot_forwards_identity(client, monitoring_upstream
     token = make_token(organization_id="44444444-4444-4444-4444-444444444444", role="SUPERVISOR")
 
     response = await client.get(
-        "/api/monitoring/snapshot",
+        "/v1/monitoreo/resumen",
         headers={"Authorization": f"Bearer {token}", "X-Org-Id": "99999999-9999-9999-9999-999999999999"},
     )
 
     assert response.status_code == 200
-    assert monitoring_upstream.calls[0]["path"] == "/snapshot"
+    assert monitoring_upstream.calls[0]["path"] == "/v1/monitoreo/resumen"
     assert monitoring_upstream.headers["x-org-id"] == "44444444-4444-4444-4444-444444444444"
     assert monitoring_upstream.headers["x-user-role"] == "SUPERVISOR"
 

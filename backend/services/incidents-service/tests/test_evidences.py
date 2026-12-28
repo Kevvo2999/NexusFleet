@@ -17,13 +17,13 @@ BODY = {
 
 async def announce(client, incident_id, org=ORG_RENT, **changes):
     return await client.post(
-        f"/incidents/{incident_id}/evidences", json={**BODY, **changes}, headers=headers(org)
+        f"/v1/incidentes/{incident_id}/evidencias", json={**BODY, **changes}, headers=headers(org)
     )
 
 
 async def confirm(client, incident_id, evidence_id, org=ORG_RENT):
     return await client.post(
-        f"/incidents/{incident_id}/evidences/{evidence_id}/confirm", headers=headers(org)
+        f"/v1/incidentes/{incident_id}/evidencias/{evidence_id}/confirmacion", headers=headers(org)
     )
 
 
@@ -68,7 +68,7 @@ async def test_same_file_is_stored_once_per_owner(client, deps):
 
     repeated = (await announce(client, second["id"])).json()
     assert repeated["upload"] is None and repeated["evidence"]["status"] == "READY"
-    current = (await client.get(f"/incidents/{second['id']}", headers=headers())).json()
+    current = (await client.get(f"/v1/incidentes/{second['id']}", headers=headers())).json()
     assert current["version"] == 2
 
 
@@ -76,10 +76,21 @@ async def test_evidences_are_isolated_between_organizations(client, deps):
     incident = await create(client, org=ORG_WASH, order_id=ORDER_ID)
     evidence = await upload(client, deps, incident["id"], org=ORG_WASH)
 
-    path = f"/incidents/{incident['id']}/evidences"
+    path = f"/v1/incidentes/{incident['id']}/evidencias"
     assert len((await client.get(path, headers=headers(ORG_RENT))).json()) == 1
     assert (await client.get(path, headers=headers(ORG_OTHER))).status_code == 404
     assert (await confirm(client, incident["id"], evidence["id"], ORG_OTHER)).status_code == 404
+
+
+async def test_single_evidence(client, deps):
+    incident, other = await create(client), await create(client)
+    ready = await upload(client, deps, incident["id"])
+
+    path = f"/v1/incidentes/{incident['id']}/evidencias/{ready['id']}"
+    assert (await client.get(path, headers=headers())).json()["status"] == "READY"
+    assert (await client.get(path, headers=headers(ORG_OTHER))).status_code == 404
+    foreign = f"/v1/incidentes/{other['id']}/evidencias/{ready['id']}"
+    assert (await client.get(foreign, headers=headers())).status_code == 404
 
 
 async def test_rejects_big_files_other_types_and_closed_incidents(client):

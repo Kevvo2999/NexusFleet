@@ -84,7 +84,8 @@ def render(event_type: str, data: dict[str, Any], organization_id: str) -> tuple
 
 
 def _order(data: dict[str, Any]) -> tuple[str, str]:
-    return SERVICE_NAMES.get(data["type"], "servicio"), f"Orden {str(data['order_id'])[:8]}"
+    # El final es la parte aleatoria: el comienzo de un UUID v7 es la hora.
+    return SERVICE_NAMES.get(data["type"], "servicio"), f"Orden {data['order_id'][-8:]}"
 
 
 def _change(data: dict[str, Any], names: dict[str, str]) -> tuple[str, str]:

@@ -1,12 +1,11 @@
 """Operaciones de negocio sobre vehículos."""
 
-from uuid import UUID, uuid4
-
 from fastapi import HTTPException, status
 from sqlalchemy import exists, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.events.ids import new_id
 from app.events.outbox import add_event
 from app.models import Vehicle, VehicleBlock, VehicleStatus, VehicleStatusHistory
 from app.schemas.vehicles import (
@@ -31,7 +30,7 @@ def _vehicle_data(vehicle: Vehicle) -> dict:
 
 async def list_vehicles(
     db: AsyncSession,
-    organization_id: UUID,
+    organization_id: str,
     *,
     vehicle_status: VehicleStatus | None = None,
     branch: str | None = None,
@@ -47,7 +46,7 @@ async def list_vehicles(
 
 
 async def get_vehicle(
-    db: AsyncSession, organization_id: UUID, vehicle_id: UUID
+    db: AsyncSession, organization_id: str, vehicle_id: str
 ) -> Vehicle:
     result = await db.execute(
         select(Vehicle).where(
@@ -66,7 +65,7 @@ async def get_vehicle(
 
 
 async def create_vehicle(
-    db: AsyncSession, organization_id: UUID, payload: VehicleCreateRequest
+    db: AsyncSession, organization_id: str, payload: VehicleCreateRequest
 ) -> Vehicle:
     plate = payload.plate.strip().upper()
     existing = await db.execute(
@@ -82,7 +81,7 @@ async def create_vehicle(
         )
 
     vehicle = Vehicle(
-        id=uuid4(),
+        id=new_id("veh"),
         organization_id=organization_id,
         plate=plate,
         brand=payload.brand.strip(),
@@ -118,8 +117,8 @@ async def create_vehicle(
 
 async def update_vehicle(
     db: AsyncSession,
-    organization_id: UUID,
-    vehicle_id: UUID,
+    organization_id: str,
+    vehicle_id: str,
     payload: VehicleUpdateRequest,
 ) -> Vehicle:
     vehicle = await get_vehicle(db, organization_id, vehicle_id)
@@ -173,7 +172,7 @@ async def update_vehicle(
 
 
 async def list_history(
-    db: AsyncSession, organization_id: UUID, vehicle_id: UUID
+    db: AsyncSession, organization_id: str, vehicle_id: str
 ) -> list[VehicleStatusHistory]:
     await get_vehicle(db, organization_id, vehicle_id)
     result = await db.execute(
@@ -184,7 +183,7 @@ async def list_history(
     return list(result.scalars().all())
 
 
-async def get_internal_vehicle(db: AsyncSession, vehicle_id: UUID) -> Vehicle:
+async def get_internal_vehicle(db: AsyncSession, vehicle_id: str) -> Vehicle:
     """Lectura interna sin filtro de organización (solo red Docker)."""
     vehicle = await db.get(Vehicle, vehicle_id)
     if vehicle is None:
@@ -195,7 +194,7 @@ async def get_internal_vehicle(db: AsyncSession, vehicle_id: UUID) -> Vehicle:
     return vehicle
 
 
-async def lock_vehicle(db: AsyncSession, vehicle_id: UUID) -> Vehicle | None:
+async def lock_vehicle(db: AsyncSession, vehicle_id: str) -> Vehicle | None:
     """Bloquea la fila: el estado y los bloqueos se deciden sin carreras."""
     return await db.scalar(
         select(Vehicle)
@@ -205,7 +204,7 @@ async def lock_vehicle(db: AsyncSession, vehicle_id: UUID) -> Vehicle | None:
     )
 
 
-async def has_active_block(db: AsyncSession, vehicle_id: UUID) -> bool:
+async def has_active_block(db: AsyncSession, vehicle_id: str) -> bool:
     return bool(
         await db.scalar(
             select(exists().where(VehicleBlock.vehicle_id == vehicle_id, VehicleBlock.active))
@@ -214,7 +213,7 @@ async def has_active_block(db: AsyncSession, vehicle_id: UUID) -> bool:
 
 
 def change_status(
-    db: AsyncSession, vehicle: Vehicle, new_status: VehicleStatus, changed_by: UUID
+    db: AsyncSession, vehicle: Vehicle, new_status: VehicleStatus, changed_by: str
 ) -> None:
     """Cambia el estado con su evento y su historial, sin confirmar la transacción."""
     previous_status = vehicle.status
@@ -246,7 +245,7 @@ def change_status(
 
 async def update_internal_status(
     db: AsyncSession,
-    vehicle_id: UUID,
+    vehicle_id: str,
     payload: InternalVehicleStatusUpdateRequest,
 ) -> tuple[Vehicle, VehicleStatus]:
     """Cambia el estado y registra el historial. Uso exclusivo interno."""

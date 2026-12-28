@@ -4,11 +4,15 @@ from fastapi import APIRouter
 
 from app.core.deps import CurrentIdentity, DbSession, StorageDep
 from app.models import Evidence, EvidenceStatus
-from app.schemas.incidents import EvidenceCreateRequest, EvidenceRead, EvidenceUploadResponse
+from app.schemas.incidents import (
+    EvidenceCreateRequest,
+    EvidenceRead,
+    EvidenceUploadResponse,
+)
 from app.services import evidence_service
 from app.storage import EvidenceStorage
 
-router = APIRouter(prefix="/incidents/{incident_id}/evidences", tags=["evidences"])
+router = APIRouter(prefix="/incidentes/{incident_id}/evidencias", tags=["evidences"])
 
 
 def _read(evidence: Evidence, storage: EvidenceStorage) -> EvidenceRead:
@@ -34,7 +38,7 @@ async def request_upload(
 
 
 @router.post(
-    "/{evidence_id}/confirm",
+    "/{evidence_id}/confirmacion",
     response_model=EvidenceRead,
     summary="2. Confirmar después de subirlo",
 )
@@ -59,3 +63,15 @@ async def list_evidences(
         _read(e, storage)
         for e in await evidence_service.list_evidences(db, identity, incident_id)
     ]
+
+
+@router.get("/{evidence_id}", response_model=EvidenceRead)
+async def get_evidence(
+    incident_id: str,
+    evidence_id: str,
+    db: DbSession,
+    identity: CurrentIdentity,
+    storage: StorageDep,
+):
+    evidence = await evidence_service.get_evidence(db, identity, incident_id, evidence_id)
+    return _read(evidence, storage)

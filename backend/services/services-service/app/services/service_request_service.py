@@ -2,7 +2,6 @@
 
 import logging
 from datetime import datetime, timezone
-from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
 from sqlalchemy import or_, select
@@ -16,6 +15,7 @@ from app.clients import (
     VehiclesInternalClient,
 )
 from app.core.deps import Identity
+from app.events.ids import new_id
 from app.events.outbox import add_event
 from app.models import (
     ACTIVE_SERVICE_STATUSES,
@@ -105,7 +105,7 @@ def _is_participant(identity: Identity, request: ServiceRequest) -> bool:
 
 async def _get_request(
     db: AsyncSession,
-    request_id: UUID,
+    request_id: str,
     *,
     for_update: bool = False,
 ) -> ServiceRequest:
@@ -126,7 +126,7 @@ async def _get_request(
 
 
 async def get_request(
-    db: AsyncSession, identity: Identity, request_id: UUID, *, for_update: bool = False
+    db: AsyncSession, identity: Identity, request_id: str, *, for_update: bool = False
 ) -> ServiceRequest:
     request = await _get_request(db, request_id, for_update=for_update)
     if not _is_participant(identity, request):
@@ -138,7 +138,7 @@ async def get_request(
     return request
 
 
-async def get_internal_request(db: AsyncSession, request_id: UUID) -> ServiceRequest:
+async def get_internal_request(db: AsyncSession, request_id: str) -> ServiceRequest:
     """Sin filtro por organización: solo para otros microservicios."""
     return await _get_request(db, request_id)
 
@@ -148,7 +148,7 @@ async def list_requests(
     identity: Identity,
     *,
     request_status: ServiceStatus | None = None,
-    vehicle_id: UUID | None = None,
+    vehicle_id: str | None = None,
     delivered: bool | None = None,
 ) -> list[ServiceRequest]:
     statement = select(ServiceRequest).where(
@@ -172,7 +172,7 @@ async def list_requests(
 
 
 async def list_history(
-    db: AsyncSession, identity: Identity, request_id: UUID
+    db: AsyncSession, identity: Identity, request_id: str
 ) -> list[ServiceStatusHistory]:
     await get_request(db, identity, request_id)
     result = await db.execute(
@@ -228,7 +228,7 @@ async def create_request(
             detail="El servicio de vehículos no está disponible.",
         ) from exc
 
-    if str(vehicle.get("organization_id")) != str(identity.organization_id):
+    if vehicle.get("organization_id") != identity.organization_id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Vehículo no encontrado en tu organización.",
@@ -247,7 +247,7 @@ async def create_request(
         )
 
     service_request = ServiceRequest(
-        id=uuid4(),  # se asigna aquí para referenciarlo en el evento
+        id=new_id("ord"),  # se asigna aquí para referenciarlo en el evento
         vehicle_id=payload.vehicle_id,
         requester_org_id=identity.organization_id,
         provider_org_id=payload.provider_org_id,
@@ -292,7 +292,7 @@ async def create_request(
 async def transition_request(
     db: AsyncSession,
     identity: Identity,
-    request_id: UUID,
+    request_id: str,
     payload: ServiceRequestTransitionRequest,
     vehicles_client: VehiclesInternalClient,
     request_id_header: str,

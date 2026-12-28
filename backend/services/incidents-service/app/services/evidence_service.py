@@ -127,7 +127,7 @@ async def confirm_upload(
     evidence_id: str,
     storage: EvidenceStorage,
 ) -> Evidence:
-    evidence = await _get_evidence(db, identity, incident_id, evidence_id)
+    evidence = await get_evidence(db, identity, incident_id, evidence_id)
     if evidence.status == EvidenceStatus.READY:
         return evidence
     try:
@@ -154,7 +154,7 @@ async def confirm_upload(
     return evidence
 
 
-async def _get_evidence(
+async def get_evidence(
     db: AsyncSession, identity: Identity, incident_id: str, evidence_id: str
 ) -> Evidence:
     await get_incident(db, identity, incident_id)

@@ -15,7 +15,7 @@ async def outbox(session_factory) -> list[OutboxEvent]:
 
 async def create_vehicle(client, **overrides) -> dict:
     response = await client.post(
-        "/vehicles", headers=identity_headers(), json=vehicle_payload(**overrides)
+        "/v1/vehiculos", headers=identity_headers(), json=vehicle_payload(**overrides)
     )
     assert response.status_code == 201, response.text
     return response.json()
@@ -43,7 +43,7 @@ async def test_status_change_and_update_write_events(client, session_factory):
     assert changed.json()["vehicle"]["version"] == 2
 
     edited = await client.patch(
-        f"/vehicles/{vehicle['id']}", headers=identity_headers(), json={"branch": "Norte"}
+        f"/v1/vehiculos/{vehicle['id']}", headers=identity_headers(), json={"branch": "Norte"}
     )
     assert edited.status_code == 200, edited.text
     assert edited.json()["version"] == 3
@@ -73,7 +73,7 @@ async def test_same_status_does_not_emit_event(client, session_factory):
 async def test_duplicate_plate_leaves_no_event(client, session_factory):
     await create_vehicle(client)
     duplicate = await client.post(
-        "/vehicles", headers=identity_headers(), json=vehicle_payload()
+        "/v1/vehiculos", headers=identity_headers(), json=vehicle_payload()
     )
 
     assert duplicate.status_code == 409

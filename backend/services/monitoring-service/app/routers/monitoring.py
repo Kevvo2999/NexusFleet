@@ -1,16 +1,21 @@
-"""Consultas REST de Monitoreo (expuestas por el gateway en /api/monitoring)."""
+"""Consultas REST de Monitoreo (expuestas por el gateway en /v1/monitoreo)."""
 
 from fastapi import APIRouter, Query
 from sqlalchemy import func, or_, select
 
 from app.core.deps import CurrentIdentity, DbSession
-from app.models import IncidentProjection, OrderProjection, StateChange, VehicleProjection
+from app.models import (
+    IncidentProjection,
+    OrderProjection,
+    StateChange,
+    VehicleProjection,
+)
 from app.services.projector import change_message
 
-router = APIRouter(tags=["monitoring"])
+router = APIRouter(prefix="/monitoreo", tags=["monitoring"])
 
 
-@router.get("/snapshot", summary="Estado actual de órdenes, vehículos e incidentes de la organización")
+@router.get("/resumen", summary="Estado actual de órdenes, vehículos e incidentes de la organización")
 async def snapshot(identity: CurrentIdentity, db: DbSession) -> dict:
     org = identity.organization_id
     orders = (
@@ -92,7 +97,7 @@ async def snapshot(identity: CurrentIdentity, db: DbSession) -> dict:
     }
 
 
-@router.get("/changes", summary="Cambios posteriores a un cursor (seq)")
+@router.get("/cambios", summary="Cambios posteriores a un cursor (seq)")
 async def changes(
     identity: CurrentIdentity,
     db: DbSession,

@@ -27,3 +27,14 @@ def correlation_id(request_id: str | None) -> str:
     if not request_id or request_id == "-":
         return new_id("cor")
     return request_id if request_id.startswith("cor-") else f"cor-{request_id}"
+
+
+def parse_id(prefix: str, value: object) -> str:
+    """Devuelve el identificador canónico ``<prefijo>-<uuid>`` o lanza ValueError.
+
+    También admite el UUID sin prefijo de las versiones anteriores, que aún puede
+    llegar en una sesión abierta o en un evento que esperaba en la cola.
+    """
+    text = str(value)
+    start = f"{prefix}-"
+    return start + str(uuid.UUID(text[len(start):] if text.startswith(start) else text))

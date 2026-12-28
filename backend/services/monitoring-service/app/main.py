@@ -69,5 +69,5 @@ app = FastAPI(
 
 app.add_middleware(RequestIDMiddleware)
 app.include_router(health.router)
-app.include_router(monitoring.router)
+app.include_router(monitoring.router, prefix="/v1")
 app.include_router(realtime.router)

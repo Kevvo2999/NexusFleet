@@ -23,13 +23,13 @@ Cliente HTTP
      │  Authorization: Bearer <access_token>
      ▼
 gateway :8000
-     ├── /api/users/* ────────▶ users-service ──────▶ PostgreSQL (users_db)
-     ├── /api/vehicles/* ─────▶ vehicles-service ───▶ PostgreSQL (vehicles_db)
-     ├── /api/services/* ─────▶ services-service ───▶ PostgreSQL (services_db)
+     ├── /v1/usuarios, /v1/auth ▶ users-service ──────▶ PostgreSQL (users_db)
+     ├── /v1/vehiculos ───────▶ vehicles-service ───▶ PostgreSQL (vehicles_db)
+     ├── /v1/ordenes ─────────▶ services-service ───▶ PostgreSQL (services_db)
      │                              │  HTTP interno (X-Request-ID)
      │                              ├──▶ users-service   (vínculo ACTIVE)
      │                              └──▶ vehicles-service (estado del vehículo)
-     └── /api/health ──────────▶ consulta los tres servicios
+     └── /v1/salud ──────────▶ consulta los tres servicios
 ```
 
 El gateway valida el JWT y añade `X-User-Id`, `X-Org-Id` y `X-User-Role` en
@@ -51,7 +51,7 @@ Los logs de ambos servicios son JSON y comparten ese identificador.
 ```text
 nexus-fleet/
 ├── services/
-│   ├── gateway/                  # FastAPI: salud, /api/health y proxies autenticados
+│   ├── gateway/                  # FastAPI: salud, /v1/salud y proxies autenticados
 │   │   ├── app/
 │   │   │   ├── core/             # configuración, logging, middleware y JWT
 │   │   │   ├── routers/          # endpoints y proxies por servicio
@@ -163,7 +163,7 @@ docker compose ps
 ### 1. Registrar una organización y su primer ADMIN
 
 ```bash
-curl -s -X POST http://localhost:8000/api/users/auth/register-organization \
+curl -s -X POST http://localhost:8000/v1/auth/registro \
   -H "Content-Type: application/json" \
   -d '{
     "organization_name": "Renta Norte",
@@ -186,7 +186,7 @@ $body = @{
 } | ConvertTo-Json
 
 Invoke-RestMethod -Method Post `
-  -Uri http://localhost:8000/api/users/auth/register-organization `
+  -Uri http://localhost:8000/v1/auth/registro `
   -ContentType "application/json" -Body $body
 ```
 
@@ -196,7 +196,7 @@ El usuario creado recibe el rol `ADMIN`.
 ### 2. Iniciar sesión
 
 ```bash
-curl -s -X POST http://localhost:8000/api/users/auth/login \
+curl -s -X POST http://localhost:8000/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@renta-norte.example.com","password":"ClaveSegura123"}'
 ```
@@ -220,7 +220,7 @@ Respuesta:
 ```bash
 TOKEN="eyJ..."
 
-curl -s http://localhost:8000/api/users/me \
+curl -s http://localhost:8000/v1/usuarios/yo \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -228,56 +228,59 @@ PowerShell:
 
 ```powershell
 $headers = @{ Authorization = "Bearer $TOKEN" }
-Invoke-RestMethod http://localhost:8000/api/users/me -Headers $headers
+Invoke-RestMethod http://localhost:8000/v1/usuarios/yo -Headers $headers
 ```
 
 ### 4. Renovar el access token
 
 ```bash
-curl -s -X POST http://localhost:8000/api/users/auth/refresh \
+curl -s -X POST http://localhost:8000/v1/auth/refresh \
   -H "Content-Type: application/json" \
   -d '{"refresh_token":"eyJ..."}'
 ```
 
 ## Endpoints (a través del gateway)
 
-### Usuarios y organizaciones (`/api/users`)
+Todas las rutas, incluidas las de incidentes, lavadero, avisos y monitoreo, están en
+[docs/rutas-v1.md](docs/rutas-v1.md).
+
+### Usuarios y organizaciones
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/auth/register-organization` | Público | Crea la organización y su primer ADMIN. |
-| POST | `/auth/login` | Público | Devuelve access y refresh token. |
-| POST | `/auth/refresh` | Público | Renueva el access token. |
-| GET | `/me` | Autenticado | Perfil del usuario actual. |
-| POST | `/users` | ADMIN | Crea un usuario en la propia organización. |
-| GET | `/users` | ADMIN, SUPERVISOR | Lista usuarios de la propia organización. |
-| PATCH | `/users/{id}` | ADMIN | Cambia rol y/o activa-desactiva. |
-| GET | `/organizations/me` | Autenticado | Organización del usuario actual. |
-| POST | `/organization-links` | ADMIN | Vincula su organización con otra. |
-| GET | `/organization-links` | Autenticado | Lista los vínculos de su organización. |
+| POST | `/v1/auth/registro` | Público | Crea la organización y su primer ADMIN. |
+| POST | `/v1/auth/login` | Público | Devuelve access y refresh token. |
+| POST | `/v1/auth/refresh` | Público | Renueva el access token. |
+| GET | `/v1/usuarios/yo` | Autenticado | Perfil del usuario actual. |
+| POST | `/v1/usuarios` | ADMIN | Crea un usuario en la propia organización. |
+| GET | `/v1/usuarios` | ADMIN, SUPERVISOR | Lista usuarios de la propia organización. |
+| PATCH | `/v1/usuarios/{id}` | ADMIN | Cambia rol y/o activa-desactiva. |
+| GET | `/v1/organizaciones/mia` | Autenticado | Organización del usuario actual. |
+| POST | `/v1/vinculos` | ADMIN | Vincula su organización con otra. |
+| GET | `/v1/vinculos` | Autenticado | Lista los vínculos de su organización. |
 
-### Vehículos (`/api/vehicles`)
+### Vehículos
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/vehicles` | ADMIN, SUPERVISOR | Crea un vehículo en la organización. |
-| GET | `/vehicles?status=&branch=` | Autenticado | Lista vehículos con filtros opcionales. |
-| GET | `/vehicles/{id}` | Autenticado | Detalle del vehículo. |
-| PATCH | `/vehicles/{id}` | ADMIN, SUPERVISOR | Edita datos del vehículo (no el estado). |
-| GET | `/vehicles/{id}/history` | Autenticado | Historial de estados. |
+| POST | `/v1/vehiculos` | ADMIN, SUPERVISOR | Crea un vehículo en la organización. |
+| GET | `/v1/vehiculos?status=&branch=` | Autenticado | Lista vehículos con filtros opcionales. |
+| GET | `/v1/vehiculos/{id}` | Autenticado | Detalle del vehículo. |
+| PATCH | `/v1/vehiculos/{id}` | ADMIN, SUPERVISOR | Edita datos del vehículo (no el estado). |
+| GET | `/v1/vehiculos/{id}/historial` | Autenticado | Historial de estados. |
 
 Estados de vehículo: `AVAILABLE`, `IN_SERVICE`, `IN_MAINTENANCE`,
 `OUT_OF_SERVICE`.
 
-### Solicitudes de servicio (`/api/services`)
+### Órdenes de servicio
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/requests` | Solicitante: ADMIN, SUPERVISOR, OPERATOR | Crea una solicitud `PENDING`. |
-| GET | `/requests?status=&vehicle_id=` | Autenticado | Lista solicitudes donde participa la organización. |
-| GET | `/requests/{id}` | Autenticado | Detalle de la solicitud. |
-| POST | `/requests/{id}/transition` | Según transición | Cambia de estado con `{"to_status": "...", "comment": "..."}`. |
-| GET | `/requests/{id}/history` | Autenticado | Historial de estados con comentarios. |
+| POST | `/v1/ordenes` | Solicitante: ADMIN, SUPERVISOR, OPERATOR | Crea una solicitud `PENDING`. |
+| GET | `/v1/ordenes?status=&vehicle_id=` | Autenticado | Lista solicitudes donde participa la organización. |
+| GET | `/v1/ordenes/{id}` | Autenticado | Detalle de la solicitud. |
+| POST | `/v1/ordenes/{id}/transicion` | Según transición | Cambia de estado con `{"to_status": "...", "comment": "..."}`. |
+| GET | `/v1/ordenes/{id}/historial` | Autenticado | Historial de estados con comentarios. |
 
 Tipos: `WASH`, `MAINTENANCE`. Estados: `PENDING`, `ACCEPTED`, `IN_PROGRESS`,
 `COMPLETED`, `REJECTED`, `CANCELLED`.
@@ -289,16 +292,15 @@ Transiciones permitidas: `PENDING → ACCEPTED`, `PENDING → REJECTED`,
 Roles disponibles: `ADMIN`, `SUPERVISOR`, `OPERATOR`, `TECHNICIAN`.
 Estados de vínculo: `ACTIVE`, `INACTIVE`.
 
-Los endpoints internos (`/internal/*`) de los tres microservicios **no** se
-exponen: el gateway responde `404` para cualquier ruta que empiece por
-`internal`.
+Las rutas internas (`/internal/*`) de los microservicios **no** se exponen: el
+gateway solo reenvía los recursos de `/v1` que conoce y responde `404` al resto.
 
 ### Ejemplos de administración
 
 Crear un usuario (solo ADMIN):
 
 ```bash
-curl -s -X POST http://localhost:8000/api/users/users \
+curl -s -X POST http://localhost:8000/v1/usuarios \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -312,7 +314,7 @@ curl -s -X POST http://localhost:8000/api/users/users \
 Cambiar rol o desactivar:
 
 ```bash
-curl -s -X PATCH http://localhost:8000/api/users/users/<user_id> \
+curl -s -X PATCH http://localhost:8000/v1/usuarios/<user_id> \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"role":"TECHNICIAN","is_active":false}'
@@ -321,7 +323,7 @@ curl -s -X PATCH http://localhost:8000/api/users/users/<user_id> \
 Crear un vínculo con un taller o centro de lavado:
 
 ```bash
-curl -s -X POST http://localhost:8000/api/users/organization-links \
+curl -s -X POST http://localhost:8000/v1/vinculos \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"provider_org_id":"<uuid-de-la-otra-organizacion>"}'
@@ -332,7 +334,7 @@ curl -s -X POST http://localhost:8000/api/users/organization-links \
 1. La organización `RENTAL` crea un vehículo:
 
    ```bash
-   curl -s -X POST http://localhost:8000/api/vehicles/vehicles \
+   curl -s -X POST http://localhost:8000/v1/vehiculos \
      -H "Authorization: Bearer $TOKEN_RENTAL" \
      -H "Content-Type: application/json" \
      -d '{"plate":"ABC-123","brand":"Toyota","model":"Corolla","year":2022,"branch":"Centro"}'
@@ -342,7 +344,7 @@ curl -s -X POST http://localhost:8000/api/users/organization-links \
    proveedora (debe existir un vínculo `ACTIVE`):
 
    ```bash
-   curl -s -X POST http://localhost:8000/api/services/requests \
+   curl -s -X POST http://localhost:8000/v1/ordenes \
      -H "Authorization: Bearer $TOKEN_RENTAL" \
      -H "Content-Type: application/json" \
      -d '{
@@ -356,17 +358,17 @@ curl -s -X POST http://localhost:8000/api/users/organization-links \
 3. La organización proveedora acepta, inicia y completa:
 
    ```bash
-   curl -s -X POST http://localhost:8000/api/services/requests/<id>/transition \
+   curl -s -X POST http://localhost:8000/v1/ordenes/<id>/transicion \
      -H "Authorization: Bearer $TOKEN_WASH" \
      -H "Content-Type: application/json" \
      -d '{"to_status":"ACCEPTED","comment":"Recibido"}'
 
-   curl -s -X POST http://localhost:8000/api/services/requests/<id>/transition \
+   curl -s -X POST http://localhost:8000/v1/ordenes/<id>/transicion \
      -H "Authorization: Bearer $TOKEN_WASH" \
      -H "Content-Type: application/json" \
      -d '{"to_status":"IN_PROGRESS"}'
 
-   curl -s -X POST http://localhost:8000/api/services/requests/<id>/transition \
+   curl -s -X POST http://localhost:8000/v1/ordenes/<id>/transicion \
      -H "Authorization: Bearer $TOKEN_WASH" \
      -H "Content-Type: application/json" \
      -d '{"to_status":"COMPLETED","comment":"Listo"}'
@@ -409,28 +411,10 @@ curl http://localhost:8000/health
 {"status":"ok","service":"gateway","request_id":"..."}
 ```
 
-### users-service a través del gateway
+### Salud de un solo servicio
 
-```bash
-curl http://localhost:8000/api/users/health
-```
-
-```json
-{
-  "status": "ok",
-  "service": "users-service",
-  "version": "0.2.0",
-  "database": "up",
-  "request_id": "...",
-  "timestamp": "..."
-}
-```
-
-### vehicles-service y services-service
-
-Las rutas `/api/vehicles/*` y `/api/services/*` están protegidas, incluida su
-ruta de salud. Para consultar el detalle de salud de cada servicio se puede
-hacer desde dentro de la red de Docker:
+El detalle de cada servicio no se expone por el gateway. Se puede consultar
+desde dentro de la red de Docker:
 
 ```bash
 docker compose exec vehicles-service python -c "import urllib.request; print(urllib.request.urlopen('http://localhost:8000/health').read().decode())"
@@ -442,7 +426,7 @@ O usar el estado agregado público que se describe a continuación.
 ### Estado agregado
 
 ```bash
-curl http://localhost:8000/api/health
+curl http://localhost:8000/v1/salud
 ```
 
 Devuelve `200` si los tres microservicios están sanos o `503` con
@@ -452,20 +436,20 @@ Devuelve `200` si los tres microservicios están sanos o `503` con
 
 ```bash
 # Transición no permitida: 409 (PENDING -> COMPLETED)
-curl -i -X POST http://localhost:8000/api/services/requests/<id>/transition \
+curl -i -X POST http://localhost:8000/v1/ordenes/<id>/transicion \
   -H "Authorization: Bearer $TOKEN_PROVIDER" \
   -H "Content-Type: application/json" \
   -d '{"to_status":"COMPLETED"}'
 
 # Segunda solicitud activa para el mismo vehículo: 409
-curl -i -X POST http://localhost:8000/api/services/requests \
+curl -i -X POST http://localhost:8000/v1/ordenes \
   -H "Authorization: Bearer $TOKEN_REQUESTER" \
   -H "Content-Type: application/json" \
-  -d '{"vehicle_id":"<id>","provider_org_id":"<uuid>","type":"WASH"}'
+  -d '{"vehicle_id":"<id>","provider_org_id":"<org-...>","type":"WASH"}'
 
 # Organización sin vínculo ACTIVE: 403
 # Ruta interna a través del gateway: 404
-curl -i http://localhost:8000/api/vehicles/internal/vehicles/<id> \
+curl -i http://localhost:8000/v1/internal/vehicles/<id> \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -473,18 +457,18 @@ curl -i http://localhost:8000/api/vehicles/internal/vehicles/<id> \
 
 ```bash
 # Sin token: 401
-curl -i http://localhost:8000/api/users/me
+curl -i http://localhost:8000/v1/usuarios/yo
 
 # Con token: 200
-curl -i http://localhost:8000/api/users/me -H "Authorization: Bearer $TOKEN"
+curl -i http://localhost:8000/v1/usuarios/yo -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Aislamiento entre organizaciones
 
 1. Registra dos organizaciones con emails distintos.
 2. Inicia sesión con el ADMIN de la organización A.
-3. `GET /api/users/users` solo devuelve usuarios de A.
-4. `PATCH /api/users/users/<id-de-B>` devuelve `404`.
+3. `GET /v1/usuarios` solo devuelve usuarios de A.
+4. `PATCH /v1/usuarios/<id-de-B>` devuelve `404`.
 
 ### Suplantación de rol
 
@@ -493,7 +477,7 @@ El gateway ignora `X-User-Role` enviado por el cliente. Con un token de
 enviar `X-User-Role: ADMIN`:
 
 ```bash
-curl -i -X POST http://localhost:8000/api/users/users \
+curl -i -X POST http://localhost:8000/v1/usuarios \
   -H "Authorization: Bearer $TOKEN_OPERATOR" \
   -H "X-User-Role: ADMIN" \
   -H "Content-Type: application/json" \
@@ -503,7 +487,7 @@ curl -i -X POST http://localhost:8000/api/users/users \
 ### Propagación del request-id
 
 ```bash
-curl -i -H "X-Request-ID: prueba-123" http://localhost:8000/api/users/health
+curl -i -H "X-Request-ID: prueba-123" http://localhost:8000/v1/salud
 ```
 
 La respuesta incluye `X-Request-ID: prueba-123` y el mismo valor aparece en los
@@ -518,10 +502,10 @@ internas de services-service:
 
 ```bash
 curl -i -H "X-Request-ID: prueba-456" \
-  http://localhost:8000/api/services/requests \
+  http://localhost:8000/v1/ordenes \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"vehicle_id":"<id>","provider_org_id":"<uuid>","type":"WASH"}'
+  -d '{"vehicle_id":"<id>","provider_org_id":"<org-...>","type":"WASH"}'
 
 docker compose logs gateway users-service vehicles-service services-service \
   | Select-String "prueba-456"
@@ -533,8 +517,7 @@ docker compose logs gateway users-service vehicles-service services-service \
 docker compose stop users-service
 
 curl -i http://localhost:8000/health           # 200
-curl -i http://localhost:8000/api/users/health # 503
-curl -i http://localhost:8000/api/health       # 503, estado degraded
+curl -i http://localhost:8000/v1/salud        # 503, estado degraded
 
 docker compose start users-service
 ```
@@ -668,7 +651,7 @@ arrancar gracias a Alembic.
 | `Define JWT_SECRET en .env` | Falta el secreto JWT | Añade `JWT_SECRET` a `.env` y reinicia. |
 | users-service reinicia en bucle | No puede conectar a `users_db` o falló una migración | Revisa `docker compose logs users-service postgres`. |
 | `401` con un token recién emitido | Gateway y users-service usan secretos JWT distintos | Comprueba que ambos reciben el mismo `JWT_SECRET`. |
-| `403` en rutas de administración | El usuario no es ADMIN en la base de datos | Revisa su rol con `GET /api/users/me`. |
+| `403` en rutas de administración | El usuario no es ADMIN en la base de datos | Revisa su rol con `GET /v1/usuarios/yo`. |
 | El panel de RabbitMQ o MinIO no abre | Contenedor aún iniciando | Espera a que `docker compose ps` los muestre `healthy`. |
 | Las bases no aparecen | El volumen ya existía antes del script | Ejecuta `docker compose down -v` y vuelve a levantar. |
 

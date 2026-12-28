@@ -18,7 +18,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post(
-    "/register-organization",
+    "/registro",
     response_model=RegisterOrganizationResponse,
     status_code=status.HTTP_201_CREATED,
 )

@@ -112,9 +112,9 @@ def test_snapshot_and_changes_are_scoped_to_organization(tc):
     feed(tc, order_event(2, "ACCEPTED", "PENDING"))
     feed(tc, incident_event(1, "REPORTED", provider=None))
 
-    rent = tc.get("/snapshot", headers=headers(ORG_RENT)).json()
-    wash = tc.get("/snapshot", headers=headers(ORG_WASH)).json()
-    other = tc.get("/snapshot", headers=headers(ORG_OTHER)).json()
+    rent = tc.get("/v1/monitoreo/resumen", headers=headers(ORG_RENT)).json()
+    wash = tc.get("/v1/monitoreo/resumen", headers=headers(ORG_WASH)).json()
+    other = tc.get("/v1/monitoreo/resumen", headers=headers(ORG_OTHER)).json()
 
     assert rent["orders"][0]["status"] == "ACCEPTED" and rent["orders"][0]["role"] == "requester"
     assert len(rent["vehicles"]) == 1
@@ -122,6 +122,6 @@ def test_snapshot_and_changes_are_scoped_to_organization(tc):
     assert wash["orders"][0]["role"] == "provider" and wash["vehicles"] == []
     assert other["orders"] == [] and other["vehicles"] == [] and other["incidents"] == []
 
-    changes = tc.get("/changes?since=0", headers=headers(ORG_WASH)).json()["changes"]
+    changes = tc.get("/v1/monitoreo/cambios?since=0", headers=headers(ORG_WASH)).json()["changes"]
     assert [c["event"]["version"] for c in changes] == [1, 2]
-    assert tc.get("/snapshot").status_code == 401
+    assert tc.get("/v1/monitoreo/resumen").status_code == 401

@@ -59,5 +59,5 @@ app = FastAPI(
 
 app.add_middleware(RequestIDMiddleware)
 app.include_router(health.router)
-app.include_router(notifications.router)
-app.include_router(devices.router)
+app.include_router(notifications.router, prefix="/v1")
+app.include_router(devices.router, prefix="/v1")

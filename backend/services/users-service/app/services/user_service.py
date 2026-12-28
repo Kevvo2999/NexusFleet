@@ -1,6 +1,5 @@
 """Gestión de usuarios dentro de una organización."""
 
-from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -12,7 +11,7 @@ from app.models import User
 from app.schemas.users import UserCreateRequest, UserUpdateRequest
 
 
-async def list_users(db: AsyncSession, organization_id: UUID) -> list[User]:
+async def list_users(db: AsyncSession, organization_id: str) -> list[User]:
     result = await db.execute(
         select(User)
         .where(User.organization_id == organization_id)
@@ -22,7 +21,7 @@ async def list_users(db: AsyncSession, organization_id: UUID) -> list[User]:
 
 
 async def create_user(
-    db: AsyncSession, organization_id: UUID, payload: UserCreateRequest
+    db: AsyncSession, organization_id: str, payload: UserCreateRequest
 ) -> User:
     email = payload.email.lower().strip()
     existing = await db.execute(select(User.id).where(User.email == email))
@@ -55,7 +54,7 @@ async def create_user(
 
 
 async def get_organization_user(
-    db: AsyncSession, organization_id: UUID, user_id: UUID
+    db: AsyncSession, organization_id: str, user_id: str
 ) -> User:
     result = await db.execute(
         select(User).where(
@@ -75,8 +74,8 @@ async def get_organization_user(
 
 async def update_user(
     db: AsyncSession,
-    organization_id: UUID,
-    user_id: UUID,
+    organization_id: str,
+    user_id: str,
     payload: UserUpdateRequest,
 ) -> User:
     user = await get_organization_user(db, organization_id, user_id)

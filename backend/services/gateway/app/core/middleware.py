@@ -2,12 +2,12 @@
 
 import logging
 import time
-import uuid
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 
+from app.core.ids import new_id
 from app.core.logging import reset_request_id, set_request_id
 
 logger = logging.getLogger("app.access")
@@ -18,7 +18,7 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
         # Se reutiliza el id recibido (por ejemplo, desde otro proxy) o se genera uno.
         incoming = request.headers.get("X-Request-ID", "").strip()
-        request_id = incoming[:MAX_REQUEST_ID_LENGTH] if incoming else uuid.uuid4().hex
+        request_id = incoming[:MAX_REQUEST_ID_LENGTH] if incoming else new_id("cor")
 
         request.state.request_id = request_id
         token = set_request_id(request_id)

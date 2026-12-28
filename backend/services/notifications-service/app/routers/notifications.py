@@ -1,4 +1,6 @@
-"""Avisos de la organización (el gateway los expone en /api/notifications)."""
+"""Avisos de la organización (el gateway los expone en /v1/notificaciones)."""
+
+from collections.abc import Sequence
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import and_, exists, func, select
@@ -8,7 +10,7 @@ from app.core.deps import CurrentIdentity, DbSession, Identity
 from app.models import Notification, NotificationRead, PushDelivery
 from app.schemas.notifications import NotificationPage, NotificationResponse
 
-router = APIRouter(prefix="/notifications", tags=["notifications"])
+router = APIRouter(prefix="/notificaciones", tags=["notifications"])
 
 
 def _read_by(identity: Identity):
@@ -18,6 +20,33 @@ def _read_by(identity: Identity):
             NotificationRead.user_id == identity.user_id,
         )
     )
+
+
+async def _responses(
+    db: DbSession, rows: Sequence[tuple[Notification, bool]]
+) -> list[NotificationResponse]:
+    push: dict[str, dict[str, int]] = {}
+    for notification_id, state, total in await db.execute(
+        select(PushDelivery.notification_id, PushDelivery.status, func.count())
+        .where(PushDelivery.notification_id.in_([n.id for n, _ in rows]))
+        .group_by(PushDelivery.notification_id, PushDelivery.status)
+    ):
+        push.setdefault(notification_id, {})[state] = total
+
+    return [
+        NotificationResponse(
+            id=n.id,
+            event_type=n.event_type,
+            entity_id=n.entity_id,
+            version=n.entity_version,
+            title=n.title,
+            body=n.body,
+            read=read,
+            created_at=n.created_at,
+            push=push.get(n.id, {}),
+        )
+        for n, read in rows
+    ]
 
 
 @router.get("", response_model=NotificationPage, summary="Avisos, del más reciente al más antiguo")
@@ -38,29 +67,8 @@ async def list_notifications(
     rows = (await db.execute(query.order_by(Notification.id.desc()).limit(limit + 1))).all()
     page = rows[:limit]
 
-    push: dict[str, dict[str, int]] = {}
-    for notification_id, state, total in await db.execute(
-        select(PushDelivery.notification_id, PushDelivery.status, func.count())
-        .where(PushDelivery.notification_id.in_([n.id for n, _ in page]))
-        .group_by(PushDelivery.notification_id, PushDelivery.status)
-    ):
-        push.setdefault(notification_id, {})[state] = total
-
     return NotificationPage(
-        notifications=[
-            NotificationResponse(
-                id=n.id,
-                event_type=n.event_type,
-                entity_id=n.entity_id,
-                version=n.entity_version,
-                title=n.title,
-                body=n.body,
-                read=read,
-                created_at=n.created_at,
-                push=push.get(n.id, {}),
-            )
-            for n, read in page
-        ],
+        notifications=await _responses(db, page),
         unread=await db.scalar(
             select(func.count()).select_from(Notification).where(mine, ~is_read)
         ),
@@ -78,7 +86,23 @@ async def _mark_read(db: DbSession, identity: Identity, notification_ids: list[s
     await db.commit()
 
 
-@router.post("/read-all", status_code=status.HTTP_204_NO_CONTENT, summary="Marcar todo como leído")
+async def _get_notification(
+    db: DbSession, identity: Identity, notification_id: str
+) -> Notification:
+    notification = await db.get(Notification, notification_id)
+    if notification is None or notification.organization_id != identity.organization_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aviso no encontrado.")
+    return notification
+
+
+@router.get("/{notification_id}", response_model=NotificationResponse)
+async def get_notification(notification_id: str, identity: CurrentIdentity, db: DbSession):
+    notification = await _get_notification(db, identity, notification_id)
+    read = await db.get(NotificationRead, (notification_id, identity.user_id))
+    return (await _responses(db, [(notification, read is not None)]))[0]
+
+
+@router.post("/leidas", status_code=status.HTTP_204_NO_CONTENT, summary="Marcar todo como leído")
 async def read_all(identity: CurrentIdentity, db: DbSession) -> Response:
     ids = await db.scalars(
         select(Notification.id).where(
@@ -90,13 +114,11 @@ async def read_all(identity: CurrentIdentity, db: DbSession) -> Response:
 
 
 @router.post(
-    "/{notification_id}/read",
+    "/{notification_id}/leida",
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Marcar un aviso como leído por el usuario actual",
 )
 async def read_one(notification_id: str, identity: CurrentIdentity, db: DbSession) -> Response:
-    notification = await db.get(Notification, notification_id)
-    if notification is None or notification.organization_id != identity.organization_id:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aviso no encontrado.")
+    await _get_notification(db, identity, notification_id)
     await _mark_read(db, identity, [notification_id])
     return Response(status_code=status.HTTP_204_NO_CONTENT)

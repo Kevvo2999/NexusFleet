@@ -1,7 +1,6 @@
 """Incidentes (el gateway los expone en /api/incidents)."""
 
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, Header, Query, Request, status
 
@@ -13,6 +12,7 @@ from app.core.deps import (
     VehiclesClientDep,
 )
 from app.models import IncidentSeverity, IncidentStatus
+from app.schemas.ids import OrderId, VehicleId
 from app.schemas.incidents import (
     DiagnosisCreateRequest,
     DiagnosisRead,
@@ -25,7 +25,7 @@ from app.schemas.incidents import (
 )
 from app.services import incident_service
 
-router = APIRouter(prefix="/incidents", tags=["incidents"])
+router = APIRouter(prefix="/incidentes", tags=["incidents"])
 
 IdempotencyKey = Annotated[str | None, Header(min_length=8, max_length=100)]
 
@@ -58,8 +58,8 @@ async def list_incidents(
     identity: CurrentIdentity,
     incident_status: Annotated[IncidentStatus | None, Query(alias="status")] = None,
     severity: IncidentSeverity | None = None,
-    vehicle_id: UUID | None = None,
-    order_id: UUID | None = None,
+    vehicle_id: VehicleId | None = None,
+    order_id: OrderId | None = None,
     before: Annotated[str | None, Query(max_length=48)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ):
@@ -81,14 +81,14 @@ async def get_incident(incident_id: str, db: DbSession, identity: CurrentIdentit
     return await incident_service.get_incident(db, identity, incident_id)
 
 
-@router.post("/{incident_id}/transition", response_model=IncidentRead)
+@router.post("/{incident_id}/transicion", response_model=IncidentRead)
 async def transition_incident(
     incident_id: str, payload: IncidentTransitionRequest, db: DbSession, identity: CurrentIdentity
 ):
     return await incident_service.transition_incident(db, identity, incident_id, payload)
 
 
-@router.post("/{incident_id}/assign", response_model=IncidentRead, summary="Derivar a un taller")
+@router.post("/{incident_id}/derivacion", response_model=IncidentRead, summary="Derivar a un taller")
 async def assign_workshop(
     incident_id: str,
     payload: IncidentAssignRequest,
@@ -108,7 +108,7 @@ async def assign_workshop(
 
 
 @router.post(
-    "/{incident_id}/diagnoses", response_model=DiagnosisRead, status_code=status.HTTP_201_CREATED
+    "/{incident_id}/diagnosticos", response_model=DiagnosisRead, status_code=status.HTTP_201_CREATED
 )
 async def add_diagnosis(
     incident_id: str,
@@ -122,11 +122,11 @@ async def add_diagnosis(
     )
 
 
-@router.get("/{incident_id}/diagnoses", response_model=list[DiagnosisRead])
+@router.get("/{incident_id}/diagnosticos", response_model=list[DiagnosisRead])
 async def list_diagnoses(incident_id: str, db: DbSession, identity: CurrentIdentity):
     return await incident_service.list_diagnoses(db, identity, incident_id)
 
 
-@router.get("/{incident_id}/history", response_model=list[IncidentHistoryRead])
+@router.get("/{incident_id}/historial", response_model=list[IncidentHistoryRead])
 async def get_history(incident_id: str, db: DbSession, identity: CurrentIdentity):
     return await incident_service.list_history(db, identity, incident_id)

@@ -45,18 +45,19 @@ con la IP del PC.
 
 ## API (a través del gateway, con access token)
 
-Todas las rutas empiezan por `/api/incidents/incidents`.
+Todas las rutas empiezan por `/v1/incidentes`.
 
 | Método y ruta | Uso |
 |---|---|
 | `POST /` | Reportar. Acepta `Idempotency-Key` |
 | `GET /`, `GET /{id}` | Consultar |
-| `POST /{id}/assign` | Derivar a un taller vinculado: `{"workshop_org_id"}` |
-| `POST /{id}/transition` | Cambiar el estado: `{"to_status", "comment"}` |
-| `GET /{id}/history` | Historial de estados |
-| `POST /{id}/diagnoses`, `GET /{id}/diagnoses` | Diagnósticos: se agregan, no se editan. Acepta `Idempotency-Key` |
-| `POST /{id}/evidences`, `GET /{id}/evidences` | Anunciar un archivo o listar los que hay |
-| `POST /{id}/evidences/{evidencia}/confirm` | Confirmar la subida |
+| `POST /{id}/derivacion` | Derivar a un taller vinculado: `{"workshop_org_id"}` |
+| `POST /{id}/transicion` | Cambiar el estado: `{"to_status", "comment"}` |
+| `GET /{id}/historial` | Historial de estados |
+| `POST /{id}/diagnosticos`, `GET /{id}/diagnosticos` | Diagnósticos: se agregan, no se editan. Acepta `Idempotency-Key` |
+| `POST /{id}/evidencias`, `GET /{id}/evidencias` | Anunciar un archivo o listar los que hay |
+| `GET /{id}/evidencias/{evidencia}` | Una evidencia, con su enlace temporal de descarga |
+| `POST /{id}/evidencias/{evidencia}/confirmacion` | Confirmar la subida |
 
 ## Eventos
 

@@ -1,6 +1,5 @@
 """Modelos de incidentes, su historial y sus evidencias."""
 
-import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
@@ -13,13 +12,18 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
-    Uuid,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
-from app.models.enums import EvidenceStatus, IncidentSeverity, IncidentStatus, IncidentType
+from app.models.enums import (
+    EvidenceStatus,
+    IncidentSeverity,
+    IncidentStatus,
+    IncidentType,
+)
+from app.models.types import EntityId
 
 
 def _utcnow() -> datetime:
@@ -41,17 +45,17 @@ class Incident(Base):
     )
 
     id: Mapped[str] = mapped_column(String(48), primary_key=True)  # inc-…
-    vehicle_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False, index=True)
+    vehicle_id: Mapped[str] = mapped_column(EntityId("veh"), nullable=False, index=True)
     # Copia de la placa al reportar: los avisos y el monitor no dependen de Vehículos.
     plate: Mapped[str] = mapped_column(String(32), nullable=False)
-    order_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True), index=True)
-    owner_org_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    order_id: Mapped[str | None] = mapped_column(EntityId("ord"), index=True)
+    owner_org_id: Mapped[str] = mapped_column(EntityId("org"), nullable=False)
     # Lavadero o taller de la orden; vacío si el incidente no está ligado a una.
-    provider_org_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True))
+    provider_org_id: Mapped[str | None] = mapped_column(EntityId("org"))
     # Taller al que la dueña derivó el incidente.
-    workshop_org_id: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True))
-    reported_by_org_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
-    reported_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    workshop_org_id: Mapped[str | None] = mapped_column(EntityId("org"))
+    reported_by_org_id: Mapped[str] = mapped_column(EntityId("org"), nullable=False)
+    reported_by: Mapped[str] = mapped_column(EntityId("usr"), nullable=False)
     type: Mapped[IncidentType] = mapped_column(_enum(IncidentType, "incident_type"), nullable=False)
     severity: Mapped[IncidentSeverity] = mapped_column(
         _enum(IncidentSeverity, "incident_severity"), nullable=False
@@ -90,8 +94,8 @@ class IncidentHistory(Base):
     to_status: Mapped[IncidentStatus] = mapped_column(
         _enum(IncidentStatus, "incident_status"), nullable=False
     )
-    changed_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
-    changed_by_org_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    changed_by: Mapped[str] = mapped_column(EntityId("usr"), nullable=False)
+    changed_by_org_id: Mapped[str] = mapped_column(EntityId("org"), nullable=False)
     comment: Mapped[str | None] = mapped_column(Text)
     changed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, server_default=func.now()
@@ -115,8 +119,8 @@ class Diagnosis(Base):
     )
     version: Mapped[int] = mapped_column(Integer, nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
-    author: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
-    author_org_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    author: Mapped[str] = mapped_column(EntityId("usr"), nullable=False)
+    author_org_id: Mapped[str] = mapped_column(EntityId("org"), nullable=False)
     idempotency_key: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, server_default=func.now()
@@ -145,7 +149,7 @@ class Evidence(Base):
     status: Mapped[EvidenceStatus] = mapped_column(
         _enum(EvidenceStatus, "evidence_status"), nullable=False, default=EvidenceStatus.PENDING
     )
-    uploaded_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    uploaded_by: Mapped[str] = mapped_column(EntityId("usr"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow, server_default=func.now()
     )

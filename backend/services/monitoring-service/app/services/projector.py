@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.events.clock import clock
+from app.events.ids import normalize_ids
 from app.models import (
     IncidentProjection,
     OrderProjection,
@@ -100,7 +101,7 @@ def change_message(change: StateChange) -> dict[str, Any]:
 async def apply_event(session: AsyncSession, envelope: dict[str, Any]) -> list[StateChange]:
     event_id = envelope["id"]
     event_type = envelope["type"]
-    data = envelope.get("data") or {}
+    data = normalize_ids(envelope.get("data") or {})
 
     if await session.get(ProcessedEvent, event_id) is not None:
         logger.info(

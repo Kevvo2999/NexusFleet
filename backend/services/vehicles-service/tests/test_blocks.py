@@ -1,6 +1,5 @@
 """Un incidente grave bloquea la disponibilidad del vehículo hasta que se cierra."""
 
-from uuid import UUID
 
 import pytest
 
@@ -29,7 +28,7 @@ def event(vehicle, version, status, *, incident="inc-1", severity="CRITICAL"):
 
 async def status_of(session_factory, vehicle) -> str:
     async with session_factory() as s:
-        return (await s.get(Vehicle, UUID(vehicle["id"]))).status.value
+        return (await s.get(Vehicle, vehicle["id"])).status.value
 
 
 async def test_block_and_release_emit_events_with_same_correlation(client, session_factory):
@@ -78,3 +77,14 @@ async def test_finished_service_does_not_free_a_blocked_vehicle(client, session_
 
     done = await client.patch(path, json={"status": "AVAILABLE", "changed_by": USER_B})
     assert done.json()["vehicle"]["status"] == "OUT_OF_SERVICE"
+
+
+async def test_event_with_ids_without_prefix_is_still_applied(client, session_factory):
+    """Un evento anterior a los prefijos puede seguir en la cola al actualizar."""
+    vehicle = await create_vehicle(client)
+    old = event(vehicle, 1, "REPORTED")
+    old["data"] |= {"vehicle_id": vehicle["id"].removeprefix("veh-"), "changed_by": USER_B[4:]}
+
+    await process_incident_event(session_factory, old)
+
+    assert await status_of(session_factory, vehicle) == "OUT_OF_SERVICE"

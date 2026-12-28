@@ -2,7 +2,6 @@
 
 import hashlib
 from datetime import datetime, timezone
-from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import or_, select
@@ -151,7 +150,7 @@ async def create_incident(
         if previous is not None:
             return previous
 
-    org = str(identity.organization_id)
+    org = identity.organization_id
     try:
         vehicle = await vehicles.get(payload.vehicle_id, request_id)
         order = await orders.get(payload.order_id, request_id) if payload.order_id else None
@@ -160,12 +159,12 @@ async def create_incident(
     except UpstreamError as exc:
         raise _unavailable(exc) from exc
 
-    owner = str(vehicle["organization_id"])
+    owner = vehicle["organization_id"]
     if order is not None:
-        parties = {str(order["requester_org_id"]), str(order["provider_org_id"])}
+        parties = {order["requester_org_id"], order["provider_org_id"]}
         if (
-            str(order["vehicle_id"]) != str(payload.vehicle_id)
-            or str(order["requester_org_id"]) != owner
+            order["vehicle_id"] != payload.vehicle_id
+            or order["requester_org_id"] != owner
             or org not in parties
         ):
             raise _not_found("Vehículo u orden")
@@ -178,8 +177,8 @@ async def create_incident(
         vehicle_id=payload.vehicle_id,
         plate=vehicle["plate"],
         order_id=payload.order_id,
-        owner_org_id=UUID(owner),
-        provider_org_id=UUID(order["provider_org_id"]) if order else None,
+        owner_org_id=owner,
+        provider_org_id=order["provider_org_id"] if order else None,
         reported_by_org_id=identity.organization_id,
         reported_by=identity.user_id,
         type=payload.type,
@@ -284,7 +283,7 @@ async def assign_workshop(
     db: AsyncSession,
     identity: Identity,
     incident_id: str,
-    workshop: UUID,
+    workshop: str,
     users: UsersInternalClient,
     request_id: str,
 ) -> Incident:

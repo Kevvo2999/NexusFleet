@@ -70,7 +70,7 @@ async def test_delivery_and_correction_notify_both_organizations(session_factory
     found = await rows(session_factory, Notification)
     assert len(found) == 4
     assert {n.title for n in found} == {
-        "Vehículo PBA-1234 entregado", f"Corrección en orden {ORDER_ID[:8]}",
+        "Vehículo PBA-1234 entregado", f"Corrección en orden {ORDER_ID[-8:]}",
     }
 
 
@@ -175,3 +175,13 @@ async def test_unknown_event_is_only_recorded_and_clock_advances(session_factory
     async with session_factory() as s:
         assert await s.scalar(select(func.count()).select_from(ProcessedEvent)) == 1
     assert clock.value == event["lc"] + 1
+
+
+async def test_event_with_ids_without_prefix_reaches_the_same_organizations(session_factory):
+    """Un evento anterior a los prefijos puede seguir en la cola al actualizar."""
+    old = order_event(1, "PENDING", order_id=ORDER_ID[4:], requester=ORG_RENT[4:], provider=ORG_WASH[4:])
+    await store_event(session_factory, old)
+
+    stored = await rows(session_factory, Notification)
+    assert {n.organization_id for n in stored} == {ORG_RENT, ORG_WASH}
+    assert {n.entity_id for n in stored} == {ORDER_ID}

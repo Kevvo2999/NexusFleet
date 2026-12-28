@@ -2,6 +2,7 @@
 
 import logging
 from collections.abc import Iterable
+from urllib.parse import quote
 
 import httpx
 from starlette.requests import Request
@@ -32,7 +33,7 @@ FORWARDED_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"]
 SERVICE_LABELS = {
     "users": "servicio de usuarios",
     "vehicles": "servicio de vehículos",
-    "services": "servicio de solicitudes",
+    "services": "servicio de órdenes",
     "monitoring": "servicio de monitoreo",
     "notifications": "servicio de notificaciones",
     "incidents": "servicio de incidentes",
@@ -82,19 +83,13 @@ def error_response(status_code: int, detail: str, request_id: str) -> JSONRespon
     )
 
 
-def is_internal_path(path: str) -> bool:
-    """True para cualquier ruta /internal/*, que nunca se expone al exterior."""
-    normalized = path.strip("/")
-    return normalized == "internal" or normalized.startswith("internal/")
-
-
 async def forward_to_service(
     request: Request,
     client: ServiceClient,
     path: str,
-    identity: UserClaims | None = None,
+    identity: UserClaims | None,
     *,
-    service: str = "users",
+    service: str,
 ) -> Response:
     """Reenvía la petición actual conservando el request-id.
 
@@ -117,7 +112,8 @@ async def forward_to_service(
         headers["X-User-Role"] = identity.role
 
     body = await request.body()
-    target = f"/{path}" if path else "/"
+    # quote: un "?" o "#" codificado sigue siendo parte de la ruta.
+    target = quote(f"/{path}")
 
     try:
         upstream = await client.forward(

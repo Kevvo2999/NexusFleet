@@ -2,12 +2,12 @@
 
 from uuid import uuid4
 
-ORG_A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
-ORG_B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
-ORG_C = "cccccccc-cccc-cccc-cccc-cccccccccccc"
-USER_A = "11111111-1111-1111-1111-111111111111"
-USER_B = "22222222-2222-2222-2222-222222222222"
-USER_C = "33333333-3333-3333-3333-333333333333"
+ORG_A = "org-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+ORG_B = "org-bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+ORG_C = "org-cccccccc-cccc-cccc-cccc-cccccccccccc"
+USER_A = "usr-11111111-1111-1111-1111-111111111111"
+USER_B = "usr-22222222-2222-2222-2222-222222222222"
+USER_C = "usr-33333333-3333-3333-3333-333333333333"
 
 
 def identity_headers(
@@ -24,7 +24,7 @@ def identity_headers(
 
 
 def new_vehicle_id() -> str:
-    return str(uuid4())
+    return f"veh-{uuid4()}"
 
 
 def add_vehicle(
@@ -54,7 +54,7 @@ async def create_request(
     notes: str | None = "Solicitud de prueba",
 ) -> dict:
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(
             organization_id=organization_id,
             user_id=user_id,
@@ -82,7 +82,7 @@ async def transition(
     comment: str | None = None,
 ):
     return await client.post(
-        f"/requests/{request_id}/transition",
+        f"/v1/ordenes/{request_id}/transicion",
         headers=identity_headers(
             organization_id=organization_id,
             user_id=user_id,

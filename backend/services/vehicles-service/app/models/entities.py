@@ -1,6 +1,5 @@
 """Modelos de vehículos e historial de estados."""
 
-import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
@@ -12,13 +11,14 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
-    Uuid,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.events.ids import new_id
 from app.models.base import Base
 from app.models.enums import VehicleStatus
+from app.models.types import EntityId
 
 
 def _utcnow() -> datetime:
@@ -37,11 +37,11 @@ class Vehicle(Base):
         Index("ix_vehicles_org_branch", "organization_id", "branch"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    id: Mapped[str] = mapped_column(
+        EntityId("veh"), primary_key=True, default=lambda: new_id("veh")
     )
-    organization_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), nullable=False, index=True
+    organization_id: Mapped[str] = mapped_column(
+        EntityId("org"), nullable=False, index=True
     )
     plate: Mapped[str] = mapped_column(String(32), nullable=False)
     brand: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -71,11 +71,11 @@ class Vehicle(Base):
 class VehicleStatusHistory(Base):
     __tablename__ = "vehicle_status_history"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4
+    id: Mapped[str] = mapped_column(
+        EntityId("hst"), primary_key=True, default=lambda: new_id("hst")
     )
-    vehicle_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True),
+    vehicle_id: Mapped[str] = mapped_column(
+        EntityId("veh"),
         ForeignKey("vehicles.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
@@ -88,7 +88,7 @@ class VehicleStatusHistory(Base):
         Enum(VehicleStatus, name="vehicle_status", native_enum=False),
         nullable=False,
     )
-    changed_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    changed_by: Mapped[str] = mapped_column(EntityId("usr"), nullable=False)
     changed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -109,8 +109,8 @@ class VehicleBlock(Base):
     __tablename__ = "vehicle_blocks"
 
     incident_id: Mapped[str] = mapped_column(String(48), primary_key=True)
-    vehicle_id: Mapped[uuid.UUID] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("vehicles.id", ondelete="CASCADE"), nullable=False, index=True
+    vehicle_id: Mapped[str] = mapped_column(
+        EntityId("veh"), ForeignKey("vehicles.id", ondelete="CASCADE"), nullable=False, index=True
     )
     incident_version: Mapped[int] = mapped_column(Integer, nullable=False)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False)

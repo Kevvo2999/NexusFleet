@@ -2,15 +2,26 @@
 
 from datetime import date
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 
 from app.core.config import get_settings
-from app.core.deps import CurrentIdentity, DbSession, StorageDep, UsersClientDep, require_roles
+from app.core.deps import (
+    CurrentIdentity,
+    DbSession,
+    StorageDep,
+    UsersClientDep,
+    require_roles,
+)
 from app.models import OrderCorrection, ServiceRequest, UserRole
+from app.schemas.ids import OrderId, OrgId
 from app.schemas.services import ServiceRequestRead
-from app.schemas.work import CorrectionRead, CorrectionRequest, DeliveryRequest, WorkRequest
+from app.schemas.work import (
+    CorrectionRead,
+    CorrectionRequest,
+    DeliveryRequest,
+    WorkRequest,
+)
 from app.services import report_service, work_service
 
 router = APIRouter(tags=["work"])
@@ -18,16 +29,16 @@ router = APIRouter(tags=["work"])
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
-@router.put("/requests/{request_id}/work", response_model=ServiceRequestRead)
+@router.put("/ordenes/{request_id}/trabajo", response_model=ServiceRequestRead)
 async def register_work(
-    request_id: UUID, payload: WorkRequest, db: DbSession, identity: CurrentIdentity
+    request_id: OrderId, payload: WorkRequest, db: DbSession, identity: CurrentIdentity
 ) -> ServiceRequest:
     return await work_service.register_work(db, identity, request_id, payload)
 
 
-@router.post("/requests/{request_id}/delivery", response_model=ServiceRequestRead)
+@router.post("/ordenes/{request_id}/entrega", response_model=ServiceRequestRead)
 async def deliver(
-    request_id: UUID,
+    request_id: OrderId,
     payload: DeliveryRequest,
     db: DbSession,
     identity: CurrentIdentity,
@@ -36,21 +47,21 @@ async def deliver(
     return await work_service.deliver(db, identity, request_id, payload, storage)
 
 
-@router.get("/requests/{request_id}/signature", response_class=Response)
+@router.get("/ordenes/{request_id}/firma", response_class=Response)
 async def get_signature(
-    request_id: UUID, db: DbSession, identity: CurrentIdentity, storage: StorageDep
+    request_id: OrderId, db: DbSession, identity: CurrentIdentity, storage: StorageDep
 ) -> Response:
     content = await work_service.load_signature(db, identity, request_id, storage)
     return Response(content, media_type="image/png", headers={"Cache-Control": "private"})
 
 
 @router.post(
-    "/requests/{request_id}/corrections",
+    "/ordenes/{request_id}/correcciones",
     response_model=CorrectionRead,
     status_code=status.HTTP_201_CREATED,
 )
 async def correct(
-    request_id: UUID,
+    request_id: OrderId,
     payload: CorrectionRequest,
     db: DbSession,
     identity: CurrentIdentity,
@@ -59,14 +70,14 @@ async def correct(
     return await work_service.correct(db, identity, request_id, payload, idempotency_key)
 
 
-@router.get("/requests/{request_id}/corrections", response_model=list[CorrectionRead])
+@router.get("/ordenes/{request_id}/correcciones", response_model=list[CorrectionRead])
 async def list_corrections(
-    request_id: UUID, db: DbSession, identity: CurrentIdentity
+    request_id: OrderId, db: DbSession, identity: CurrentIdentity
 ) -> list[OrderCorrection]:
     return await work_service.list_corrections(db, identity, request_id)
 
 
-@router.get("/reports/orders.xlsx", response_class=Response, summary="Reporte en Excel")
+@router.get("/reportes/ordenes.xlsx", response_class=Response, summary="Reporte en Excel")
 async def orders_report(
     request: Request,
     db: DbSession,
@@ -74,7 +85,7 @@ async def orders_report(
     storage: StorageDep,
     start: Annotated[date, Query(alias="from")],
     end: Annotated[date, Query(alias="to")],
-    organization_id: Annotated[UUID | None, Query(description="Solo con esta empresa")] = None,
+    organization_id: Annotated[OrgId | None, Query(description="Solo con esta empresa")] = None,
     identity=Depends(require_roles(UserRole.ADMIN, UserRole.SUPERVISOR)),
 ) -> Response:
     content = await report_service.build_report(

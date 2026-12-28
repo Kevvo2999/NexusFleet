@@ -19,7 +19,7 @@ async def test_register_duplicate_email_returns_409(client):
     await register_organization(client)
 
     response = await client.post(
-        "/auth/register-organization",
+        "/v1/auth/registro",
         json={
             "organization_name": "Otra Renta",
             "organization_type": "RENTAL",
@@ -45,13 +45,13 @@ async def test_login_and_me_with_token_claims(client):
     assert claims["organization_id"] == body["organization"]["id"]
     assert claims["role"] == "ADMIN"
 
-    response = await client.get("/me", headers=identity_headers(body))
+    response = await client.get("/v1/usuarios/yo", headers=identity_headers(body))
     assert response.status_code == 200
     assert response.json()["email"] == "admin@renta-norte.example.com"
 
 
 async def test_me_without_identity_headers_returns_401(client):
-    response = await client.get("/me")
+    response = await client.get("/v1/usuarios/yo")
     assert response.status_code == 401
 
 
@@ -59,14 +59,14 @@ async def test_login_with_wrong_password_returns_generic_error(client):
     await register_organization(client)
 
     wrong = await client.post(
-        "/auth/login",
+        "/v1/auth/login",
         json={
             "email": "admin@renta-norte.example.com",
             "password": "ClaveIncorrecta123",
         },
     )
     unknown = await client.post(
-        "/auth/login",
+        "/v1/auth/login",
         json={
             "email": "nadie@renta-norte.example.com",
             "password": "ClaveIncorrecta123",
@@ -83,7 +83,7 @@ async def test_refresh_token_flow(client):
     tokens = await login(client, "admin@renta-norte.example.com")
 
     response = await client.post(
-        "/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
+        "/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
     )
     assert response.status_code == 200
     refreshed = response.json()
@@ -97,6 +97,6 @@ async def test_access_token_cannot_be_used_as_refresh(client):
     tokens = await login(client, "admin@renta-norte.example.com")
 
     response = await client.post(
-        "/auth/refresh", json={"refresh_token": tokens["access_token"]}
+        "/v1/auth/refresh", json={"refresh_token": tokens["access_token"]}
     )
     assert response.status_code == 401

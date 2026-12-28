@@ -47,7 +47,7 @@ async def test_full_lifecycle_updates_vehicle_and_records_history(
     assert upstreams.vehicles.vehicles[vehicle_id]["status"] == "AVAILABLE"
 
     history = await client.get(
-        f"/requests/{created['id']}/history",
+        f"/v1/ordenes/{created['id']}/historial",
         headers=identity_headers(),
     )
     assert history.status_code == 200
@@ -87,7 +87,7 @@ async def test_invalid_transition_returns_409(client, upstreams):
     assert "COMPLETED" in response.json()["detail"]
 
     current = await client.get(
-        f"/requests/{created['id']}", headers=identity_headers()
+        f"/v1/ordenes/{created['id']}", headers=identity_headers()
     )
     assert current.json()["status"] == "PENDING"
 
@@ -137,7 +137,7 @@ async def test_technician_cannot_create_requests(client, upstreams):
     vehicle_id = add_vehicle(upstreams)
 
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(role="TECHNICIAN"),
         json={
             "vehicle_id": vehicle_id,
@@ -154,7 +154,7 @@ async def test_duplicate_active_request_returns_409(client, upstreams):
     await create_request(client, vehicle_id=vehicle_id)
 
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         json={
             "vehicle_id": vehicle_id,
@@ -188,7 +188,7 @@ async def test_missing_active_link_returns_403(client, upstreams):
     vehicle_id = add_vehicle(upstreams)
 
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         json={
             "vehicle_id": vehicle_id,
@@ -205,7 +205,7 @@ async def test_vehicle_must_belong_to_requester_organization(client, upstreams):
     vehicle_id = add_vehicle(upstreams, organization_id=ORG_B)
 
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(organization_id=ORG_A, user_id=USER_A),
         json={
             "vehicle_id": vehicle_id,
@@ -220,7 +220,7 @@ async def test_cannot_request_own_organization(client, upstreams):
     vehicle_id = add_vehicle(upstreams)
 
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         json={
             "vehicle_id": vehicle_id,
@@ -236,30 +236,30 @@ async def test_isolation_between_organizations(client, upstreams):
     created = await create_request(client, vehicle_id=vehicle_id)
 
     other_get = await client.get(
-        f"/requests/{created['id']}",
+        f"/v1/ordenes/{created['id']}",
         headers=identity_headers(organization_id=ORG_C, user_id=USER_C),
     )
     assert other_get.status_code == 404
 
     other_history = await client.get(
-        f"/requests/{created['id']}/history",
+        f"/v1/ordenes/{created['id']}/historial",
         headers=identity_headers(organization_id=ORG_C, user_id=USER_C),
     )
     assert other_history.status_code == 404
 
     other_list = await client.get(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(organization_id=ORG_C, user_id=USER_C),
     )
     assert other_list.json() == []
 
     requester_list = await client.get(
-        "/requests", headers=identity_headers()
+        "/v1/ordenes", headers=identity_headers()
     )
     assert [item["id"] for item in requester_list.json()] == [created["id"]]
 
     provider_list = await client.get(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(organization_id=ORG_B, user_id=USER_B),
     )
     assert [item["id"] for item in provider_list.json()] == [created["id"]]
@@ -270,21 +270,21 @@ async def test_list_filters_by_status_and_vehicle(client, upstreams):
     created = await create_request(client, vehicle_id=vehicle_id)
 
     by_status = await client.get(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         params={"status": "PENDING"},
     )
     assert [item["id"] for item in by_status.json()] == [created["id"]]
 
     by_vehicle = await client.get(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         params={"vehicle_id": vehicle_id},
     )
     assert [item["id"] for item in by_vehicle.json()] == [created["id"]]
 
     empty = await client.get(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         params={"status": "COMPLETED"},
     )
@@ -296,7 +296,7 @@ async def test_users_service_failure_returns_503(client, upstreams):
     vehicle_id = add_vehicle(upstreams)
 
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         json={
             "vehicle_id": vehicle_id,
@@ -314,7 +314,7 @@ async def test_vehicles_service_failure_returns_503(client, upstreams):
     vehicle_id = add_vehicle(upstreams)
 
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         json={
             "vehicle_id": vehicle_id,
@@ -342,22 +342,22 @@ async def test_transition_rolls_back_when_vehicle_update_fails(
 
     upstreams.vehicles.error = None
     current = await client.get(
-        f"/requests/{created['id']}", headers=identity_headers()
+        f"/v1/ordenes/{created['id']}", headers=identity_headers()
     )
     assert current.json()["status"] == "ACCEPTED"
 
     history = await client.get(
-        f"/requests/{created['id']}/history", headers=identity_headers()
+        f"/v1/ordenes/{created['id']}/historial", headers=identity_headers()
     )
     assert [entry["to_status"] for entry in history.json()] == ["ACCEPTED"]
 
 
 async def test_missing_vehicle_returns_404(client, upstreams):
     response = await client.post(
-        "/requests",
+        "/v1/ordenes",
         headers=identity_headers(),
         json={
-            "vehicle_id": "99999999-9999-9999-9999-999999999999",
+            "vehicle_id": "veh-99999999-9999-9999-9999-999999999999",
             "provider_org_id": ORG_B,
             "type": "WASH",
         },
@@ -383,7 +383,7 @@ async def test_statuses_are_valid_enum_values(client, upstreams):
     created = await create_request(client, vehicle_id=vehicle_id)
 
     response = await client.post(
-        f"/requests/{created['id']}/transition",
+        f"/v1/ordenes/{created['id']}/transicion",
         headers=identity_headers(organization_id=ORG_B, user_id=USER_B),
         json={"to_status": "NOT_A_STATUS"},
     )
@@ -396,7 +396,7 @@ async def test_internal_request_is_readable_by_other_services(client, upstreams)
     created = await create_request(client, vehicle_id=add_vehicle(upstreams))
 
     found = await client.get(f"/internal/requests/{created['id']}")
-    missing = await client.get("/internal/requests/99999999-9999-9999-9999-999999999999")
+    missing = await client.get("/internal/requests/ord-99999999-9999-9999-9999-999999999999")
 
     assert found.status_code == 200 and found.json()["provider_org_id"] == ORG_B
     assert missing.status_code == 404

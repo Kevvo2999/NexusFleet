@@ -1,11 +1,11 @@
 """Esquemas del dominio de vehículos."""
 
 from datetime import datetime
-from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import VehicleStatus
+from app.schemas.ids import HistoryId, OrgId, UserId, VehicleId
 
 
 class VehicleCreateRequest(BaseModel):
@@ -52,8 +52,8 @@ class VehicleUpdateRequest(BaseModel):
 class VehicleRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: UUID
-    organization_id: UUID
+    id: VehicleId
+    organization_id: OrgId
     plate: str
     brand: str
     model: str
@@ -67,17 +67,17 @@ class VehicleRead(BaseModel):
 class VehicleStatusHistoryRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: UUID
-    vehicle_id: UUID
+    id: HistoryId
+    vehicle_id: VehicleId
     from_status: VehicleStatus
     to_status: VehicleStatus
-    changed_by: UUID
+    changed_by: UserId
     changed_at: datetime
 
 
 class InternalVehicleStatusUpdateRequest(BaseModel):
     status: VehicleStatus
-    changed_by: UUID
+    changed_by: UserId
 
 
 class InternalVehicleStatusUpdateResponse(BaseModel):

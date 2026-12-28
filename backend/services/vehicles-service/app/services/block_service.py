@@ -1,12 +1,12 @@
 """Bloqueo de disponibilidad por incidentes graves (reacción a ``incidente.*``)."""
 
 from typing import Any
-from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.logging import reset_request_id, set_request_id
 from app.events.clock import clock
+from app.events.ids import normalize_ids
 from app.models import VehicleBlock, VehicleStatus
 from app.services.vehicle_service import change_status, has_active_block, lock_vehicle
 
@@ -17,17 +17,17 @@ FINAL_STATUSES = {"CLOSED", "DISMISSED"}
 async def process_incident_event(
     session_factory: async_sessionmaker[AsyncSession], envelope: dict[str, Any]
 ) -> None:
-    data = envelope["data"]
+    data = normalize_ids(envelope["data"])
     version = int(envelope["entityversion"])
     active = data["severity"] in BLOCKING_SEVERITIES and data["status"] not in FINAL_STATUSES
-    actor = UUID(str(data.get("changed_by") or data["created_by"]))
+    actor = data.get("changed_by") or data["created_by"]
     clock.observe(int(envelope["lc"]))  # regla de recepción de Lamport
 
     # El evento que se emita conserva la correlación de la petición original.
     token = set_request_id(envelope.get("cor") or "-")
     try:
         async with session_factory() as db:
-            vehicle = await lock_vehicle(db, UUID(data["vehicle_id"]))
+            vehicle = await lock_vehicle(db, data["vehicle_id"])
             if vehicle is None:
                 return
             block = await db.get(VehicleBlock, data["incident_id"])

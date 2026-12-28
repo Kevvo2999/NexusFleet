@@ -3,7 +3,6 @@
 import json
 from datetime import datetime, timezone
 from typing import Any
-from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,11 +17,9 @@ SCHEMA_VERSION = 1
 
 
 def _jsonable(data: dict[str, Any]) -> dict[str, Any]:
-    """Convierte UUID, Enum y fechas a tipos JSON."""
+    """Convierte Enum y fechas a tipos JSON."""
 
     def default(value: Any) -> Any:
-        if isinstance(value, UUID):
-            return str(value)
         if isinstance(value, datetime):
             return value.isoformat()
         if hasattr(value, "value"):
@@ -36,9 +33,9 @@ def build_envelope(
     *,
     event_type: str,
     aggregate_type: str,
-    aggregate_id: UUID | str,
+    aggregate_id: str,
     aggregate_version: int,
-    organization_id: UUID | str,
+    organization_id: str,
     data: dict[str, Any],
     correlation: str | None = None,
 ) -> dict[str, Any]:
@@ -52,7 +49,7 @@ def build_envelope(
         "time": datetime.now(timezone.utc).isoformat(),
         "datacontenttype": "application/json",
         "schemaversion": SCHEMA_VERSION,
-        "org": str(organization_id),
+        "org": organization_id,
         "entityversion": aggregate_version,
         "lc": clock.tick(),
         "ins": INSTANCE_ID,
@@ -66,9 +63,9 @@ def add_event(
     *,
     event_type: str,
     aggregate_type: str,
-    aggregate_id: UUID | str,
+    aggregate_id: str,
     aggregate_version: int,
-    organization_id: UUID | str,
+    organization_id: str,
     data: dict[str, Any],
 ) -> OutboxEvent:
     """Añade el evento a la sesión: se confirma con el mismo COMMIT del negocio."""
@@ -84,9 +81,9 @@ def add_event(
         id=envelope["id"],
         event_type=event_type,
         aggregate_type=aggregate_type,
-        aggregate_id=str(aggregate_id),
+        aggregate_id=aggregate_id,
         aggregate_version=aggregate_version,
-        organization_id=str(organization_id),
+        organization_id=organization_id,
         lamport=envelope["lc"],
         payload=envelope,
     )

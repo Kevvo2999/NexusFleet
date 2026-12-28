@@ -8,17 +8,7 @@ from fastapi import FastAPI
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.middleware import RequestIDMiddleware
-from app.routers import (
-    demo,
-    health,
-    incidents_proxy,
-    monitoring_proxy,
-    notifications_proxy,
-    realtime_proxy,
-    services_proxy,
-    users_proxy,
-    vehicles_proxy,
-)
+from app.routers import api_v1, demo, health, realtime_proxy
 from app.services.upstream import ServiceClient
 
 configure_logging()
@@ -72,18 +62,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="NEXUS FLEET - API Gateway",
     description="Punto de entrada HTTP para los microservicios de NEXUS FLEET.",
-    version="0.3.0",
+    version="1.0.0",
     lifespan=lifespan,
 )
 
 app.add_middleware(RequestIDMiddleware)
 app.include_router(health.router)
-app.include_router(users_proxy.router)
-app.include_router(vehicles_proxy.router)
-app.include_router(services_proxy.router)
-app.include_router(monitoring_proxy.router)
-app.include_router(notifications_proxy.router)
-app.include_router(incidents_proxy.router)
+app.include_router(api_v1.router)
 app.include_router(realtime_proxy.router)
 if settings.environment != "production":
     app.include_router(demo.router)

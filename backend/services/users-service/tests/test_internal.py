@@ -29,7 +29,7 @@ async def test_internal_link_check_reports_active_link(client):
     assert missing.json() == {"linked": False}
 
     created = await client.post(
-        "/organization-links",
+        "/v1/vinculos",
         headers=identity_headers(org_a),
         json={"provider_org_id": org_b["organization"]["id"]},
     )
@@ -51,7 +51,7 @@ async def test_internal_names_skips_unknown_ids(client):
     response = await client.post(
         "/internal/names",
         json={
-            "organization_ids": [body["organization"]["id"], str(uuid4())],
+            "organization_ids": [body["organization"]["id"], f"org-{uuid4()}"],
             "user_ids": [body["user"]["id"]],
         },
     )

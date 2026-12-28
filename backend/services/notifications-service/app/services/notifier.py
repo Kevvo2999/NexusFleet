@@ -15,8 +15,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.events.clock import clock
-from app.events.ids import new_id
-from app.models import DeliveryStatus, Device, Notification, ProcessedEvent, PushDelivery
+from app.events.ids import new_id, normalize_ids
+from app.models import (
+    DeliveryStatus,
+    Device,
+    Notification,
+    ProcessedEvent,
+    PushDelivery,
+)
 from app.push.sender import PermanentPushError, PushSender, TransientPushError
 from app.services.messages import audience, entity_id, render
 
@@ -46,7 +52,7 @@ async def store_event(
             return 0
 
         created = 0
-        data = envelope.get("data") or {}
+        data = normalize_ids(envelope.get("data") or {})
         actor = str(data.get("changed_by") or data.get("created_by") or "")
         for org in audience(event_type, data):
             text = render(event_type, data, org)

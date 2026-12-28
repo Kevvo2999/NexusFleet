@@ -3,10 +3,11 @@
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Annotated
-from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.events.ids import parse_id
 
 VALID_ROLES = {"ADMIN", "SUPERVISOR", "OPERATOR", "TECHNICIAN"}
 
@@ -30,7 +31,7 @@ def parse_identity(user_id: str | None, org_id: str | None, role: str | None) ->
     if not user_id or not org_id or role not in VALID_ROLES:
         return None
     try:
-        return Identity(str(UUID(user_id)), str(UUID(org_id)), role)
+        return Identity(parse_id("usr", user_id), parse_id("org", org_id), role)
     except ValueError:
         return None
 

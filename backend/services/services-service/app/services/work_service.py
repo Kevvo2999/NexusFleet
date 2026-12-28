@@ -10,7 +10,6 @@ import binascii
 import hashlib
 import struct
 from datetime import datetime, timezone
-from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -70,7 +69,7 @@ def _add_event(
 
 
 async def register_work(
-    db: AsyncSession, identity: Identity, request_id: UUID, payload: WorkRequest
+    db: AsyncSession, identity: Identity, request_id: str, payload: WorkRequest
 ) -> ServiceRequest:
     request = await get_request(db, identity, request_id, for_update=True)
     _require_provider(identity, request)
@@ -123,14 +122,10 @@ def _decode_signature(encoded: str) -> bytes:
     return content
 
 
-def signature_key(request: ServiceRequest) -> str:
-    return f"{request.provider_org_id}/blobs/{request.signature_sha256}.png"
-
-
 async def deliver(
     db: AsyncSession,
     identity: Identity,
-    request_id: UUID,
+    request_id: str,
     payload: DeliveryRequest,
     storage: SignatureStorage,
 ) -> ServiceRequest:
@@ -161,8 +156,9 @@ async def deliver(
         return request
     # La firma se guarda antes de bloquear la fila. Si el COMMIT fallara, queda
     # un archivo sin usar, nunca una entrega sin firma.
+    key = f"{request.provider_org_id}/blobs/{sha256}.png"
     try:
-        await storage.save(f"{request.provider_org_id}/blobs/{sha256}.png", signature, sha256)
+        await storage.save(key, signature, sha256)
     except StorageUnavailable as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -176,6 +172,7 @@ async def deliver(
     request.signer_name = payload.signer_name
     request.signer_type = payload.signer_type
     request.signature_sha256 = sha256
+    request.signature_key = key
     request.delivered_at = datetime.now(timezone.utc)
     request.delivered_by = identity.user_id
     _touch(request)
@@ -185,7 +182,7 @@ async def deliver(
 
 
 async def load_signature(
-    db: AsyncSession, identity: Identity, request_id: UUID, storage: SignatureStorage
+    db: AsyncSession, identity: Identity, request_id: str, storage: SignatureStorage
 ) -> bytes:
     request = await get_request(db, identity, request_id)
     if request.delivered_at is None:
@@ -193,7 +190,7 @@ async def load_signature(
             status_code=status.HTTP_404_NOT_FOUND, detail="La orden aún no tiene firma."
         )
     try:
-        return await storage.load(signature_key(request))
+        return await storage.load(request.signature_key)
     except StorageUnavailable as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -205,7 +202,7 @@ async def load_signature(
 async def correct(
     db: AsyncSession,
     identity: Identity,
-    request_id: UUID,
+    request_id: str,
     payload: CorrectionRequest,
     idempotency_key: str | None,
 ) -> OrderCorrection:
@@ -271,7 +268,7 @@ async def correct(
 
 
 async def list_corrections(
-    db: AsyncSession, identity: Identity, request_id: UUID
+    db: AsyncSession, identity: Identity, request_id: str
 ) -> list[OrderCorrection]:
     await get_request(db, identity, request_id)
     return list(

@@ -10,14 +10,18 @@ from fastapi.exceptions import RequestValidationError
 from starlette.responses import JSONResponse
 
 from app import __version__
-from app.clients import OrdersInternalClient, UsersInternalClient, VehiclesInternalClient
+from app.clients import (
+    OrdersInternalClient,
+    UsersInternalClient,
+    VehiclesInternalClient,
+)
 from app.core.config import get_settings
 from app.core.database import SessionLocal, engine, wait_for_database
+from app.core.logging import configure_logging
+from app.core.middleware import RequestIDMiddleware
 from app.events.outbox import restore_clock
 from app.events.publisher import RabbitPublisher
 from app.events.relay import OutboxRelay
-from app.core.logging import configure_logging
-from app.core.middleware import RequestIDMiddleware
 from app.routers import evidences, health, incidents
 from app.storage import EvidenceStorage
 
@@ -123,5 +127,5 @@ async def validation_exception_handler(
 
 
 app.include_router(health.router)
-app.include_router(incidents.router)
-app.include_router(evidences.router)
+app.include_router(incidents.router, prefix="/v1")
+app.include_router(evidences.router, prefix="/v1")

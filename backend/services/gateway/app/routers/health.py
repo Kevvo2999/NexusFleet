@@ -32,8 +32,8 @@ async def health(request: Request) -> dict:
     }
 
 
-@router.get("/api/health", summary="Estado de los servicios")
-async def api_health(request: Request):
+@router.get("/v1/salud", summary="Estado de los servicios")
+async def services_health(request: Request):
     """Consulta todos los microservicios y devuelve un estado agregado."""
     request_id = getattr(request.state, "request_id", "-")
     services: dict[str, dict] = {"gateway": {"status": "up"}}

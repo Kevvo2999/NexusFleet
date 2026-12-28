@@ -1,16 +1,16 @@
 """Servicios de organizaciones y su registro inicial."""
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password
-from app.models import Organization, User, UserRole
+from app.models import LinkStatus, Organization, OrganizationLink, User, UserRole
 from app.schemas.auth import RegisterOrganizationRequest
 
 
-async def get_organization(db: AsyncSession, organization_id) -> Organization:
+async def get_organization(db: AsyncSession, organization_id: str) -> Organization:
     organization = await db.get(Organization, organization_id)
     if organization is None:
         raise HTTPException(
@@ -18,6 +18,35 @@ async def get_organization(db: AsyncSession, organization_id) -> Organization:
             detail="Organización no encontrada.",
         )
     return organization
+
+
+async def get_visible_organization(
+    db: AsyncSession, viewer_org_id: str, organization_id: str
+) -> Organization:
+    if organization_id != viewer_org_id:
+        link = OrganizationLink
+        linked = await db.scalar(
+            select(link.id).where(
+                link.status == LinkStatus.ACTIVE,
+                or_(
+                    and_(
+                        link.requester_org_id == viewer_org_id,
+                        link.provider_org_id == organization_id,
+                    ),
+                    and_(
+                        link.requester_org_id == organization_id,
+                        link.provider_org_id == viewer_org_id,
+                    ),
+                ),
+            ).limit(1)
+        )
+        if linked is None:
+            # 404 intencional: no se revela que existe una empresa sin vínculo.
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Organización no encontrada.",
+            )
+    return await get_organization(db, organization_id)
 
 
 async def email_exists(db: AsyncSession, email: str) -> bool:

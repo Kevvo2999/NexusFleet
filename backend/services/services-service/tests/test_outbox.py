@@ -6,7 +6,6 @@ pendientes si el broker no responde.
 """
 
 import re
-from uuid import UUID
 
 import pytest
 from sqlalchemy import select
@@ -100,7 +99,7 @@ async def test_failed_transition_leaves_no_event(client, upstreams, session_fact
     events = await outbox(session_factory)
     assert len(events) == 2  # creada + aceptada; la fallida no dejó evento
     async with session_factory() as session:
-        order = await session.get(ServiceRequest, UUID(created["id"]))
+        order = await session.get(ServiceRequest, created["id"])
         assert order.version == 2
 
 
@@ -109,8 +108,8 @@ async def test_rejected_duplicate_order_leaves_no_event(client, upstreams, sessi
     await create_request(client, vehicle_id=vehicle_id)
 
     duplicate = await client.post(
-        "/requests",
-        headers={"X-User-Id": "11111111-1111-1111-1111-111111111111", "X-Org-Id": ORG_A, "X-User-Role": "ADMIN"},
+        "/v1/ordenes",
+        headers={"X-User-Id": "usr-11111111-1111-1111-1111-111111111111", "X-Org-Id": ORG_A, "X-User-Role": "ADMIN"},
         json={"vehicle_id": vehicle_id, "provider_org_id": ORG_B, "type": "WASH"},
     )
 

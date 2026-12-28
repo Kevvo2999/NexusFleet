@@ -1,16 +1,16 @@
 """Esquemas del dominio de solicitudes de servicio."""
 
 from datetime import datetime
-from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models import ServiceStatus, ServiceType, SignerType
+from app.schemas.ids import HistoryId, OrderId, OrgId, UserId, VehicleId
 
 
 class ServiceRequestCreateRequest(BaseModel):
-    vehicle_id: UUID
-    provider_org_id: UUID
+    vehicle_id: VehicleId
+    provider_org_id: OrgId
     type: ServiceType
     notes: str | None = Field(default=None, max_length=2000)
 
@@ -23,10 +23,10 @@ class ServiceRequestTransitionRequest(BaseModel):
 class ServiceRequestRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: UUID
-    vehicle_id: UUID
-    requester_org_id: UUID
-    provider_org_id: UUID
+    id: OrderId
+    vehicle_id: VehicleId
+    requester_org_id: OrgId
+    provider_org_id: OrgId
     type: ServiceType
     status: ServiceStatus
     version: int
@@ -41,8 +41,8 @@ class ServiceRequestRead(BaseModel):
     signer_name: str | None
     signer_type: SignerType | None
     delivered_at: datetime | None
-    delivered_by: UUID | None
-    created_by: UUID
+    delivered_by: UserId | None
+    created_by: UserId
     created_at: datetime
     updated_at: datetime
 
@@ -50,10 +50,10 @@ class ServiceRequestRead(BaseModel):
 class ServiceStatusHistoryRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: UUID
-    service_request_id: UUID
+    id: HistoryId
+    service_request_id: OrderId
     from_status: ServiceStatus
     to_status: ServiceStatus
-    changed_by: UUID
+    changed_by: UserId
     changed_at: datetime
     comment: str | None

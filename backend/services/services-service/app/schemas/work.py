@@ -2,11 +2,11 @@
 
 from datetime import datetime
 from typing import Annotated, Any
-from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models import SignerType
+from app.schemas.ids import UserId
 
 
 def _text(minimum: int, maximum: int):
@@ -66,5 +66,5 @@ class CorrectionRead(BaseModel):
     version: int
     reason: str
     changes: dict[str, Any]
-    corrected_by: UUID
+    corrected_by: UserId
     corrected_at: datetime

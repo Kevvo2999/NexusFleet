@@ -8,7 +8,7 @@ from tests.helpers import ORDER_ID, ORG_OTHER, ORG_RENT, ORG_SHOP, ORG_WASH, cre
 
 async def assign(client, incident_id, workshop=ORG_SHOP, **auth):
     return await client.post(
-        f"/incidents/{incident_id}/assign",
+        f"/v1/incidentes/{incident_id}/derivacion",
         json={"workshop_org_id": workshop},
         headers=headers(**auth),
     )
@@ -16,13 +16,13 @@ async def assign(client, incident_id, workshop=ORG_SHOP, **auth):
 
 async def diagnose(client, incident_id, text="Pastillas gastadas", org=ORG_SHOP, **auth):
     return await client.post(
-        f"/incidents/{incident_id}/diagnoses", json={"text": text}, headers=headers(org, **auth)
+        f"/v1/incidentes/{incident_id}/diagnosticos", json={"text": text}, headers=headers(org, **auth)
     )
 
 
 async def test_workshop_participates_only_after_being_assigned(client, session_factory):
     incident = await create(client)
-    path = f"/incidents/{incident['id']}"
+    path = f"/v1/incidentes/{incident['id']}"
     assert (await client.get(path, headers=headers(ORG_SHOP))).status_code == 404
 
     for _ in range(2):  # derivar dos veces al mismo taller no repite el evento
@@ -59,7 +59,7 @@ async def test_diagnoses_are_appended_once_per_key(client):
     await diagnose(client, incident["id"], text="Cambiar también los discos")
 
     assert first.status_code == 201 and first.json()["version"] == again.json()["version"] and other.status_code == 422
-    listed = await client.get(f"/incidents/{incident['id']}/diagnoses", headers=headers(ORG_RENT))
+    listed = await client.get(f"/v1/incidentes/{incident['id']}/diagnosticos", headers=headers(ORG_RENT))
     assert [d["text"] for d in listed.json()] == ["Pastillas gastadas", "Cambiar también los discos"]
     assert (await diagnose(client, incident["id"], role="OPERATOR")).status_code == 403
     assert (await diagnose(client, incident["id"], org=ORG_OTHER)).status_code == 404

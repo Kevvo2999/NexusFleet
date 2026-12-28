@@ -54,8 +54,8 @@ class FakeUsersClient:
         if self.error is not None:
             raise self.error
         return {
-            "organizations": {str(value): f"Empresa {str(value)[0]}" for value in organization_ids},
-            "users": {str(value): f"Usuario {str(value)[0]}" for value in user_ids},
+            "organizations": {value: f"Empresa {value[4]}" for value in organization_ids},
+            "users": {str(value): f"Usuario {value.removeprefix("org-")[0]}" for value in user_ids},
         }
 
     async def close(self) -> None:

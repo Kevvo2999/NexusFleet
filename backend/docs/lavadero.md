@@ -39,20 +39,18 @@ documento de diseño define la orden hasta "finalizada".
 
 ## API (a través del gateway, con access token)
 
-Todas las rutas empiezan por `/api/services`.
-
 | Método y ruta | Uso |
 |---|---|
-| `GET /workers?active=` | Trabajadores de la empresa |
-| `POST /workers` | Registrar: `{"full_name"}` |
-| `PATCH /workers/{id}` | Renombrar, dar de baja o reactivar: `{"full_name", "is_active"}` |
-| `GET /requests?status=COMPLETED&delivered=false` | Pendientes de entrega |
-| `PUT /requests/{id}/work` | `{"worker_id", "service", "vehicle_color", "has_baby_seat"}` |
-| `POST /requests/{id}/delivery` | `{"signer_name", "signer_type", "signature_png"}`. El tipo es `COMPANY_EMPLOYEE` u `OWNER` y la firma va en base64 |
-| `GET /requests/{id}/signature` | Imagen de la firma |
-| `POST /requests/{id}/corrections` | `{"reason"}` y los datos que cambian. Acepta `Idempotency-Key` |
-| `GET /requests/{id}/corrections` | Correcciones, de la más antigua a la más reciente |
-| `GET /reports/orders.xlsx?from=&to=&organization_id=` | Reporte en Excel. La empresa es opcional |
+| `GET /v1/trabajadores?active=` | Trabajadores de la empresa |
+| `POST /v1/trabajadores` | Registrar: `{"full_name"}` |
+| `PATCH /v1/trabajadores/{id}` | Renombrar, dar de baja o reactivar: `{"full_name", "is_active"}` |
+| `GET /v1/ordenes?status=COMPLETED&delivered=false` | Pendientes de entrega |
+| `PUT /v1/ordenes/{id}/trabajo` | `{"worker_id", "service", "vehicle_color", "has_baby_seat"}` |
+| `POST /v1/ordenes/{id}/entrega` | `{"signer_name", "signer_type", "signature_png"}`. El tipo es `COMPANY_EMPLOYEE` u `OWNER` y la firma va en base64 |
+| `GET /v1/ordenes/{id}/firma` | Imagen de la firma |
+| `POST /v1/ordenes/{id}/correcciones` | `{"reason"}` y los datos que cambian. Acepta `Idempotency-Key` |
+| `GET /v1/ordenes/{id}/correcciones` | Correcciones, de la más antigua a la más reciente |
+| `GET /v1/reportes/ordenes.xlsx?from=&to=&organization_id=` | Reporte en Excel. La empresa es opcional |
 
 ## Eventos
 

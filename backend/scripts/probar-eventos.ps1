@@ -75,10 +75,10 @@ function Audit-Messages {
 
 function New-Order($rental, $wash, $suffix) {
     $plate = "PB" + (Get-Random -Minimum 1000 -Maximum 9999)
-    $vehicle = Api POST "/api/vehicles/vehicles" @{
+    $vehicle = Api POST "/v1/vehiculos" @{
         plate = $plate; brand = "Toyota"; model = "Corolla"; year = 2022; branch = "Quito Norte"
     } $rental
-    $order = Api POST "/api/services/requests" @{
+    $order = Api POST "/v1/ordenes" @{
         vehicle_id = $vehicle.id; provider_org_id = $wash.org; type = "WASH"; notes = "Lavado completo $suffix"
     } $rental
     return @{ vehicle = $vehicle; order = $order }
@@ -86,7 +86,7 @@ function New-Order($rental, $wash, $suffix) {
 
 # --- 0. Salud ------------------------------------------------------------------
 Step "Comprobando que el backend responde"
-$health = Api GET "/api/health"
+$health = Api GET "/v1/salud"
 if ($health.status -ne "ok") { throw "El backend no está sano: $($health | ConvertTo-Json -Depth 5)" }
 Ok "gateway, users, vehicles, services y monitoring arriba"
 
@@ -100,15 +100,15 @@ foreach ($o in @(
         @{ key = "rental"; name = "RentCar Ecuador $suffix"; type = "RENTAL" },
         @{ key = "wash"; name = "Lavado Express $suffix"; type = "WASH_CENTER" })) {
     $email = "$($o.key)-$suffix@demo.nexus.ec"
-    $reg = Api POST "/api/users/auth/register-organization" @{
+    $reg = Api POST "/v1/auth/registro" @{
         organization_name = $o.name; organization_type = $o.type
         full_name = "Admin $($o.key)"; email = $email; password = $password
     }
-    $login = Api POST "/api/users/auth/login" @{ email = $email; password = $password }
+    $login = Api POST "/v1/auth/login" @{ email = $email; password = $password }
     $orgs[$o.key] = @{ org = $reg.organization.id; token = $login.access_token }
     Ok "$($o.name)  ($($o.type))"
 }
-Api POST "/api/users/organization-links" @{ provider_org_id = $orgs.wash.org } $orgs.rental.token | Out-Null
+Api POST "/v1/vinculos" @{ provider_org_id = $orgs.wash.org } $orgs.rental.token | Out-Null
 Ok "Vínculo RentCar -> Lavado creado"
 
 $pause = 0
@@ -130,7 +130,7 @@ Ok "Vehículo $($a.vehicle.plate) registrado (versión $($a.vehicle.version))"
 Ok "Orden $($a.order.id) creada en estado $($a.order.status)"
 foreach ($st in "ACCEPTED", "IN_PROGRESS", "COMPLETED") {
     Start-Sleep -Seconds $pause
-    $r = Api POST "/api/services/requests/$($a.order.id)/transition" @{ to_status = $st } $orgs.wash.token
+    $r = Api POST "/v1/ordenes/$($a.order.id)/transicion" @{ to_status = $st } $orgs.wash.token
     Ok "Orden -> $($r.status) (versión $($r.version))"
 }
 

@@ -4,8 +4,8 @@
 
 .DESCRIPTION
   1. Inicia sesión en Firebase Authentication con correo y contraseña.
-  2. Envía el ID token de Firebase a POST /api/users/auth/firebase.
-  3. Usa el JWT propio de NEXUS para consultar GET /api/users/me.
+  2. Envía el ID token de Firebase a POST /v1/auth/firebase.
+  3. Usa el JWT propio de NEXUS para consultar GET /v1/usuarios/yo.
   La contraseña se pide en una ventana de Windows y nunca se muestra.
 
 .EXAMPLE
@@ -44,7 +44,7 @@ Write-Host "      OK. UID de Firebase: $($fb.localId)" -ForegroundColor Green
 Write-Host "[2/3] Intercambiando el token de Firebase por el JWT de NEXUS..." -ForegroundColor Cyan
 try {
     $nx = Invoke-RestMethod -Method Post `
-        -Uri "$Gateway/api/users/auth/firebase" `
+        -Uri "$Gateway/v1/auth/firebase" `
         -ContentType "application/json" `
         -Body (@{ id_token = $fb.idToken } | ConvertTo-Json)
 } catch { Show-HttpError $_; exit 1 }
@@ -52,7 +52,7 @@ Write-Host "      OK. Tipo: $($nx.token_type) | Vigencia: $($nx.expires_in) s" -
 
 Write-Host "[3/3] Consultando /me con el JWT de NEXUS..." -ForegroundColor Cyan
 try {
-    $me = Invoke-RestMethod -Uri "$Gateway/api/users/me" `
+    $me = Invoke-RestMethod -Uri "$Gateway/v1/usuarios/yo" `
         -Headers @{ Authorization = "Bearer $($nx.access_token)" }
 } catch { Show-HttpError $_; exit 1 }
 Write-Host "      OK." -ForegroundColor Green

@@ -5,7 +5,6 @@ import io
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
-from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import xlsxwriter
@@ -17,7 +16,7 @@ from app.clients import UpstreamError, UsersInternalClient
 from app.core.config import Settings
 from app.core.deps import Identity
 from app.models import OrderCorrection, ServiceRequest, ServiceStatus, ServiceType
-from app.services.work_service import png_size, signature_key
+from app.services.work_service import png_size
 from app.storage import SignatureStorage, StorageUnavailable
 
 MAX_DAYS = 366
@@ -48,7 +47,7 @@ class ReportData:
     corrections: list[OrderCorrection]
     organizations: dict[str, str]
     users: dict[str, str]
-    signatures: dict[UUID, bytes] = field(default_factory=dict)
+    signatures: dict[str, bytes] = field(default_factory=dict)
 
     def local(self, moment: datetime) -> datetime:
         if moment.tzinfo is None:
@@ -66,7 +65,7 @@ async def build_report(
     *,
     start: date,
     end: date,
-    counterpart: UUID | None,
+    counterpart: str | None,
     request_id: str,
 ) -> bytes:
     if end < start:
@@ -128,10 +127,10 @@ async def build_report(
         ) from exc
 
     organizations = names["organizations"]
-    title = organizations.get(str(org), "Empresa")
+    title = organizations.get(org, "Empresa")
     if counterpart is not None and orders:
         # Sin órdenes en común no se revela el nombre de la otra empresa.
-        title += f" y {organizations.get(str(counterpart), 'otra empresa')}"
+        title += f" y {organizations.get(counterpart, 'otra empresa')}"
     data = ReportData(
         start, end, zone, title, orders, corrections, organizations, names["users"]
     )
@@ -149,18 +148,18 @@ def _utc(day: date, zone: ZoneInfo) -> datetime:
 
 async def _load_signatures(
     orders: list[ServiceRequest], storage: SignatureStorage
-) -> dict[UUID, bytes]:
+) -> dict[str, bytes]:
     """Si MinIO falla, el reporte sale igual con el texto "Firma no disponible"."""
     limit = asyncio.Semaphore(16)
     unavailable = False
 
-    async def load(order: ServiceRequest) -> tuple[UUID, bytes] | None:
+    async def load(order: ServiceRequest) -> tuple[str, bytes] | None:
         nonlocal unavailable
         async with limit:
             if unavailable:
                 return None  # no se espera otro plazo por cada firma
             try:
-                return order.id, await storage.load(signature_key(order))
+                return order.id, await storage.load(order.signature_key)
             except StorageUnavailable:
                 unavailable = True
                 return None
@@ -292,7 +291,7 @@ def _detail(book, data: ReportData, subtitle: str, formats: dict) -> None:
         sheet.add([
             number,
             data.local(order.created_at),
-            data.organizations.get(str(order.requester_org_id), ""),
+            data.organizations.get(order.requester_org_id, ""),
             order.vehicle_plate,
             order.vehicle_model,
             order.vehicle_color,

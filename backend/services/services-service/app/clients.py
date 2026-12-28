@@ -6,7 +6,6 @@ servicios.
 """
 
 from collections.abc import Iterable
-from uuid import UUID
 
 import httpx
 
@@ -35,16 +34,16 @@ class UsersInternalClient:
 
     async def check_link(
         self,
-        requester_org_id: UUID,
-        provider_org_id: UUID,
+        requester_org_id: str,
+        provider_org_id: str,
         request_id: str,
     ) -> bool:
         try:
             response = await self._client.get(
                 "/internal/organization-links/check",
                 params={
-                    "requester": str(requester_org_id),
-                    "provider": str(provider_org_id),
+                    "requester": requester_org_id,
+                    "provider": provider_org_id,
                 },
                 headers={"X-Request-ID": request_id},
             )
@@ -61,7 +60,7 @@ class UsersInternalClient:
 
 
     async def get_names(
-        self, organization_ids: Iterable[UUID], user_ids: Iterable[UUID], request_id: str
+        self, organization_ids: Iterable[str], user_ids: Iterable[str], request_id: str
     ) -> dict[str, dict[str, str]]:
         """Nombres por id: ``{"organizations": {...}, "users": {...}}``."""
         try:
@@ -90,7 +89,7 @@ class VehiclesInternalClient:
     async def close(self) -> None:
         await self._client.aclose()
 
-    async def get_vehicle(self, vehicle_id: UUID, request_id: str) -> dict:
+    async def get_vehicle(self, vehicle_id: str, request_id: str) -> dict:
         try:
             response = await self._client.get(
                 f"/internal/vehicles/{vehicle_id}",
@@ -111,9 +110,9 @@ class VehiclesInternalClient:
 
     async def update_status(
         self,
-        vehicle_id: UUID,
+        vehicle_id: str,
         new_status: str,
-        changed_by: UUID,
+        changed_by: str,
         request_id: str,
     ) -> dict:
         try:

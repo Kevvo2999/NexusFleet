@@ -61,33 +61,33 @@ aplican automáticamente al arrancar el contenedor (`alembic upgrade head`).
 
 ## API
 
-Todas las rutas se consumen a través del gateway con el prefijo `/api/users`.
+Todas las rutas se consumen a través del gateway.
 
 ### Públicas
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| POST | `/auth/register-organization` | Crea organización + primer usuario ADMIN. |
-| POST | `/auth/login` | Devuelve access token (15 min) y refresh token (7 días). |
-| POST | `/auth/refresh` | Renueva el access token a partir del refresh. |
+| POST | `/v1/auth/registro` | Crea organización + primer usuario ADMIN. |
+| POST | `/v1/auth/login` | Devuelve access token (15 min) y refresh token (7 días). |
+| POST | `/v1/auth/refresh` | Renueva el access token a partir del refresh. |
 
 ### Protegidas
 
 | Método | Ruta | Roles | Descripción |
 | --- | --- | --- | --- |
-| GET | `/me` | Todos | Perfil del usuario actual. |
-| POST | `/users` | ADMIN | Crea usuario en su organización. |
-| GET | `/users` | ADMIN, SUPERVISOR | Lista usuarios de su organización. |
-| PATCH | `/users/{id}` | ADMIN | Cambia rol y/o `is_active`. |
-| GET | `/organizations/me` | Todos | Organización del usuario. |
-| POST | `/organization-links` | ADMIN | Vincula su organización con otra. |
-| GET | `/organization-links` | Todos | Lista vínculos donde participa. |
+| GET | `/v1/usuarios/yo` | Todos | Perfil del usuario actual. |
+| POST | `/v1/usuarios` | ADMIN | Crea usuario en su organización. |
+| GET | `/v1/usuarios` | ADMIN, SUPERVISOR | Lista usuarios de su organización. |
+| PATCH | `/v1/usuarios/{id}` | ADMIN | Cambia rol y/o `is_active`. |
+| GET | `/v1/organizaciones/mia` | Todos | Organización del usuario. |
+| POST | `/v1/vinculos` | ADMIN | Vincula su organización con otra. |
+| GET | `/v1/vinculos` | Todos | Lista vínculos donde participa. |
 
 ## Flujo de autenticación
 
 1. El cliente registra una organización. Se crea el ADMIN inicial con hash
    Argon2 y `email` único.
-2. `POST /auth/login` valida las credenciales y devuelve:
+2. `POST /v1/auth/login` valida las credenciales y devuelve:
 
    ```json
    {
@@ -102,7 +102,7 @@ Todas las rutas se consumen a través del gateway con el prefijo `/api/users`.
    protegida.
 4. El gateway valida firma, expiración y `type = "access"`, y reenvía a
    users-service las cabeceras `X-User-Id`, `X-Org-Id` y `X-User-Role`.
-5. `POST /auth/refresh` acepta únicamente tokens con `type = "refresh"`.
+5. `POST /v1/auth/refresh` acepta únicamente tokens con `type = "refresh"`.
 
 ### Contenido del JWT
 
@@ -124,9 +124,9 @@ Gateway y users-service deben compartir el mismo valor.
 
 ## Protección en el gateway
 
-- Rutas públicas: `POST auth/register-organization`, `POST auth/login`,
-  `POST auth/refresh` y `GET health`.
-- Cualquier otra ruta bajo `/api/users` exige un access token válido.
+- Rutas públicas: `POST /v1/auth/registro`, `POST /v1/auth/login`,
+  `POST /v1/auth/firebase` y `POST /v1/auth/refresh`.
+- Cualquier otra ruta de `/v1` exige un access token válido.
 - Antes de reenviar, el gateway **elimina** `X-User-Id`, `X-Org-Id` y
   `X-User-Role` si vienen del cliente.
 - Después de validar el JWT, inyecta esas cabeceras con los valores del token.
@@ -140,10 +140,10 @@ cabeceras manualmente.
 
 - Todas las consultas de usuarios y vínculos se filtran por la organización
   autenticada.
-- `GET /users` solo devuelve usuarios de la propia organización.
-- `PATCH /users/{id}` devuelve `404` si el usuario pertenece a otra organización,
+- `GET /v1/usuarios` solo devuelve usuarios de la propia organización.
+- `PATCH /v1/usuarios/{id}` devuelve `404` si el usuario pertenece a otra organización,
   sin revelar su existencia.
-- `POST /organization-links` usa siempre la organización del ADMIN autenticado
+- `POST /v1/vinculos` usa siempre la organización del ADMIN autenticado
   como `requester_org_id`.
 - El servicio valida además que el `user_id` de las cabeceras pertenezca a la
   organización indicada y que el usuario y la organización estén activos.
@@ -167,7 +167,7 @@ contraseña incorrecta.
 ### Registro
 
 ```bash
-curl -s -X POST http://localhost:8000/api/users/auth/register-organization \
+curl -s -X POST http://localhost:8000/v1/auth/registro \
   -H "Content-Type: application/json" \
   -d '{
     "organization_name": "Renta Norte",
@@ -204,19 +204,19 @@ Respuesta `201`:
 ### Login y perfil
 
 ```bash
-TOKEN=$(curl -s -X POST http://localhost:8000/api/users/auth/login \
+TOKEN=$(curl -s -X POST http://localhost:8000/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@renta-norte.example.com","password":"ClaveSegura123"}' \
   | jq -r .access_token)
 
-curl -s http://localhost:8000/api/users/me \
+curl -s http://localhost:8000/v1/usuarios/yo \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Crear un OPERATOR
 
 ```bash
-curl -s -X POST http://localhost:8000/api/users/users \
+curl -s -X POST http://localhost:8000/v1/usuarios \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -230,7 +230,7 @@ curl -s -X POST http://localhost:8000/api/users/users \
 ### Actualizar rol o estado
 
 ```bash
-curl -s -X PATCH http://localhost:8000/api/users/users/<user_id> \
+curl -s -X PATCH http://localhost:8000/v1/usuarios/<user_id> \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"role":"TECHNICIAN","is_active":false}'
@@ -239,7 +239,7 @@ curl -s -X PATCH http://localhost:8000/api/users/users/<user_id> \
 ### Vincular organizaciones
 
 ```bash
-curl -s -X POST http://localhost:8000/api/users/organization-links \
+curl -s -X POST http://localhost:8000/v1/vinculos \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"provider_org_id":"<uuid-del-taller>"}'
@@ -293,7 +293,7 @@ Casos cubiertos:
 
 | Criterio | Resultado |
 | --- | --- |
-| Registrar organización, login y `/me` con token | ✅ |
+| Registrar organización, login y `/v1/usuarios/yo` con token | ✅ |
 | OPERATOR recibe `403` al crear usuarios | ✅ |
 | ADMIN de A no ve usuarios de B | ✅ |
 | `X-User-Role` falsificado ignorado por el gateway | ✅ |

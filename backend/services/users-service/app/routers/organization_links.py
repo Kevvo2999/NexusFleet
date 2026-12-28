@@ -7,7 +7,7 @@ from app.models import OrganizationLink, User, UserRole
 from app.schemas.links import OrganizationLinkCreateRequest, OrganizationLinkRead
 from app.services import link_service
 
-router = APIRouter(prefix="/organization-links", tags=["organization-links"])
+router = APIRouter(prefix="/vinculos", tags=["organization-links"])
 
 
 @router.post(

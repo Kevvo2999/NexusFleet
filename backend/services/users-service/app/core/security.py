@@ -9,6 +9,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
 from app.core.config import get_settings
+from app.core.ids import parse_id
 from app.models import User, UserRole
 
 settings = get_settings()
@@ -91,8 +92,8 @@ def decode_token(token: str, expected_type: str) -> dict[str, Any]:
         raise TokenError("Tipo de token inválido")
 
     try:
-        uuid.UUID(payload["sub"])
-        uuid.UUID(payload["organization_id"])
+        parse_id("usr", payload["sub"])
+        parse_id("org", payload["organization_id"])
         UserRole(payload["role"])
     except (KeyError, TypeError, ValueError) as exc:
         raise TokenError("Contenido del token inválido") from exc

@@ -2,19 +2,19 @@
 
 from datetime import datetime
 from typing import Annotated, Literal
-from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models import EvidenceStatus, IncidentSeverity, IncidentStatus, IncidentType
+from app.schemas.ids import OrderId, OrgId, UserId, VehicleId
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
 class IncidentCreateRequest(BaseModel):
-    vehicle_id: UUID
-    order_id: UUID | None = Field(
+    vehicle_id: VehicleId
+    order_id: OrderId | None = Field(
         default=None, description="Obligatorio si reporta el lavadero o taller de la orden"
     )
     type: IncidentType
@@ -29,7 +29,7 @@ class IncidentTransitionRequest(BaseModel):
 
 
 class IncidentAssignRequest(BaseModel):
-    workshop_org_id: UUID
+    workshop_org_id: OrgId
 
 
 class DiagnosisCreateRequest(BaseModel):
@@ -41,8 +41,8 @@ class DiagnosisRead(BaseModel):
 
     version: int
     text: str
-    author: UUID
-    author_org_id: UUID
+    author: UserId
+    author_org_id: OrgId
     created_at: datetime
 
 
@@ -50,14 +50,14 @@ class IncidentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: str
-    vehicle_id: UUID
+    vehicle_id: VehicleId
     plate: str
-    order_id: UUID | None
-    owner_org_id: UUID
-    provider_org_id: UUID | None
-    workshop_org_id: UUID | None
-    reported_by_org_id: UUID
-    reported_by: UUID
+    order_id: OrderId | None
+    owner_org_id: OrgId
+    provider_org_id: OrgId | None
+    workshop_org_id: OrgId | None
+    reported_by_org_id: OrgId
+    reported_by: UserId
     type: IncidentType
     severity: IncidentSeverity
     status: IncidentStatus
@@ -79,8 +79,8 @@ class IncidentHistoryRead(BaseModel):
     version: int
     from_status: IncidentStatus
     to_status: IncidentStatus
-    changed_by: UUID
-    changed_by_org_id: UUID
+    changed_by: UserId
+    changed_by_org_id: OrgId
     comment: str | None
     changed_at: datetime
 

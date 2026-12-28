@@ -8,13 +8,12 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
-# Rutas de users-service accesibles sin token (el resto queda protegido).
+# Rutas bajo /v1 accesibles sin token (el resto queda protegido).
 PUBLIC_ROUTES: set[tuple[str, str]] = {
-    ("POST", "auth/register-organization"),
+    ("POST", "auth/registro"),
     ("POST", "auth/login"),
     ("POST", "auth/firebase"),
     ("POST", "auth/refresh"),
-    ("GET", "health"),
 }
 
 VALID_ROLES = {"ADMIN", "SUPERVISOR", "OPERATOR", "TECHNICIAN"}

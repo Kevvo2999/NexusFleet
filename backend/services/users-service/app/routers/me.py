@@ -9,6 +9,6 @@ from app.schemas.users import UserRead
 router = APIRouter(tags=["users"])
 
 
-@router.get("/me", response_model=UserRead)
+@router.get("/usuarios/yo", response_model=UserRead)
 async def read_me(user: CurrentUser) -> User:
     return user
