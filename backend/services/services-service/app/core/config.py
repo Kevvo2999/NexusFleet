@@ -37,6 +37,16 @@ class Settings(BaseSettings):
     outbox_poll_interval_seconds: float = 1.0
     outbox_batch_size: int = 100
 
+    # Firmas de entrega en MinIO.
+    minio_internal_url: str = "http://minio:9000"
+    minio_root_user: str = ""
+    minio_root_password: SecretStr = SecretStr("")
+    signature_bucket: str = "nexus-firmas"
+
+    # Reporte en Excel: fechas en hora local y tamaño acotado al plazo del gateway.
+    report_timezone: str = "America/Guayaquil"
+    report_max_orders: int = 500
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

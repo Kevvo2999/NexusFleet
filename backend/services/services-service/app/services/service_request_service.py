@@ -84,7 +84,7 @@ def _vehicle_status_for(
     return None
 
 
-def _order_data(request: ServiceRequest) -> dict:
+def order_data(request: ServiceRequest) -> dict:
     return {
         "order_id": request.id,
         "vehicle_id": request.vehicle_id,
@@ -92,6 +92,7 @@ def _order_data(request: ServiceRequest) -> dict:
         "provider_org_id": request.provider_org_id,
         "type": request.type,
         "status": request.status,
+        "plate": request.vehicle_plate,
     }
 
 
@@ -109,8 +110,10 @@ async def _get_request(
     for_update: bool = False,
 ) -> ServiceRequest:
     statement = select(ServiceRequest).where(ServiceRequest.id == request_id)
-    if for_update and db.get_bind().dialect.name == "postgresql":
-        statement = statement.with_for_update()
+    if for_update:
+        # populate_existing: con la fila bloqueada se leen sus datos actuales,
+        # no los que la sesión ya tuviera en memoria.
+        statement = statement.with_for_update().execution_options(populate_existing=True)
 
     result = await db.execute(statement)
     request = result.scalar_one_or_none()
@@ -123,9 +126,9 @@ async def _get_request(
 
 
 async def get_request(
-    db: AsyncSession, identity: Identity, request_id: UUID
+    db: AsyncSession, identity: Identity, request_id: UUID, *, for_update: bool = False
 ) -> ServiceRequest:
-    request = await _get_request(db, request_id)
+    request = await _get_request(db, request_id, for_update=for_update)
     if not _is_participant(identity, request):
         # 404 intencional: no se revela la existencia de solicitudes ajenas.
         raise HTTPException(
@@ -146,6 +149,7 @@ async def list_requests(
     *,
     request_status: ServiceStatus | None = None,
     vehicle_id: UUID | None = None,
+    delivered: bool | None = None,
 ) -> list[ServiceRequest]:
     statement = select(ServiceRequest).where(
         or_(
@@ -157,6 +161,9 @@ async def list_requests(
         statement = statement.where(ServiceRequest.status == request_status)
     if vehicle_id is not None:
         statement = statement.where(ServiceRequest.vehicle_id == vehicle_id)
+    if delivered is not None:
+        column = ServiceRequest.delivered_at
+        statement = statement.where(column.is_not(None) if delivered else column.is_(None))
 
     result = await db.execute(
         statement.order_by(ServiceRequest.created_at.desc(), ServiceRequest.id)
@@ -247,6 +254,8 @@ async def create_request(
         type=payload.type,
         status=ServiceStatus.PENDING,
         notes=payload.notes.strip() if payload.notes else None,
+        vehicle_plate=vehicle.get("plate"),
+        vehicle_model=f"{vehicle.get('brand', '')} {vehicle.get('model', '')}".strip() or None,
         created_by=identity.user_id,
         version=1,
     )
@@ -261,7 +270,7 @@ async def create_request(
         aggregate_version=service_request.version,
         organization_id=service_request.requester_org_id,
         data={
-            **_order_data(service_request),
+            **order_data(service_request),
             "notes": service_request.notes,
             "created_by": identity.user_id,
         },
@@ -365,7 +374,7 @@ async def transition_request(
         aggregate_version=request.version,
         organization_id=request.requester_org_id,
         data={
-            **_order_data(request),
+            **order_data(request),
             "from_status": from_status,
             "to_status": target,
             "changed_by": identity.user_id,

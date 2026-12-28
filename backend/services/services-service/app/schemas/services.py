@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models import ServiceStatus, ServiceType
+from app.models import ServiceStatus, ServiceType, SignerType
 
 
 class ServiceRequestCreateRequest(BaseModel):
@@ -31,6 +31,17 @@ class ServiceRequestRead(BaseModel):
     status: ServiceStatus
     version: int
     notes: str | None
+    vehicle_plate: str | None
+    vehicle_model: str | None
+    vehicle_color: str | None
+    has_baby_seat: bool | None
+    service: str | None
+    worker_id: str | None
+    worker_name: str | None
+    signer_name: str | None
+    signer_type: SignerType | None
+    delivered_at: datetime | None
+    delivered_by: UUID | None
     created_by: UUID
     created_at: datetime
     updated_at: datetime

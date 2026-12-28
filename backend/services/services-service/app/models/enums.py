@@ -24,6 +24,13 @@ class ServiceStatus(str, enum.Enum):
     CANCELLED = "CANCELLED"
 
 
+class SignerType(str, enum.Enum):
+    """Quién recibe el vehículo."""
+
+    COMPANY_EMPLOYEE = "COMPANY_EMPLOYEE"
+    OWNER = "OWNER"
+
+
 ACTIVE_SERVICE_STATUSES = frozenset(
     {
         ServiceStatus.PENDING,

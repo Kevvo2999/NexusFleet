@@ -7,6 +7,7 @@ from app.models import DeliveryStatus, Device, Notification, ProcessedEvent, Pus
 from app.push.sender import SimulatedSender
 from app.services.notifier import send_pending, store_event
 from tests.helpers import (
+    ORDER_ID,
     INCIDENT_ID,
     ORG_OTHER,
     ORG_RENT,
@@ -57,6 +58,20 @@ async def test_status_change_text_includes_comment(session_factory):
     notification = (await rows(session_factory, Notification))[0]
     assert notification.title == "Solicitud de lavado: Rechazada"
     assert "de Pendiente a Rechazada" in notification.body and "Sin cupo hoy" in notification.body
+
+
+async def test_delivery_and_correction_notify_both_organizations(session_factory):
+    for version, event_type in ((5, "orden.entregada"), (6, "orden.corregida")):
+        event = order_event(version, "COMPLETED")
+        event["type"] = event_type
+        event["data"].update(plate="PBA-1234", reason="Color equivocado")
+        await store_event(session_factory, event)
+
+    found = await rows(session_factory, Notification)
+    assert len(found) == 4
+    assert {n.title for n in found} == {
+        "Vehículo PBA-1234 entregado", f"Corrección en orden {ORDER_ID[:8]}",
+    }
 
 
 async def test_incident_notifies_owner_and_provider(session_factory):

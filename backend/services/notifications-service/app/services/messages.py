@@ -54,6 +54,14 @@ def render(event_type: str, data: dict[str, Any], organization_id: str) -> tuple
         body = f"{order}: pasó de {previous} a {current}.{_comment(data)}"
         return f"Solicitud de {service}: {current}", body
 
+    if event_type == "orden.entregada":
+        return f"Vehículo {data['plate'] or ''} entregado".replace("  ", " "), (
+            f"{_order(data)[1]}: la entrega quedó firmada."
+        )
+
+    if event_type == "orden.corregida":
+        return f"Corrección en {_order(data)[1].lower()}", f"Motivo: {data['reason']}"
+
     if event_type == "incidente.reportado":
         severity = SEVERITY_NAMES.get(data["severity"], data["severity"])
         return f"Incidente en {data['plate']} (gravedad {severity})", data["title"]

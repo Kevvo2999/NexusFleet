@@ -4,6 +4,9 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
     Integer,
     DateTime,
     Enum,
@@ -11,6 +14,7 @@ from sqlalchemy import (
     Index,
     String,
     Text,
+    UniqueConstraint,
     Uuid,
     func,
     text,
@@ -18,7 +22,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
-from app.models.enums import ServiceStatus, ServiceType
+from app.models.enums import ServiceStatus, ServiceType, SignerType
 
 # Estados que impiden que un vehículo tenga otra solicitud activa a la vez.
 ACTIVE_STATUS_SQL = "status IN ('PENDING', 'ACCEPTED', 'IN_PROGRESS')"
@@ -26,6 +30,25 @@ ACTIVE_STATUS_SQL = "status IN ('PENDING', 'ACCEPTED', 'IN_PROGRESS')"
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+class Worker(Base):
+    """Persona que realiza los trabajos. No tiene cuenta de usuario."""
+
+    __tablename__ = "workers"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "name_key", name="uq_workers_org_name"),
+    )
+
+    id: Mapped[str] = mapped_column(String(48), primary_key=True)
+    organization_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    full_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    name_key: Mapped[str] = mapped_column(String(160), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, server_default=func.now()
+    )
 
 
 class ServiceRequest(Base):
@@ -86,6 +109,31 @@ class ServiceRequest(Base):
         server_default=func.now(),
     )
 
+    # Copia de los datos del vehículo al crear la orden: el proveedor no tiene
+    # acceso a la flota del cliente.
+    vehicle_plate: Mapped[str | None] = mapped_column(String(32))
+    vehicle_model: Mapped[str | None] = mapped_column(String(160))
+
+    # Trabajo realizado. El nombre se copia para que el historial no cambie si
+    # el trabajador se renombra.
+    vehicle_color: Mapped[str | None] = mapped_column(String(50))
+    has_baby_seat: Mapped[bool | None] = mapped_column(Boolean)
+    service: Mapped[str | None] = mapped_column(String(500))
+    worker_id: Mapped[str | None] = mapped_column(
+        ForeignKey("workers.id", name="fk_service_requests_worker")
+    )
+    worker_name: Mapped[str | None] = mapped_column(String(120))
+    registered_by: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True))
+
+    # Entrega con firma. COMPLETED sin ``delivered_at`` = pendiente de entrega.
+    signer_name: Mapped[str | None] = mapped_column(String(120))
+    signer_type: Mapped[SignerType | None] = mapped_column(
+        Enum(SignerType, name="signer_type", native_enum=False, length=32)
+    )
+    signature_sha256: Mapped[str | None] = mapped_column(String(64))
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    delivered_by: Mapped[uuid.UUID | None] = mapped_column(Uuid(as_uuid=True))
+
     history: Mapped[list["ServiceStatusHistory"]] = relationship(
         back_populates="service_request",
         cascade="all, delete-orphan",
@@ -122,3 +170,31 @@ class ServiceStatusHistory(Base):
     comment: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     service_request: Mapped[ServiceRequest] = relationship(back_populates="history")
+
+
+class OrderCorrection(Base):
+    """Corrección posterior a la entrega: solo se agregan, nunca se editan."""
+
+    __tablename__ = "order_corrections"
+    __table_args__ = (
+        UniqueConstraint("service_request_id", "version", name="uq_corrections_version"),
+        UniqueConstraint(
+            "service_request_id", "idempotency_key", name="uq_corrections_idempotency"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(
+        BigInteger().with_variant(Integer(), "sqlite"), primary_key=True, autoincrement=True
+    )
+    service_request_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("service_requests.id", ondelete="CASCADE"), nullable=False
+    )
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    reason: Mapped[str] = mapped_column(String(500), nullable=False)
+    changes: Mapped[dict] = mapped_column(JSON, nullable=False)  # campo -> {from, to}
+    corrected_by: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), nullable=False)
+    corrected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=_utcnow, server_default=func.now()
+    )
+    idempotency_key: Mapped[str | None] = mapped_column(String(100))
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)

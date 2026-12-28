@@ -25,6 +25,7 @@ from app.clients import UpstreamError, UpstreamNotFound
 from app.core.deps import get_db
 from app.main import app
 from app.models import Base
+from app.storage import StorageUnavailable
 
 TEST_DATABASE_URL = "sqlite+aiosqlite://"
 
@@ -49,8 +50,34 @@ class FakeUsersClient:
         )
         return self.linked
 
+    async def get_names(self, organization_ids, user_ids, request_id):
+        if self.error is not None:
+            raise self.error
+        return {
+            "organizations": {str(value): f"Empresa {str(value)[0]}" for value in organization_ids},
+            "users": {str(value): f"Usuario {str(value)[0]}" for value in user_ids},
+        }
+
     async def close(self) -> None:
         return None
+
+
+class FakeStorage:
+    """Doble de MinIO."""
+
+    def __init__(self) -> None:
+        self.objects: dict[str, bytes] = {}
+        self.down = False
+
+    async def save(self, key, content, sha256):
+        if self.down:
+            raise StorageUnavailable
+        self.objects[key] = content
+
+    async def load(self, key):
+        if self.down:
+            raise StorageUnavailable
+        return self.objects[key]
 
 
 class FakeVehiclesClient:
@@ -72,6 +99,9 @@ class FakeVehiclesClient:
             "id": vehicle_id,
             "organization_id": organization_id,
             "status": status,
+            "plate": "PBA-1234",
+            "brand": "Toyota",
+            "model": "Corolla",
         }
 
     async def get_vehicle(self, vehicle_id, request_id):
@@ -132,6 +162,7 @@ async def upstreams():
     return SimpleNamespace(
         users=FakeUsersClient(),
         vehicles=FakeVehiclesClient(),
+        storage=FakeStorage(),
     )
 
 
@@ -143,6 +174,7 @@ async def client(session_factory, upstreams):
 
     app.state.users_client = upstreams.users
     app.state.vehicles_client = upstreams.vehicles
+    app.state.storage = upstreams.storage
     app.dependency_overrides[get_db] = override_get_db
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as http_client:

@@ -55,12 +55,14 @@ async def list_requests(
     identity: CurrentIdentity,
     request_status: ServiceStatus | None = Query(default=None, alias="status"),
     vehicle_id: UUID | None = None,
+    delivered: bool | None = None,
 ) -> list[ServiceRequest]:
     return await service_request_service.list_requests(
         db,
         identity,
         request_status=request_status,
         vehicle_id=vehicle_id,
+        delivered=delivered,
     )
 
 

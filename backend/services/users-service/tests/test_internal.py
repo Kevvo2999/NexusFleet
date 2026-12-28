@@ -1,5 +1,7 @@
 """Pruebas del endpoint interno de comprobación de vínculos."""
 
+from uuid import uuid4
+
 from tests.helpers import identity_headers, register_organization
 
 
@@ -42,3 +44,18 @@ async def test_internal_link_check_reports_active_link(client):
     )
     assert found.status_code == 200
     assert found.json() == {"linked": True}
+
+
+async def test_internal_names_skips_unknown_ids(client):
+    body = await register_organization(client)
+    response = await client.post(
+        "/internal/names",
+        json={
+            "organization_ids": [body["organization"]["id"], str(uuid4())],
+            "user_ids": [body["user"]["id"]],
+        },
+    )
+    assert response.json() == {
+        "organizations": {body["organization"]["id"]: "Renta Norte"},
+        "users": {body["user"]["id"]: "Admin Norte"},
+    }

@@ -17,7 +17,8 @@ from app.events.publisher import RabbitPublisher
 from app.events.relay import OutboxRelay
 from app.core.logging import configure_logging
 from app.core.middleware import RequestIDMiddleware
-from app.routers import health, internal, requests
+from app.routers import health, internal, requests, work, workers
+from app.storage import SignatureStorage
 
 configure_logging()
 logger = logging.getLogger("app.main")
@@ -34,6 +35,8 @@ async def lifespan(app: FastAPI):
         base_url=settings.vehicles_service_url,
         timeout=settings.internal_timeout_seconds,
     )
+
+    app.state.storage = SignatureStorage(settings)
 
     logger.info(
         "Iniciando services-service",
@@ -111,4 +114,6 @@ async def validation_exception_handler(
 
 app.include_router(health.router)
 app.include_router(requests.router)
+app.include_router(work.router)
+app.include_router(workers.router)
 app.include_router(internal.router)

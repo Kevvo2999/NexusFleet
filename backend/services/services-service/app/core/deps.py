@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.clients import UsersInternalClient, VehiclesInternalClient
 from app.core.database import SessionLocal
 from app.models import UserRole
+from app.storage import SignatureStorage
 
 
 async def get_db() -> AsyncIterator[AsyncSession]:
@@ -80,5 +81,10 @@ def get_vehicles_client(request: Request) -> VehiclesInternalClient:
     return request.app.state.vehicles_client
 
 
+def get_storage(request: Request) -> SignatureStorage:
+    return request.app.state.storage
+
+
+StorageDep = Annotated[SignatureStorage, Depends(get_storage)]
 UsersClientDep = Annotated[UsersInternalClient, Depends(get_users_client)]
 VehiclesClientDep = Annotated[VehiclesInternalClient, Depends(get_vehicles_client)]

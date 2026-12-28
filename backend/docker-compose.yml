@@ -186,6 +186,11 @@ services:
       USERS_SERVICE_URL: ${USERS_SERVICE_URL:-http://users-service:8000}
       VEHICLES_SERVICE_URL: ${VEHICLES_SERVICE_URL:-http://vehicles-service:8000}
       INTERNAL_TIMEOUT_SECONDS: ${INTERNAL_TIMEOUT_SECONDS:-2}
+      # Firmas de entrega (bucket nexus-firmas).
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Define MINIO_ROOT_USER en .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Define MINIO_ROOT_PASSWORD en .env}
+      # Zona horaria de las fechas del reporte en Excel.
+      REPORT_TIMEZONE: ${REPORT_TIMEZONE:-America/Guayaquil}
       # Mensajería: el publicador de outbox envía los eventos a RabbitMQ.
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
     # Sin puerto publicado: solo es accesible desde nexus-network.

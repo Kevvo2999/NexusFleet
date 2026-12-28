@@ -5,6 +5,7 @@ Las llamadas son internas (red Docker), con timeouts cortos y propagación del
 servicios.
 """
 
+from collections.abc import Iterable
 from uuid import UUID
 
 import httpx
@@ -56,6 +57,26 @@ class UsersInternalClient:
         try:
             return bool(response.json().get("linked"))
         except ValueError as exc:
+            raise UpstreamError("users-service") from exc
+
+
+    async def get_names(
+        self, organization_ids: Iterable[UUID], user_ids: Iterable[UUID], request_id: str
+    ) -> dict[str, dict[str, str]]:
+        """Nombres por id: ``{"organizations": {...}, "users": {...}}``."""
+        try:
+            response = await self._client.post(
+                "/internal/names",
+                json={
+                    "organization_ids": [str(value) for value in organization_ids],
+                    "user_ids": [str(value) for value in user_ids],
+                },
+                headers={"X-Request-ID": request_id},
+            )
+            if response.status_code != 200:
+                raise UpstreamError("users-service")
+            return response.json()
+        except (httpx.HTTPError, ValueError) as exc:
             raise UpstreamError("users-service") from exc
 
 
