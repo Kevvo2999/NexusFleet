@@ -1,0 +1,156 @@
+@let item = order();
+@if (item.service || steps().length > 0) {
+  <section>
+    <h2>Trabajo realizado</h2>
+    @if (open() === 'register' || open() === 'correct') {
+      <form class="form" [formGroup]="workForm" (ngSubmit)="saveWork()" novalidate>
+        @if (error()) {
+          <p class="notice error" role="alert">{{ error() }}</p>
+        }
+        <div>
+          <label for="worker">Quién lo hizo</label>
+          <select id="worker" fieldError="Elige a alguien." formControlName="worker_id">
+            <option value="" disabled>Elige a alguien</option>
+            @for (worker of workers(); track worker.id) {
+              <option [value]="worker.id">{{ worker.full_name }}</option>
+            }
+          </select>
+          @if (workspace.isManager()) {
+            <p class="hint">
+              Los trabajadores se agregan en <a routerLink="/administracion">Administración</a>.
+            </p>
+          } @else if (workers().length === 0) {
+            <p class="hint">
+              Un administrador o supervisor debe agregar primero a los trabajadores.
+            </p>
+          }
+        </div>
+        <div>
+          <label for="service">Servicio</label>
+          <input
+            id="service"
+            fieldError="Escribe el servicio."
+            formControlName="service"
+            maxlength="500"
+            autocomplete="off"
+          />
+        </div>
+        <div>
+          <label for="color">Color del vehículo</label>
+          <input
+            id="color"
+            fieldError="Escribe el color."
+            formControlName="vehicle_color"
+            maxlength="50"
+            autocomplete="off"
+          />
+        </div>
+        <label class="check">
+          <input type="checkbox" formControlName="has_baby_seat" />
+          Lleva silla para bebé
+        </label>
+        @if (open() === 'correct') {
+          <div>
+            <label for="reason">Motivo de la corrección</label>
+            <textarea id="reason" formControlName="reason" maxlength="500"></textarea>
+            <p class="hint">Lo verán las dos empresas, junto con el dato anterior y el nuevo.</p>
+          </div>
+        }
+        <div class="actions">
+          <button type="submit" class="primary" [disabled]="sending()">
+            {{ open() === 'correct' ? 'Guardar corrección' : 'Guardar trabajo' }}
+          </button>
+          <button type="button" (click)="open.set(null)">Volver</button>
+        </div>
+      </form>
+    } @else {
+      @if (item.service) {
+        <dl class="facts">
+          <div class="wide">
+            <dt>Servicio</dt>
+            <dd>{{ item.service }}</dd>
+          </div>
+          <div>
+            <dt>Trabajador</dt>
+            <dd>{{ item.worker_name }}</dd>
+          </div>
+          <div>
+            <dt>Color del vehículo</dt>
+            <dd>{{ item.vehicle_color }}</dd>
+          </div>
+          <div>
+            <dt>Silla para bebé</dt>
+            <dd>{{ item.has_baby_seat ? 'Sí' : 'No' }}</dd>
+          </div>
+        </dl>
+      }
+      @if (steps().includes('register')) {
+        <button type="button" class="below" (click)="start('register')">
+          {{ item.service ? 'Editar trabajo' : 'Registrar trabajo' }}
+        </button>
+      } @else if (steps().includes('correct')) {
+        <button type="button" class="below" (click)="start('correct')">Corregir datos</button>
+      }
+    }
+    @if (corrections.hasValue()) {
+      @for (correction of corrections.value(); track correction.version) {
+        <article>
+          <p>Corregido: {{ correction.reason }}</p>
+          @for (change of changes(correction); track change[0]) {
+            <p>
+              {{ fields[change[0]] ?? change[0] }}: <del>{{ show(change[1].from) }}</del>
+              {{ show(change[1].to) }}
+            </p>
+          }
+          <p class="muted">{{ who(correction) }}, {{ dateTime(correction.corrected_at) }}</p>
+        </article>
+      }
+    }
+  </section>
+}
+@if (steps().includes('deliver')) {
+  <section>
+    <h2>Entrega</h2>
+    @if (open() === 'deliver') {
+      <form class="form" [formGroup]="deliveryForm" (ngSubmit)="deliver()" novalidate>
+        @if (error()) {
+          <p class="notice error" role="alert">{{ error() }}</p>
+        }
+        <div>
+          <label for="signer">Quién recibe el vehículo</label>
+          <input
+            id="signer"
+            fieldError="Escribe el nombre de quien recibe."
+            formControlName="signer_name"
+            maxlength="120"
+            autocomplete="off"
+          />
+        </div>
+        <fieldset>
+          <legend class="visually-hidden">Quién es</legend>
+          <label class="choice">
+            <input type="radio" formControlName="signer_type" value="COMPANY_EMPLOYEE" />
+            <span>Empleado de la empresa</span>
+          </label>
+          <label class="choice">
+            <input type="radio" formControlName="signer_type" value="OWNER" />
+            <span>Propietario</span>
+          </label>
+        </fieldset>
+        <div>
+          <p class="legend">Firma</p>
+          <app-signature-pad />
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary" [disabled]="sending()">
+            {{ sending() ? 'Guardando…' : 'Entregar vehículo' }}
+          </button>
+          <button type="button" (click)="open.set(null)">Volver</button>
+        </div>
+      </form>
+    } @else {
+      <p>El vehículo espera a que alguien lo reciba y firme.</p>
+      <button type="button" class="primary" (click)="start('deliver')">Entregar con firma</button>
+    }
+  </section>
+}

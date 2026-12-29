@@ -1,0 +1,39 @@
+.below {
+  margin-top: 16px;
+}
+h2 + .below {
+  margin-top: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text);
+  font-size: 16px;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.legend {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+article {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+article p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+article .muted {
+  font-size: 14px;
+}
+del {
+  color: var(--muted);
+}

@@ -1,0 +1,29 @@
+<div class="statuses" role="group" aria-label="Vehículos por estado">
+  <button type="button" [attr.aria-pressed]="selected() === ''" (click)="pick.emit('')">
+    <span class="count">{{ vehicles().length }}</span>
+    <span class="name"><svg lucideCarFront size="18"></svg>Todos</span>
+  </button>
+  @for (option of statuses; track option) {
+    <button
+      type="button"
+      [attr.data-status]="option"
+      [attr.aria-pressed]="selected() === option"
+      (click)="pick.emit(option)"
+    >
+      <span class="count">{{ counts()[option] }}</span>
+      <span class="name"
+        ><svg [lucideIcon]="icons[option]" size="18"></svg>{{ labels[option] }}</span
+      >
+    </button>
+  }
+</div>
+<div class="lane" aria-hidden="true">
+  @for (option of statuses; track option) {
+    <span
+      [attr.data-status]="option"
+      [style.flex-grow]="counts()[option]"
+      [class.none]="counts()[option] === 0"
+      [class.dim]="selected() && selected() !== option"
+    ></span>
+  }
+</div>

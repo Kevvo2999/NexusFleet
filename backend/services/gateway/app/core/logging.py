@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 import sys
 from contextvars import ContextVar, Token
 from datetime import datetime, timezone
@@ -11,6 +12,14 @@ from app.core.config import get_settings
 
 # El request-id vive en el contexto de la petición actual.
 _request_id_ctx: ContextVar[str] = ContextVar("request_id", default="-")
+
+
+# El navegador envía el access token en la URL del WebSocket y uvicorn la registra.
+_URL_TOKEN = re.compile(r"([?&]token=)[^&\s\"']+")
+
+
+def _hide_token(text: str) -> str:
+    return _URL_TOKEN.sub(r"\1***", text)
 
 
 def set_request_id(value: str) -> Token:
@@ -43,7 +52,7 @@ class JsonFormatter(logging.Formatter):
             "service": getattr(record, "service", get_settings().service_name),
             "logger": record.name,
             "request_id": getattr(record, "request_id", "-"),
-            "message": record.getMessage(),
+            "message": _hide_token(record.getMessage()),
         }
 
         # Campos opcionales usados en los logs de acceso y de errores.
@@ -62,7 +71,7 @@ class JsonFormatter(logging.Formatter):
                 payload[field] = value
 
         if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
+            payload["exception"] = _hide_token(self.formatException(record.exc_info))
 
         return json.dumps(payload, ensure_ascii=False)
 

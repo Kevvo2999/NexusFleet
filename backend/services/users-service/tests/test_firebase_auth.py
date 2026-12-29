@@ -36,6 +36,7 @@ def make_firebase_token(
     *,
     uid: str = "firebase-uid-123",
     email: str | None = ADMIN_EMAIL,
+    email_verified: bool = True,
     audience: str = PROJECT_ID,
     issuer: str | None = None,
     expires_in: int = 3600,
@@ -53,6 +54,7 @@ def make_firebase_token(
     }
     if email is not None:
         claims["email"] = email
+        claims["email_verified"] = email_verified
     return jwt.encode(claims, key, algorithm="RS256", headers={"kid": "test"})
 
 
@@ -109,6 +111,14 @@ async def test_unknown_firebase_user_is_rejected(client):
         client,
         make_firebase_token(uid="otro-uid", email="desconocido@example.com"),
     )
+
+    assert response.status_code == 401
+
+
+async def test_unverified_email_is_not_linked(client):
+    await register_organization(client)
+
+    response = await firebase_login(client, make_firebase_token(email_verified=False))
 
     assert response.status_code == 401
 

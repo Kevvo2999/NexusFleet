@@ -32,7 +32,7 @@ describe('Session y authInterceptor', () => {
     session.login('a@b.ec', 'clave').subscribe();
     backend
       .expectOne('/v1/auth/login')
-      .flush({ access_token: 'acceso-1', refresh_token: 'renovar-1' });
+      .flush({ access_token: 'acceso-1', refresh_token: 'renovar-1', expires_in: 900 });
   }
 
   const unauthorized = { status: 401, statusText: 'Unauthorized' };
@@ -58,7 +58,7 @@ describe('Session y authInterceptor', () => {
 
     const refresh = backend.expectOne('/v1/auth/refresh');
     expect(refresh.request.body).toEqual({ refresh_token: 'renovar-1' });
-    refresh.flush({ access_token: 'acceso-2' });
+    refresh.flush({ access_token: 'acceso-2', expires_in: 900 });
 
     for (const url of ['/v1/vehiculos', '/v1/sucursales']) {
       const request = backend.expectOne(url);
@@ -73,7 +73,7 @@ describe('Session y authInterceptor', () => {
     let result: unknown;
     http.get('/v1/vehiculos').subscribe((value) => (result = value));
     backend.expectOne('/v1/vehiculos').flush({}, unauthorized);
-    backend.expectOne('/v1/auth/refresh').flush({ access_token: 'acceso-2' });
+    backend.expectOne('/v1/auth/refresh').flush({ access_token: 'acceso-2', expires_in: 900 });
     backend.expectOne('/v1/vehiculos').flush(['ok']);
     expect(result).toEqual(['ok']);
   });
@@ -94,5 +94,18 @@ describe('Session y authInterceptor', () => {
       .flush({}, { status: 503, statusText: 'Service Unavailable' });
     expect(session.active()).toBe(true);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('para el canal en vivo renueva el token solo si está por caducar', () => {
+    vi.useFakeTimers();
+    start();
+    login();
+    const tokens: string[] = [];
+    session.freshToken().subscribe((token) => tokens.push(token));
+    vi.advanceTimersByTime(890_000);
+    session.freshToken().subscribe((token) => tokens.push(token));
+    backend.expectOne('/v1/auth/refresh').flush({ access_token: 'acceso-2', expires_in: 900 });
+    expect(tokens).toEqual(['acceso-1', 'acceso-2']);
+    vi.useRealTimers();
   });
 });

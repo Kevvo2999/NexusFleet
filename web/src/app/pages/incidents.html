@@ -1,0 +1,105 @@
+<div class="page-title">
+  <h1>Incidentes</h1>
+  @if (workspace.ownsFleet()) {
+    <a class="button primary" routerLink="/incidentes/nuevo"
+      ><svg lucidePlus size="18"></svg>Reportar incidente</a
+    >
+  }
+</div>
+
+@if (incidents.error()) {
+  <div class="notice error" role="alert">
+    <p>{{ incidents.error() }}</p>
+    <button type="button" (click)="incidents.load()">Reintentar</button>
+  </div>
+}
+@if (incidents.loaded()) {
+  <div class="filters">
+    <div class="search">
+      <label for="search">Buscar</label>
+      <div class="field">
+        <svg lucideSearch size="18"></svg
+        ><input
+          #searchBox
+          id="search"
+          type="search"
+          placeholder="Placa o título"
+          autocomplete="off"
+          [value]="search()"
+          (input)="search.set(searchBox.value)"
+        />
+      </div>
+    </div>
+    <div>
+      <label for="severity">Gravedad</label>
+      <select #severityBox id="severity" (change)="pickSeverity(severityBox.value)">
+        <option value="">Todas</option>
+        @for (option of severityList; track option) {
+          <option [value]="option">{{ severities[option] }}</option>
+        }
+      </select>
+    </div>
+    <fieldset class="segments">
+      <legend class="visually-hidden">Mostrar</legend>
+      @for (option of views; track option.id) {
+        <label class="choice">
+          <input
+            type="radio"
+            name="view"
+            [checked]="view() === option.id"
+            (change)="pickView(option.id)"
+          />
+          <span>{{ option.label }}</span>
+        </label>
+      }
+    </fieldset>
+  </div>
+
+  @if (rows().length === 0) {
+    <p class="empty">
+      {{ view() === 'open' ? 'No hay incidentes abiertos.' : 'No hay incidentes que mostrar.' }}
+    </p>
+  } @else {
+    <table class="list">
+      <thead>
+        <tr>
+          <th scope="col" class="w-plate">Placa</th>
+          <th scope="col">Incidente</th>
+          <th scope="col" class="w-status">Gravedad</th>
+          <th scope="col" class="w-when">Último cambio</th>
+          <th scope="col" class="w-status">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (incident of rows(); track incident.id) {
+          <tr [style.view-transition-name]="transitionName(incident)">
+            <th scope="row">
+              <span class="plate">{{ incident.plate }}</span>
+            </th>
+            <td class="main">
+              <a [routerLink]="['/incidentes', incident.id]">{{ incident.title }}</a>
+            </td>
+            <td>
+              <span class="status" [attr.data-status]="incident.severity">{{
+                severities[incident.severity]
+              }}</span>
+            </td>
+            <td class="muted" [title]="dateTime(incident.updated_at)">
+              {{ clock.ago(incident.updated_at) }}
+            </td>
+            <td>
+              <span class="status" [attr.data-status]="incident.status">{{
+                labels[incident.status]
+              }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+  @if (fleet.olderIncidents()) {
+    <p><button type="button" (click)="fleet.loadOlderIncidents()">Cargar más antiguos</button></p>
+  }
+} @else if (!incidents.error()) {
+  <p class="empty" role="status">Cargando incidentes…</p>
+}

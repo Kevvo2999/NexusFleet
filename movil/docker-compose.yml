@@ -1,0 +1,23 @@
+# App móvil servida para el navegador del teléfono. Se une a la red del backend,
+# que debe estar encendido (backend/docker-compose.yml).
+name: nexus-movil
+
+services:
+  movil:
+    build: .
+    container_name: nexus-movil
+    restart: unless-stopped
+    ports:
+      - "${MOVIL_PORT:-4300}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - nexus-network
+
+networks:
+  nexus-network:
+    external: true

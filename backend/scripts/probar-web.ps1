@@ -55,7 +55,7 @@ foreach ($org in @(
         @{ key = "taller"; type = "WORKSHOP"; name = "Taller Andino" })) {
     $email = "$($org.key)-web-$suffix@demo.nexus.ec"
     $created = Api POST "/v1/auth/registro" @{
-        organization_name = "$($org.name) $suffix"; organization_type = $org.type
+        organization_name = $org.name; organization_type = $org.type
         full_name = "Admin $($org.name)"; email = $email; password = $password
     }
     $login = Api POST "/v1/auth/login" @{ email = $email; password = $password }
@@ -101,7 +101,10 @@ do {
 Check ($list.Count -eq 8) "Ocho vehículos en dos sucursales"
 Check ($states.Count -eq 4) "Hay vehículos disponibles, en lavado, en taller y fuera de servicio"
 
-Write-Host "`nPrueba de la web superada. Para verla, ingresa en $Web con:" -ForegroundColor Green
-Write-Host "   Correo:     $($orgs.renta.email)"
-Write-Host "   Contraseña: $password"
+Write-Host "`nPrueba de la web superada. Ingresa en $Web con estas cuentas:" -ForegroundColor Green
+Write-Host "   Empresa de renta: $($orgs.renta.email)"
+Write-Host "   Lavadero:         $($orgs.lavadero.email)"
+Write-Host "   Taller:           $($orgs.taller.email)"
+Write-Host "   Contraseña:       $password (la misma para las tres)"
+Write-Host "Cada pestaña guarda su propia sesión: abre dos y verás los cambios de una en la otra."
 if ($Abrir) { Start-Process $Web }

@@ -1,26 +1,84 @@
-<header>
+<a class="skip" href="#contenido" (click)="skip($event, content)">Saltar al contenido</a>
+<div class="side">
   <a class="brand" routerLink="/">
     <img class="mark" src="nexus-marca.png" alt="" width="32" height="32" />
-    NEXUS FLEET
+    <span>NEXUS FLEET</span>
   </a>
   <nav aria-label="Principal">
-    <a routerLink="/vehiculos" routerLinkActive="current" ariaCurrentWhenActive="page">Vehículos</a>
+    <a routerLink="/tablero" routerLinkActive="current" ariaCurrentWhenActive="page">
+      <svg lucideLayoutDashboard></svg><span>Tablero</span>
+    </a>
+    @if (workspace.ownsFleet()) {
+      <a routerLink="/vehiculos" routerLinkActive="current" ariaCurrentWhenActive="page">
+        <svg lucideCarFront></svg><span>Vehículos</span>
+      </a>
+    }
+    <a routerLink="/ordenes" routerLinkActive="current" ariaCurrentWhenActive="page">
+      <svg lucideClipboardList></svg><span>Órdenes</span>
+      @if (toAccept(); as total) {
+        <b class="count" [attr.aria-label]="total + ' por aceptar'">{{ total }}</b>
+      }
+    </a>
+    <a routerLink="/incidentes" routerLinkActive="current" ariaCurrentWhenActive="page">
+      <svg lucideTriangleAlert></svg><span>Incidentes</span>
+      @if (openIncidents(); as total) {
+        <b class="count" [attr.aria-label]="total + ' abiertos'">{{ total }}</b>
+      }
+    </a>
+    <a routerLink="/avisos" routerLinkActive="current" ariaCurrentWhenActive="page" class="bell">
+      <svg lucideBell></svg><span>Avisos</span>
+      @if (notices.unread(); as total) {
+        <b class="count new" [attr.aria-label]="total + ' sin leer'">{{
+          total > 99 ? '99+' : total
+        }}</b>
+      }
+    </a>
+    @if (workspace.isManager()) {
+      <a
+        routerLink="/administracion"
+        routerLinkActive="current"
+        ariaCurrentWhenActive="page"
+        class="wide-only"
+      >
+        <svg lucideSettings></svg><span>Administración</span>
+      </a>
+    }
   </nav>
+  <app-live-badge />
   <div class="account">
-    @if (user.hasValue()) {
+    @if (workspace.user(); as user) {
       <div class="who">
-        <span class="name">{{ user.value().full_name }}</span>
+        <span class="name">{{ user.full_name }}</span>
         <span class="org">
-          {{ roles[user.value().role] }}
-          @if (organization.hasValue()) {
-            en {{ organization.value().name }}
+          {{ roles[user.role] }}
+          @if (workspace.organization(); as organization) {
+            en {{ organization.name }}
           }
         </span>
       </div>
     }
-    <button type="button" (click)="session.logout()">Cerrar sesión</button>
+    @if (workspace.isManager()) {
+      <a
+        class="tool narrow-only"
+        routerLink="/administracion"
+        routerLinkActive="current"
+        aria-label="Administración"
+        title="Administración"
+      >
+        <svg lucideSettings></svg>
+      </a>
+    }
+    <button
+      type="button"
+      class="tool quiet"
+      aria-label="Cerrar sesión"
+      title="Cerrar sesión"
+      (click)="session.logout()"
+    >
+      <svg lucideLogOut></svg>
+    </button>
   </div>
-</header>
-<main>
+</div>
+<main #content id="contenido" tabindex="-1">
   <router-outlet />
 </main>

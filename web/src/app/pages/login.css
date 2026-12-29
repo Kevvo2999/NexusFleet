@@ -1,42 +1,51 @@
 :host {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr);
-  min-height: 100dvh;
-}
-main {
-  display: grid;
-  place-items: center;
-  padding: 32px;
+  display: block;
 }
 form {
-  width: 100%;
-  max-width: 360px;
   display: flex;
   flex-direction: column;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
 }
-h1 {
-  margin: 20px 0 4px;
-  font-size: 34px;
+h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
 }
 .intro {
-  margin: 0 0 28px;
+  margin: 0 0 20px;
   color: var(--muted);
 }
 input {
-  height: 46px;
+  height: 48px;
 }
 .field-error {
   min-height: 20px;
   margin: 4px 0 8px;
   font-size: 14px;
-  color: var(--danger);
+  color: var(--bad);
 }
-button {
+.primary,
+.google {
   position: relative;
   overflow: hidden;
   height: 48px;
   margin-top: 4px;
-  font-size: 16px;
+}
+.secret {
+  position: relative;
+}
+.secret input {
+  padding-right: 52px;
+}
+.secret button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  padding: 0;
 }
 button.sending {
   opacity: 1;
@@ -49,15 +58,17 @@ button.sending::after {
   background: linear-gradient(90deg, transparent, #fff) no-repeat 0 0 / 40% 100%;
   animation: trail 0.9s linear infinite;
 }
+.or {
+  margin: 14px 0 10px;
+  color: var(--muted);
+  text-align: center;
+}
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
 .notice {
   margin: 0 0 20px;
-}
-@media (max-width: 860px) {
-  :host {
-    grid-template: 26dvh 1fr / 1fr;
-  }
-  main {
-    place-items: start center;
-    padding: 28px 20px;
-  }
 }

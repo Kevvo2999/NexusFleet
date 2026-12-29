@@ -88,7 +88,9 @@ class IncidentHistoryRead(BaseModel):
 class EvidenceCreateRequest(BaseModel):
     sha256: Annotated[str, StringConstraints(to_lower=True, pattern=r"^[0-9a-fA-F]{64}$")]
     filename: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
-    content_type: Literal["image/jpeg", "image/png", "image/webp", "image/heic", "video/mp4"]
+    content_type: Literal[
+        "image/jpeg", "image/png", "image/webp", "image/heic", "video/mp4", "video/quicktime"
+    ]
     size_bytes: int = Field(gt=0)
 
 

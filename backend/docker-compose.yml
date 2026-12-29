@@ -386,6 +386,12 @@ services:
       context: ../web
     container_name: nexus-web
     restart: unless-stopped
+    environment:
+      # Dirección a la que el navegador sube las fotos y videos de los incidentes.
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL:-http://localhost:${MINIO_API_PORT:-9000}}
+      # Sin la clave web, el botón de Google no aparece.
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-sin-configurar}
+      FIREBASE_WEB_API_KEY: ${FIREBASE_WEB_API_KEY:-}
     ports:
       - "${WEB_PORT:-4200}:80"
     depends_on:

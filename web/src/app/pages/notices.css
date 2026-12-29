@@ -1,0 +1,51 @@
+ol {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  overflow: hidden;
+  list-style: none;
+}
+li + li {
+  border-top: 1px solid var(--line);
+}
+li a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 20px;
+  padding: 14px 20px 14px 38px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+li a:hover {
+  background: var(--raised);
+}
+.title {
+  position: relative;
+  color: var(--muted);
+}
+.unread .title {
+  color: var(--text);
+  font-weight: 600;
+}
+.unread .title::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: -20px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--focus);
+}
+.body {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.notice {
+  margin-bottom: 20px;
+}
+li.empty {
+  border: 0;
+}

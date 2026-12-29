@@ -1,49 +1,97 @@
-header {
+:host {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.side {
+  position: sticky;
+  z-index: 10;
+  top: 0;
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  padding: 12px 32px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  flex-direction: column;
+  height: 100dvh;
+  padding: 20px 12px 12px;
+  border-right: 1px solid var(--line);
+  background: var(--sidebar);
+  overflow: hidden auto;
 }
 .brand {
-  font-size: 18px;
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--text);
+  margin: 0 8px 28px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: 0.02em;
   text-decoration: none;
 }
+nav {
+  display: grid;
+  gap: 4px;
+  margin-bottom: auto;
+}
 nav a {
-  display: block;
-  padding: 8px 2px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius);
   color: var(--muted);
+  font-weight: 500;
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
 }
 nav a:hover {
+  background: var(--surface);
   color: var(--text);
 }
 nav a.current {
+  background: var(--raised);
   color: var(--text);
-  border-bottom-color: var(--accent);
+}
+nav a.current svg {
+  color: var(--focus);
+}
+nav svg {
+  width: 20px;
+  height: 20px;
+}
+.count {
+  min-width: 24px;
+  margin-left: auto;
+  padding: 0 7px;
+  border-radius: 12px;
+  background: var(--line);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  text-align: center;
+}
+.count.new {
+  background: var(--accent);
+  color: #fff;
+}
+app-live-badge {
+  padding: 12px;
 }
 .account {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-left: auto;
-  min-width: 0;
+  gap: 4px;
+  padding: 12px 0 0 12px;
+  border-top: 1px solid var(--line);
 }
 .who {
-  display: flex;
-  flex-direction: column;
-  text-align: right;
-  line-height: 1.35;
+  flex: 1;
+  display: grid;
   min-width: 0;
+  line-height: 1.35;
 }
 .name,
 .org {
@@ -51,26 +99,140 @@ nav a.current {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.name {
+  font-weight: 500;
+}
 .org {
   color: var(--muted);
   font-size: 14px;
 }
+.tool {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+.tool svg {
+  width: 20px;
+  height: 20px;
+}
+.tool.current {
+  background: var(--raised);
+  color: var(--text);
+}
+.narrow-only {
+  display: none;
+}
 main {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 32px;
+  outline: 0;
 }
-@media (max-width: 640px) {
-  header,
-  main {
-    padding-inline: 16px;
+
+/* Pantalla mediana: solo queda el riel con íconos y su nombre debajo. */
+@media (max-width: 1100px) {
+  :host {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .side {
+    align-items: center;
+    padding-inline: 6px;
+  }
+  .brand span,
+  .who {
+    display: none;
+  }
+  nav {
+    align-self: stretch;
+  }
+  nav a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 58px;
+    padding: 0;
+    font-size: 13px;
+  }
+  nav .wide-only {
+    font-size: 12px;
+  }
+  .count {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+    min-width: 20px;
+    margin: 0;
+    padding: 0 5px;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  app-live-badge {
+    padding: 12px 0;
+    font-size: 13px;
   }
   .account {
-    width: 100%;
-    justify-content: space-between;
-    margin-left: 0;
+    padding: 8px 0 0;
   }
-  .who {
-    text-align: left;
+  main {
+    padding: 24px;
+  }
+}
+
+/* Teléfono: marca arriba y destinos abajo, al alcance del pulgar. */
+@media (max-width: 720px) {
+  :host {
+    grid-template: auto 1fr / minmax(0, 1fr);
+  }
+  .side {
+    flex-flow: row wrap;
+    gap: 0 4px;
+    height: auto;
+    padding: 8px 8px 8px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
+  }
+  .brand {
+    margin: 0 auto 0 0;
+  }
+  .brand span {
+    display: inline;
+  }
+  nav {
+    position: fixed;
+    inset: auto 0 0;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0;
+    margin: 0;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--sidebar);
+  }
+  nav a {
+    min-height: 54px;
+  }
+  nav .wide-only {
+    display: none;
+  }
+  .narrow-only {
+    display: grid;
+  }
+  app-live-badge {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  .account {
+    gap: 0;
+    padding: 0;
+    border: 0;
+  }
+  main {
+    padding: 20px 16px calc(92px + env(safe-area-inset-bottom));
   }
 }

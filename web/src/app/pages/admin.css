@@ -1,0 +1,68 @@
+section {
+  margin-bottom: 20px;
+}
+form {
+  margin: 20px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.filters {
+  align-items: start;
+}
+.filters > button {
+  margin-top: 27px;
+}
+.list {
+  border: 0;
+  border-radius: 0;
+}
+.filters > .wide {
+  flex: 0 1 440px;
+}
+.w-role {
+  width: 20%;
+}
+.w-action {
+  width: 16%;
+}
+.off .main,
+.off .grow {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.line .grow {
+  flex: 1 1 200px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.line input {
+  flex: 1 1 200px;
+  width: auto;
+}
+.relation {
+  flex: 0 0 160px;
+}
+.own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 24px;
+}
+code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .line .grow {
+    flex-basis: 100%;
+  }
+}

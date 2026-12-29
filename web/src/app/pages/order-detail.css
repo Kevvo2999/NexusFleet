@@ -1,0 +1,52 @@
+/* Recorrido de la orden: el carril se llena hasta la etapa actual. */
+.route {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.route li::before {
+  content: '';
+  display: block;
+  height: 6px;
+  margin-bottom: 8px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7a1224, #d92c45) no-repeat 0 0 / 0 100% var(--line);
+  transition: background-size 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.route .done::before {
+  background-size: 100% 100%;
+}
+.route .now {
+  color: var(--text);
+  font-weight: 600;
+}
+.notice.error {
+  margin: 0 0 20px;
+}
+.notes {
+  white-space: pre-line;
+}
+.signature {
+  max-width: min(100%, 360px);
+  padding: 12px;
+  border-radius: 6px;
+  background: #fff;
+}
+@media (max-width: 720px) {
+  .route {
+    font-size: 14px;
+  }
+}
+.row {
+  grid-template-columns: 1fr auto;
+}
+.row + .button {
+  margin-top: 12px;
+}
+app-order-work {
+  display: block;
+}

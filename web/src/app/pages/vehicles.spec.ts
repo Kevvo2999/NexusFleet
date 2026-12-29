@@ -1,7 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Subject } from 'rxjs';
 
+import { Fleet } from '../core/fleet';
+import { Realtime } from '../core/realtime';
+import { Workspace } from '../core/workspace';
 import { Vehicles } from './vehicles';
 
 const vehicle = (plate: string, model: string, branch_id: string | null, status: string) => ({
@@ -12,6 +18,7 @@ const vehicle = (plate: string, model: string, branch_id: string | null, status:
   year: 2023,
   branch_id,
   status,
+  version: 1,
 });
 
 describe('Vehicles', () => {
@@ -24,8 +31,21 @@ describe('Vehicles', () => {
     [...page.querySelectorAll('button')].find((item) => item.textContent?.includes(text))!;
 
   beforeEach(() => {
+    const realtime = {
+      live: signal(true),
+      changes: new Subject(),
+      resync: new Subject(),
+      start: () => undefined,
+    };
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: Realtime, useValue: realtime },
+        Fleet,
+        Workspace,
+      ],
     });
     fixture = TestBed.createComponent(Vehicles);
     backend = TestBed.inject(HttpTestingController);
@@ -41,14 +61,23 @@ describe('Vehicles', () => {
         vehicle('ABC-10', 'Sportage', 'suc-2', 'IN_SERVICE'),
         vehicle('PCD-3', 'Sportage', null, 'AVAILABLE'),
       ]);
+    await fixture.whenStable();
+  }
+
+  async function loadBranches(): Promise<void> {
     backend.expectOne('/v1/sucursales').flush([
       { id: 'suc-1', name: 'Quito Norte', is_active: true },
       { id: 'suc-2', name: 'Cuenca', is_active: false },
     ]);
+    // whenStable espera a todas las lecturas, también las que esta prueba no usa.
+    backend.expectOne('/v1/usuarios/yo').flush({ id: 'usr-1', role: 'OPERATOR' });
+    backend.expectOne('/v1/organizaciones/mia').flush({ id: 'org-1', type: 'RENTAL' });
+    backend.expectOne('/v1/vinculos').flush([]);
     await fixture.whenStable();
   }
 
   it('ordena por placa y muestra el nombre de la sucursal', async () => {
+    await loadBranches();
     await load();
     expect(plates()).toEqual(['ABC-10', 'PCD-3', 'PCD-20']);
     const rows = [...page.querySelectorAll('tbody tr')].map((row) => row.textContent);
@@ -58,6 +87,7 @@ describe('Vehicles', () => {
   });
 
   it('combina estado, sucursal y búsqueda sin tildes', async () => {
+    await loadBranches();
     await load();
     button('Disponible').click();
     await fixture.whenStable();
@@ -83,7 +113,7 @@ describe('Vehicles', () => {
   });
 
   it('explica el fallo y permite reintentar', async () => {
-    backend.expectOne('/v1/sucursales').flush([]);
+    await loadBranches();
     backend
       .expectOne('/v1/vehiculos')
       .flush(
@@ -96,8 +126,8 @@ describe('Vehicles', () => {
     );
 
     button('Reintentar').click();
-    fixture.detectChanges();
     await load();
     expect(plates()).toHaveLength(3);
+    expect(page.querySelector('[role=alert]')).toBeNull();
   });
 });

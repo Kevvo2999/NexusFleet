@@ -1,0 +1,41 @@
+/* Parte recorrida de cada paso de la orden. */
+@property --done {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+/* El desplazamiento mueve la página. Sin soporte del navegador, todo está visible. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    h2,
+    .lead,
+    dl div,
+    .companies > div {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    ol {
+      view-timeline: --order;
+    }
+    ol li {
+      --from: calc(8% + var(--step) * 7%);
+      animation: advance linear both;
+      animation-timeline: --order;
+      animation-range: cover var(--from) cover calc(var(--from) + 7%);
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+@keyframes advance {
+  from {
+    --done: 0%;
+    opacity: 0.45;
+  }
+}

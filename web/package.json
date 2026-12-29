@@ -19,6 +19,8 @@
     "@angular/router": "^22.3.0",
     "@fontsource/barlow": "^6.0.1",
     "@fontsource/barlow-condensed": "^6.0.1",
+    "@lucide/angular": "^1.96.0",
+    "firebase": "^13.5.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

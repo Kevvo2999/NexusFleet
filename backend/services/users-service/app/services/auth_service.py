@@ -107,7 +107,9 @@ async def authenticate_firebase(db: AsyncSession, id_token: str) -> User:
 
     # 2) Primer inicio de sesión: se enlaza por correo solo si la cuenta ya
     #    existe en NEXUS FLEET, está activa y aún no tiene otro UID asignado.
-    if email:
+    #    El correo debe estar verificado: cualquiera puede crear en Firebase una
+    #    cuenta con un correo ajeno, y así tomaría la de otra persona.
+    if email and claims.get("email_verified") is True:
         result = await db.execute(
             base.where(User.email == email, User.firebase_uid.is_(None), *active)
         )

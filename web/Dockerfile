@@ -6,6 +6,10 @@ COPY . .
 RUN npm run build
 
 FROM nginx:1.30-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+ENV NGINX_ENVSUBST_FILTER=^(MINIO|FIREBASE)_ \
+    MINIO_PUBLIC_URL=http://localhost:9000 \
+    FIREBASE_PROJECT_ID=sin-configurar \
+    FIREBASE_WEB_API_KEY=
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/web/browser /usr/share/nginx/html
 EXPOSE 80

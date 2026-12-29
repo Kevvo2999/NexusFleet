@@ -1,0 +1,101 @@
+<a class="back" routerLink="/vehiculos"><svg lucideArrowLeft size="16"></svg>Vehículos</a>
+@if (vehicle(); as car) {
+  <header class="stage">
+    <div>
+      <span class="plate">{{ car.plate }}</span>
+      <h1>{{ car.brand }} {{ car.model }}</h1>
+      <div class="actions">
+        @if (workspace.user()?.role !== 'TECHNICIAN') {
+          @if (busy()) {
+            <p class="muted busy">Ya tiene una orden en curso, así que no admite otra por ahora.</p>
+          } @else {
+            <a
+              class="button primary"
+              routerLink="/ordenes/nueva"
+              [queryParams]="{ vehiculo: car.id }"
+              >Pedir servicio</a
+            >
+          }
+        }
+        @if (workspace.isManager()) {
+          <a class="button" [routerLink]="['/vehiculos', car.id, 'editar']">Editar datos</a>
+        }
+        <a class="button" routerLink="/incidentes/nuevo" [queryParams]="{ vehiculo: car.id }"
+          >Reportar incidente</a
+        >
+      </div>
+    </div>
+    <app-car-profile />
+    <dl class="specs">
+      <div>
+        <dt>Estado</dt>
+        <dd>
+          <span class="status" [attr.data-status]="car.status">{{ labels[car.status] }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Sucursal</dt>
+        <dd>{{ workspace.branchName(car.branch_id) }}</dd>
+      </div>
+      <div>
+        <dt>Año</dt>
+        <dd>{{ car.year }}</dd>
+      </div>
+      <div>
+        <dt>Servicios</dt>
+        <dd>{{ orders().length }}</dd>
+      </div>
+    </dl>
+  </header>
+  <div class="detail">
+    <div>
+      <section>
+        <h2>Órdenes de servicio</h2>
+        @for (order of orders(); track order.id) {
+          <a class="row" [routerLink]="['/ordenes', order.id]">
+            <span>{{ orderTypes[order.type] }}</span>
+            <span class="muted">{{ workspace.organizationName(order.provider_org_id) }}</span>
+            <span class="muted">{{ dateTime(order.created_at) }}</span>
+            @let state = orderState(order);
+            <span class="status" [attr.data-status]="state.status">{{ state.label }}</span>
+          </a>
+        } @empty {
+          <p class="muted">Todavía no ha tenido servicios.</p>
+        }
+      </section>
+      <section>
+        <h2>Incidentes</h2>
+        @for (incident of incidents(); track incident.id) {
+          <a class="row" [routerLink]="['/incidentes', incident.id]">
+            <span>{{ incident.title }}</span>
+            <span class="muted">Gravedad {{ severities[incident.severity].toLowerCase() }}</span>
+            <span class="muted">{{ dateTime(incident.created_at) }}</span>
+            <span class="status" [attr.data-status]="incident.status">{{
+              incidentStatuses[incident.status]
+            }}</span>
+          </a>
+        } @empty {
+          <p class="muted">Sin incidentes.</p>
+        }
+      </section>
+    </div>
+    <aside>
+      <h2>Historial</h2>
+      @if (history.error()) {
+        <p class="muted">No se pudo cargar el historial.</p>
+        <button type="button" (click)="history.reload()">Reintentar</button>
+      } @else {
+        <app-timeline [entries]="timeline()" />
+      }
+    </aside>
+  </div>
+} @else if (fleet.vehicles.loaded()) {
+  <p class="empty">No encontramos este vehículo en tu empresa.</p>
+} @else if (fleet.vehicles.error()) {
+  <div class="notice error" role="alert">
+    <p>{{ fleet.vehicles.error() }}</p>
+    <button type="button" (click)="fleet.vehicles.load()">Reintentar</button>
+  </div>
+} @else {
+  <p class="empty" role="status">Cargando…</p>
+}

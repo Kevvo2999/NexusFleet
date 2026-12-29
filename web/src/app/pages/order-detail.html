@@ -1,0 +1,118 @@
+<a class="back" routerLink="/ordenes"><svg lucideArrowLeft size="16"></svg>Órdenes</a>
+@if (order(); as item) {
+  <div class="page-title">
+    <span class="plate">{{ item.vehicle_plate ?? 'Sin placa' }}</span>
+    <h1>{{ types[item.type] }}</h1>
+    @let state = orderState(item);
+    <span class="status" [attr.data-status]="state.status">{{ state.label }}</span>
+  </div>
+
+  @if (item.status !== 'REJECTED' && item.status !== 'CANCELLED') {
+    <ol class="route" aria-label="Recorrido de la orden">
+      @for (stage of stages; track stage) {
+        <li
+          [class.done]="$index <= step()"
+          [class.now]="$index === step()"
+          [attr.aria-current]="$index === step() ? 'step' : null"
+        >
+          {{ stage }}
+        </li>
+      }
+    </ol>
+  }
+
+  <div class="detail">
+    <div>
+      @if (error()) {
+        <p class="notice error" role="alert">{{ error() }}</p>
+      }
+      @if (actions().length > 0) {
+        <section class="bare">
+          <app-action-bar [actions]="actions()" [sending]="sending()" (run)="send($event)" />
+        </section>
+      }
+      <section>
+        <dl class="facts">
+          <div>
+            <dt>Vehículo</dt>
+            <dd>
+              @if (ownVehicle()) {
+                <a [routerLink]="['/vehiculos', item.vehicle_id]">{{ item.vehicle_model }}</a>
+              } @else {
+                {{ item.vehicle_model }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Pedido por</dt>
+            <dd>{{ workspace.organizationName(item.requester_org_id) }}</dd>
+          </div>
+          <div>
+            <dt>Atendido por</dt>
+            <dd>{{ workspace.organizationName(item.provider_org_id) }}</dd>
+          </div>
+          @if (item.notes) {
+            <div class="wide">
+              <dt>Indicaciones</dt>
+              <dd class="notes">{{ item.notes }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+      <app-order-work [order]="item" />
+      @if (item.delivered_at) {
+        <section>
+          <h2>Entrega</h2>
+          <p>
+            Recibido por {{ item.signer_name }} ({{
+              item.signer_type === 'OWNER' ? 'propietario' : 'empleado de la empresa'
+            }}), {{ dateTime(item.delivered_at) }}
+          </p>
+          @if (signatureUrl()) {
+            <img
+              class="signature"
+              [src]="signatureUrl()"
+              alt="Firma de quien recibió el vehículo"
+            />
+          }
+        </section>
+      }
+      <section>
+        <h2>Incidentes</h2>
+        @for (incident of incidents(); track incident.id) {
+          <a class="row" [routerLink]="['/incidentes', incident.id]">
+            <span>{{ incident.title }}</span>
+            <span class="status" [attr.data-status]="incident.status">{{
+              incidentStatuses[incident.status]
+            }}</span>
+          </a>
+        } @empty {
+          <p class="muted">Ninguno en esta orden.</p>
+        }
+        @if (canReport()) {
+          <a class="button" routerLink="/incidentes/nuevo" [queryParams]="{ orden: item.id }"
+            >Reportar incidente</a
+          >
+        }
+      </section>
+    </div>
+    <aside>
+      <h2>Historial</h2>
+      @if (history.error()) {
+        <p class="muted">No se pudo cargar el historial.</p>
+        <button type="button" (click)="history.reload()">Reintentar</button>
+      } @else {
+        <app-timeline [entries]="timeline()" />
+      }
+    </aside>
+  </div>
+} @else if (fleet.orders.loaded()) {
+  <p class="empty">No encontramos esta orden entre las de tu empresa.</p>
+} @else if (fleet.orders.error()) {
+  <div class="notice error" role="alert">
+    <p>{{ fleet.orders.error() }}</p>
+    <button type="button" (click)="fleet.orders.load()">Reintentar</button>
+  </div>
+} @else {
+  <p class="empty" role="status">Cargando…</p>
+}

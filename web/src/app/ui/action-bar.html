@@ -1,0 +1,30 @@
+@if (confirming(); as action) {
+  <div class="notice confirm">
+    <label for="action-comment">{{ action.prompt }}</label>
+    <textarea #comment id="action-comment" maxlength="2000"></textarea>
+    <div class="actions">
+      <button
+        type="button"
+        class="primary"
+        [disabled]="sending()"
+        (click)="confirm(action, comment.value)"
+      >
+        {{ action.label }}
+      </button>
+      <button type="button" (click)="confirming.set(null)">Volver</button>
+    </div>
+  </div>
+} @else {
+  <div class="actions">
+    @for (action of actions(); track action.to) {
+      <button
+        type="button"
+        [class.primary]="!action.stops"
+        [disabled]="sending()"
+        (click)="pick(action)"
+      >
+        {{ action.label }}
+      </button>
+    }
+  </div>
+}

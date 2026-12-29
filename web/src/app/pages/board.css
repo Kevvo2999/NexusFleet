@@ -1,0 +1,140 @@
+app-fleet-lane {
+  margin-bottom: 24px;
+}
+/* Cada etapa es un carril; las tarjetas avanzan de izquierda a derecha. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.column {
+  min-height: 176px;
+  padding: 14px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--sidebar);
+}
+.column h2 {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 6px 12px;
+  font-size: 16px;
+}
+.column h2 span {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.card {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+.card:hover {
+  border-color: var(--control);
+  background: var(--raised);
+}
+.what {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.card .muted {
+  font-size: 14px;
+}
+.card .status {
+  margin: 4px 0 2px;
+}
+.none {
+  margin: 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 24px;
+}
+.incident {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+  margin: 0 -8px;
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+.incident:hover {
+  background: var(--raised);
+}
+.incident .plate {
+  grid-row: span 2;
+}
+.incident .title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.incident .status {
+  grid-row: span 2;
+}
+.incident .muted {
+  grid-column: 2;
+  font-size: 14px;
+}
+.activity {
+  max-height: 420px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.activity li {
+  padding: 8px 0;
+  border-radius: 6px;
+}
+.activity .step {
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.activity a:hover {
+  text-decoration: underline;
+}
+.activity .muted {
+  padding-left: 19px;
+  font-size: 14px;
+}
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .column {
+    min-height: 0;
+  }
+  .incident {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .incident .status {
+    grid-row: auto;
+    grid-column: 2;
+    justify-self: start;
+  }
+}

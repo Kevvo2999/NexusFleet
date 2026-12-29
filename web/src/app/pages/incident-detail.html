@@ -1,0 +1,174 @@
+<a class="back" routerLink="/incidentes"><svg lucideArrowLeft size="16"></svg>Incidentes</a>
+@if (incident(); as item) {
+  <div class="page-title">
+    <span class="plate">{{ item.plate }}</span>
+    <h1>{{ item.title }}</h1>
+    <span class="status" [attr.data-status]="item.status">{{ labels[item.status] }}</span>
+  </div>
+  <div class="detail">
+    <div>
+      @if (error()) {
+        <p class="notice error" role="alert">{{ error() }}</p>
+      }
+      <section>
+        <p class="description">{{ item.description }}</p>
+        <dl class="facts">
+          <div>
+            <dt>Gravedad</dt>
+            <dd>
+              <span class="status" [attr.data-status]="item.severity">{{
+                severities[item.severity]
+              }}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Tipo</dt>
+            <dd>{{ types[item.type] }}</dd>
+          </div>
+          <div>
+            <dt>Dueña del vehículo</dt>
+            <dd>
+              @if (isOwner()) {
+                <a [routerLink]="['/vehiculos', item.vehicle_id]">Ver vehículo</a>
+              } @else {
+                {{ workspace.organizationName(item.owner_org_id) }}
+              }
+            </dd>
+          </div>
+          @if (item.order_id) {
+            <div>
+              <dt>Ocurrió durante</dt>
+              <dd><a [routerLink]="['/ordenes', item.order_id]">Ver orden de servicio</a></dd>
+            </div>
+          }
+          @if (item.workshop_org_id) {
+            <div>
+              <dt>Taller</dt>
+              <dd>{{ workspace.organizationName(item.workshop_org_id) }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      @if (actions().length > 0) {
+        <section class="bare">
+          <app-action-bar [actions]="actions()" [sending]="sending()" (run)="transition($event)" />
+        </section>
+      }
+
+      @if (canAssign() && workshops().length > 0) {
+        <section>
+          <h2>{{ item.workshop_org_id ? 'Cambiar de taller' : 'Derivar a un taller' }}</h2>
+          <div class="inline">
+            <label class="visually-hidden" for="workshop">Taller</label>
+            <select #workshop id="workshop">
+              @for (option of workshops(); track option.id) {
+                <option [value]="option.id">{{ option.name }}</option>
+              }
+            </select>
+            <button type="button" [disabled]="sending()" (click)="assign(workshop.value)">
+              Derivar
+            </button>
+          </div>
+        </section>
+      }
+
+      <section>
+        <h2>Fotos y videos</h2>
+        @if (ready().length > 0) {
+          <ul class="media">
+            @for (evidence of ready(); track evidence.id) {
+              <li>
+                @if (evidence.content_type.startsWith('video/')) {
+                  <video [src]="evidence.download_url" controls preload="metadata"></video>
+                  @if (evidence.content_type === 'video/quicktime') {
+                    <!-- No todos los navegadores reproducen los videos del iPhone. -->
+                    <a [href]="evidence.download_url">Descargar video</a>
+                  }
+                } @else if (evidence.content_type === 'image/heic') {
+                  <a class="button" [href]="evidence.download_url"
+                    >Descargar {{ evidence.filename }}</a
+                  >
+                } @else {
+                  <a [href]="evidence.download_url" target="_blank" rel="noopener">
+                    <img [src]="evidence.download_url" [alt]="evidence.filename" loading="lazy" />
+                  </a>
+                }
+              </li>
+            }
+          </ul>
+        } @else if (evidences.error()) {
+          <p class="muted">No se pudieron cargar.</p>
+          <button type="button" (click)="evidences.reload()">Reintentar</button>
+        } @else if (!evidences.isLoading()) {
+          <p class="muted">Todavía no hay ninguna.</p>
+        }
+        @for (upload of uploads(); track upload.name) {
+          <div class="upload">
+            <span>{{ upload.name }}</span>
+            @if (upload.error) {
+              <span class="bad" role="alert">{{ upload.error }}</span>
+              <button type="button" (click)="dismiss(upload)">Quitar</button>
+            } @else {
+              <progress
+                [value]="upload.fraction"
+                [attr.aria-label]="'Subiendo ' + upload.name"
+              ></progress>
+            }
+          </div>
+        }
+        @if (open()) {
+          <label class="button picker">
+            Agregar fotos o videos
+            <input #picker type="file" multiple [accept]="accept" (change)="addFiles(picker)" />
+          </label>
+        }
+      </section>
+
+      <section>
+        <h2>Diagnósticos</h2>
+        @if (diagnoses.hasValue()) {
+          @for (diagnosis of diagnoses.value(); track diagnosis.version) {
+            <article>
+              <p>{{ diagnosis.text }}</p>
+              <p class="muted">
+                {{ who(diagnosis.author, diagnosis.author_org_id) }},
+                {{ dateTime(diagnosis.created_at) }}
+              </p>
+            </article>
+          } @empty {
+            <p class="muted">Todavía no hay ninguno.</p>
+          }
+        } @else {
+          <p class="muted">No se pudieron cargar.</p>
+          <button type="button" (click)="diagnoses.reload()">Reintentar</button>
+        }
+        @if (canDiagnose()) {
+          <label for="diagnosis">Nuevo diagnóstico</label>
+          <textarea #diagnosis id="diagnosis" maxlength="2000"></textarea>
+          <button type="button" class="save" [disabled]="sending()" (click)="diagnose(diagnosis)">
+            Guardar diagnóstico
+          </button>
+        }
+      </section>
+    </div>
+    <aside>
+      <h2>Historial</h2>
+      @if (history.error()) {
+        <p class="muted">No se pudo cargar el historial.</p>
+        <button type="button" (click)="history.reload()">Reintentar</button>
+      } @else {
+        <app-timeline [entries]="timeline()" />
+      }
+    </aside>
+  </div>
+} @else if (missing()) {
+  <p class="empty">No encontramos este incidente entre los de tu empresa.</p>
+} @else if (fleet.incidents.error()) {
+  <div class="notice error" role="alert">
+    <p>{{ fleet.incidents.error() }}</p>
+    <button type="button" (click)="fleet.incidents.load()">Reintentar</button>
+  </div>
+} @else {
+  <p class="empty" role="status">Cargando…</p>
+}

@@ -1,0 +1,66 @@
+/* El vehículo en su estudio, como en la página de un modelo. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 8px 32px;
+  margin-bottom: 20px;
+  padding: 28px 28px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: linear-gradient(180deg, var(--raised), var(--sidebar) 78%);
+}
+h1 {
+  margin: 14px 0 20px;
+  font-size: clamp(32px, 3.6vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.specs {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin: 12px -28px 0;
+  padding: 18px 28px;
+  border-top: 1px solid var(--line);
+}
+.specs div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.specs dt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.specs dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.specs .status {
+  font-size: 16px;
+}
+@media (max-width: 720px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 16px 0;
+  }
+  .specs {
+    grid-template-columns: 1fr 1fr;
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .specs dd {
+    font-size: 18px;
+  }
+}
+.busy {
+  flex-basis: 100%;
+  margin: 0;
+}

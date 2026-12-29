@@ -1,0 +1,28 @@
+.row {
+  display: grid;
+  grid-template-columns: 1.4fr 1.2fr 1.2fr 130px;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0 -8px;
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.row > :first-child {
+  font-weight: 500;
+}
+.row .status {
+  justify-self: start;
+}
+h2 + .row {
+  border-top: 0;
+}
+a.row:hover {
+  background: var(--raised);
+}
+@media (max-width: 720px) {
+  .row {
+    grid-template-columns: 1fr auto;
+  }
+}

@@ -1,0 +1,281 @@
+<div class="page-title">
+  <h1>Administración</h1>
+</div>
+@if (workspace.user() && !workspace.isManager()) {
+  <p class="empty">Solo un administrador o supervisor puede ver esta página.</p>
+} @else {
+  @if (!workspace.isAdmin()) {
+    <p class="notice">
+      {{
+        workspace.ownsFleet()
+          ? 'Como supervisor puedes consultar. Los cambios los hace un administrador.'
+          : 'Como supervisor puedes gestionar a los trabajadores. Lo demás lo cambia un administrador.'
+      }}
+    </p>
+  }
+
+  <ng-template #result let-section>
+    @if (notice(); as item) {
+      @if (item.section === section) {
+        <p
+          class="notice"
+          [class.error]="item.failed"
+          [attr.role]="item.failed ? 'alert' : 'status'"
+        >
+          {{ item.text }}
+        </p>
+      }
+    }
+  </ng-template>
+
+  <section class="panel">
+    <h2>Usuarios</h2>
+    <ng-container *ngTemplateOutlet="result; context: { $implicit: 'users' }" />
+    <table class="list">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Correo</th>
+          <th scope="col" class="w-role">Rol</th>
+          <th scope="col" class="w-action">Acceso</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of workspace.users(); track user.id) {
+          <tr [class.off]="!user.is_active">
+            <th scope="row" class="main">{{ user.full_name }}</th>
+            <td>{{ user.email }}</td>
+            <!-- Nadie se cambia a sí mismo: podría dejar a la empresa sin administrador. -->
+            @if (workspace.isAdmin() && user.id !== workspace.user()?.id) {
+              <td>
+                <select
+                  #role
+                  [attr.aria-label]="'Rol de ' + user.full_name"
+                  [disabled]="busy()"
+                  (change)="changeUser(user, { role: $any(role.value) })"
+                >
+                  @for (option of roleList; track option) {
+                    <option [value]="option" [selected]="user.role === option">
+                      {{ roles[option] }}
+                    </option>
+                  }
+                </select>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="changeUser(user, { is_active: !user.is_active })"
+                >
+                  {{ user.is_active ? 'Desactivar' : 'Reactivar' }}
+                </button>
+              </td>
+            } @else {
+              <td>{{ roles[user.role] }}</td>
+              <td>{{ user.is_active ? 'Activo' : 'Inactivo' }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (workspace.isAdmin()) {
+      <form [formGroup]="userForm" (ngSubmit)="addUser()" class="filters" novalidate>
+        <div>
+          <label for="user-name">Nombre</label>
+          <input
+            id="user-name"
+            fieldError="Escribe el nombre completo."
+            formControlName="full_name"
+            autocomplete="off"
+          />
+        </div>
+        <div>
+          <label for="user-email">Correo</label>
+          <input
+            id="user-email"
+            fieldError="Escribe un correo válido."
+            type="email"
+            formControlName="email"
+            autocomplete="off"
+          />
+        </div>
+        <div>
+          <label for="user-password">Contraseña inicial</label>
+          <input
+            id="user-password"
+            fieldError="Usa entre 8 y 128 caracteres."
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+          />
+        </div>
+        <div>
+          <label for="user-role">Rol</label>
+          <select id="user-role" formControlName="role">
+            @for (option of roleList; track option) {
+              <option [value]="option">{{ roles[option] }}</option>
+            }
+          </select>
+        </div>
+        <button type="submit" [disabled]="busy()">Agregar usuario</button>
+      </form>
+    }
+  </section>
+
+  @if (!workspace.ownsFleet() && workspace.organization()) {
+    <section class="panel">
+      <h2>Trabajadores</h2>
+      <ng-container *ngTemplateOutlet="result; context: { $implicit: 'workers' }" />
+      @for (worker of workspace.workers(); track worker.id) {
+        <div class="line" [class.off]="!worker.is_active">
+          @if (renaming() === worker.id) {
+            <input
+              #name
+              [value]="worker.full_name"
+              maxlength="120"
+              [attr.aria-label]="'Nuevo nombre de ' + worker.full_name"
+              (keydown.enter)="changeWorker(worker, { full_name: name.value })"
+              (keydown.escape)="renaming.set('')"
+            />
+            <button
+              type="button"
+              [disabled]="busy()"
+              (click)="changeWorker(worker, { full_name: name.value })"
+            >
+              Guardar
+            </button>
+            <button type="button" (click)="renaming.set('')">Volver</button>
+          } @else {
+            <span class="grow"
+              >{{ worker.full_name }}{{ worker.is_active ? '' : ' (de baja)' }}</span
+            >
+            @if (workspace.isManager()) {
+              <button type="button" (click)="renaming.set(worker.id)">Renombrar</button>
+              <button
+                type="button"
+                [disabled]="busy()"
+                (click)="changeWorker(worker, { is_active: !worker.is_active })"
+              >
+                {{ worker.is_active ? 'Dar de baja' : 'Reactivar' }}
+              </button>
+            }
+          }
+        </div>
+      } @empty {
+        <p class="muted">Todavía no hay ninguno. Hacen los trabajos y no necesitan cuenta.</p>
+      }
+      @if (workspace.isManager()) {
+        <form [formGroup]="workerForm" (ngSubmit)="addWorker()" class="filters" novalidate>
+          <div class="search">
+            <label for="worker-name">Nuevo trabajador</label>
+            <input
+              id="worker-name"
+              fieldError="Escribe el nombre."
+              formControlName="full_name"
+              autocomplete="off"
+              maxlength="120"
+            />
+          </div>
+          <button type="submit" [disabled]="busy()">Agregar trabajador</button>
+        </form>
+      }
+    </section>
+  }
+
+  @if (workspace.ownsFleet()) {
+    <section class="panel">
+      <h2>Sucursales</h2>
+      <ng-container *ngTemplateOutlet="result; context: { $implicit: 'branches' }" />
+      @for (branch of workspace.branches(); track branch.id) {
+        <div class="line" [class.off]="!branch.is_active">
+          @if (renaming() === branch.id) {
+            <input
+              #name
+              [value]="branch.name"
+              maxlength="120"
+              [attr.aria-label]="'Nuevo nombre de ' + branch.name"
+              (keydown.enter)="changeBranch(branch, { name: name.value })"
+              (keydown.escape)="renaming.set('')"
+            />
+            <button
+              type="button"
+              [disabled]="busy()"
+              (click)="changeBranch(branch, { name: name.value })"
+            >
+              Guardar
+            </button>
+            <button type="button" (click)="renaming.set('')">Volver</button>
+          } @else {
+            <span class="grow">{{ branch.name }}{{ branch.is_active ? '' : ' (de baja)' }}</span>
+            @if (workspace.isAdmin()) {
+              <button type="button" (click)="renaming.set(branch.id)">Renombrar</button>
+              <button
+                type="button"
+                [disabled]="busy()"
+                (click)="changeBranch(branch, { is_active: !branch.is_active })"
+              >
+                {{ branch.is_active ? 'Dar de baja' : 'Reactivar' }}
+              </button>
+            }
+          }
+        </div>
+      } @empty {
+        <p class="muted">Todavía no hay ninguna.</p>
+      }
+      @if (workspace.isAdmin()) {
+        <form [formGroup]="branchForm" (ngSubmit)="addBranch()" class="filters" novalidate>
+          <div class="search">
+            <label for="branch-name">Nueva sucursal</label>
+            <input
+              id="branch-name"
+              fieldError="Escribe el nombre."
+              formControlName="name"
+              autocomplete="off"
+              maxlength="120"
+            />
+          </div>
+          <button type="submit" [disabled]="busy()">Crear sucursal</button>
+        </form>
+      }
+    </section>
+  }
+
+  <section class="panel">
+    <h2>Empresas vinculadas</h2>
+    <ng-container *ngTemplateOutlet="result; context: { $implicit: 'links' }" />
+    @for (partner of partners(); track partner.id) {
+      <div class="line">
+        <span class="grow">{{ partner.name }}</span>
+        <span class="muted">{{ partner.type }}</span>
+        <span class="muted relation">{{ partner.relation }}</span>
+      </div>
+    } @empty {
+      <p class="muted">Todavía no hay ninguna.</p>
+    }
+    @if (workspace.organization(); as own) {
+      <p class="own">
+        Para que otra empresa se vincule con la tuya, dale este identificador:
+        <code>{{ own.id }}</code>
+        <button type="button" (click)="copyId(own.id)">
+          {{ copied() ? 'Copiado' : 'Copiar' }}
+        </button>
+      </p>
+    }
+    @if (workspace.isAdmin() && workspace.ownsFleet()) {
+      <form [formGroup]="linkForm" (ngSubmit)="addLink()" class="filters" novalidate>
+        <div class="wide">
+          <label for="link-id">Identificador del lavadero o taller</label>
+          <input
+            id="link-id"
+            fieldError="Pega el identificador completo: org-…"
+            formControlName="provider_org_id"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="org-…"
+          />
+        </div>
+        <button type="submit" [disabled]="busy()">Vincular empresa</button>
+      </form>
+    }
+  </section>
+}

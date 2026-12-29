@@ -1,0 +1,43 @@
+<div class="page-title">
+  <h1>Avisos</h1>
+  @if (notices.unread() > 0) {
+    <button type="button" (click)="notices.markAllRead()">Marcar todos como leídos</button>
+  }
+</div>
+@if (notices.error()) {
+  <div class="notice error" role="alert">
+    <p>{{ notices.error() }}</p>
+    <button type="button" (click)="notices.load()">Reintentar</button>
+  </div>
+}
+<ol>
+  @for (item of notices.items(); track item.id) {
+    <li [class.unread]="!item.read" [class.arrive]="justNow(item.created_at)">
+      <a [routerLink]="link(item)" (click)="notices.markRead(item)">
+        <span class="title">
+          {{ item.title }}
+          @if (!item.read) {
+            <span class="visually-hidden">(sin leer)</span>
+          }
+        </span>
+        <span class="muted" [title]="dateTime(item.created_at)">{{
+          clock.ago(item.created_at)
+        }}</span>
+        <span class="body">{{ item.body }}</span>
+      </a>
+    </li>
+  } @empty {
+    @if (!notices.error()) {
+      <li class="empty">
+        {{
+          notices.loaded()
+            ? 'No hay avisos. Aquí llega uno por cada cambio en tus órdenes e incidentes.'
+            : 'Cargando…'
+        }}
+      </li>
+    }
+  }
+</ol>
+@if (notices.older()) {
+  <button type="button" (click)="notices.loadOlder()">Cargar más antiguos</button>
+}

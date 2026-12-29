@@ -38,7 +38,7 @@ El bloqueo llega por eventos, así que tarda un instante después del reporte.
    el archivo si el tamaño o el hash no coinciden.
 3. Confirma la subida y la evidencia pasa a `READY`.
 
-Se admiten JPG, PNG, WEBP, HEIC y MP4 de hasta 50 MB. Se guardan como
+Se admiten JPG, PNG, WEBP, HEIC, MP4 y MOV (iPhone) de hasta 50 MB. Se guardan como
 `{org-id}/blobs/{sha256}.<ext>`. Si la empresa dueña ya tiene ese archivo, no se
 vuelve a subir. Para usarlo desde un celular, define `MINIO_PUBLIC_URL` en `.env`
 con la IP del PC.

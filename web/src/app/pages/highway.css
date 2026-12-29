@@ -1,15 +1,18 @@
 :host {
+  position: relative;
   display: block;
   overflow: hidden;
-  background: #101317;
+  background: var(--sidebar);
 }
+/* Fuera del flujo: el dibujo es cuadrado y no debe estirar la página. */
 svg {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
 .divider {
-  stroke: #262c32;
+  stroke: #20262d;
   stroke-width: 4;
   stroke-dasharray: 46 54;
 }

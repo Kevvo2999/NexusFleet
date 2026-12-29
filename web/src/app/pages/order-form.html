@@ -1,0 +1,64 @@
+<a class="back" routerLink="/ordenes"><svg lucideArrowLeft size="16"></svg>Órdenes</a>
+<div class="page-title">
+  <h1>Pedir servicio</h1>
+</div>
+
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  <fieldset>
+    <legend>Servicio</legend>
+    <label class="choice">
+      <input type="radio" formControlName="type" value="WASH" />
+      <span>Lavado</span>
+    </label>
+    <label class="choice">
+      <input type="radio" formControlName="type" value="MAINTENANCE" />
+      <span>Mantenimiento</span>
+    </label>
+  </fieldset>
+  <div>
+    <label for="vehicle">Vehículo</label>
+    <select id="vehicle" fieldError="Elige el vehículo." formControlName="vehicle_id">
+      <option value="" disabled>Elige uno</option>
+      @for (vehicle of vehicles(); track vehicle.id) {
+        <option [value]="vehicle.id">
+          {{ vehicle.plate }}, {{ vehicle.brand }} {{ vehicle.model }} ({{
+            statuses[vehicle.status].toLowerCase()
+          }})
+        </option>
+      }
+    </select>
+    <p class="hint">No aparecen los que ya tienen una orden en curso.</p>
+  </div>
+  <div>
+    <label for="provider">Empresa</label>
+    <select
+      id="provider"
+      fieldError="Elige la empresa que lo atenderá."
+      formControlName="provider_org_id"
+    >
+      <option value="" disabled>Elige una</option>
+      @for (provider of providers(); track provider.id) {
+        <option [value]="provider.id">{{ provider.name }}</option>
+      }
+    </select>
+    @if (providers().length === 0 && !workspace.partnersResource.isLoading()) {
+      <p class="hint bad">
+        Tu empresa no está vinculada con ningún {{ kind() }}. Un administrador debe vincularla
+        primero en <a routerLink="/administracion">Administración</a>.
+      </p>
+    }
+  </div>
+  <div>
+    <label for="notes">Indicaciones (opcional)</label>
+    <textarea id="notes" formControlName="notes" maxlength="2000"></textarea>
+  </div>
+  <div class="actions">
+    <button type="submit" class="primary" [disabled]="sending()">
+      {{ sending() ? 'Enviando…' : 'Pedir servicio' }}
+    </button>
+    <a class="button" routerLink="/ordenes">Volver</a>
+  </div>
+</form>

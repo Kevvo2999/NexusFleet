@@ -1,0 +1,96 @@
+<a class="skip" href="ingresar#contenido" (click)="go($event, content)">Saltar al contenido</a>
+<header>
+  <div class="wrap">
+    <span class="brand">
+      <img class="mark" src="nexus-marca.png" alt="" width="36" height="36" />
+      NEXUS FLEET
+    </span>
+    <nav aria-label="Secciones">
+      <a href="ingresar#flota" (click)="go($event, fleet)">Flota</a>
+      <a href="ingresar#ordenes" (click)="go($event, orders)">Órdenes</a>
+      <a href="ingresar#empresas" (click)="go($event, companiesSection)">Empresas</a>
+      <a href="ingresar#telefono" (click)="go($event, phone)">En el teléfono</a>
+    </nav>
+    <button type="button" (click)="enter()">Ingresar</button>
+  </div>
+</header>
+
+<main #content id="contenido" tabindex="-1">
+  <section class="hero">
+    <div class="wrap">
+      <div class="pitch">
+        <h1>Toda tu flota, al momento</h1>
+        <p>
+          La empresa de renta, el lavadero y el taller trabajan sobre la misma información. Cada
+          cambio aparece en pantalla cuando ocurre.
+        </p>
+      </div>
+      <app-login [expired]="!!expirada()" />
+      <app-car-profile [arriving]="true" />
+    </div>
+  </section>
+
+  <section #fleet id="flota" class="wrap fleet" tabindex="-1">
+    <div>
+      <h2>Sabes qué vehículo puedes entregar</h2>
+      <p class="lead">
+        El estado de cada vehículo sale de sus órdenes e incidentes. Nadie tiene que llamar para
+        preguntar.
+      </p>
+    </div>
+    <dl>
+      @for (status of statuses; track status.id) {
+        <div [attr.data-status]="status.id">
+          <dt><svg [lucideIcon]="status.icon" size="24"></svg>{{ status.name }}</dt>
+          <dd>{{ status.text }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section #orders id="ordenes" class="orders" tabindex="-1">
+    <div class="wrap">
+      <h2>Cada orden, de la solicitud a la firma</h2>
+      <ol>
+        @for (step of steps; track step.name) {
+          <li [style.--step]="$index">
+            <h3>{{ step.name }}</h3>
+            <p>{{ step.text }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section #companiesSection id="empresas" class="wrap" tabindex="-1">
+    <h2>Cada empresa ve lo que le toca</h2>
+    <div class="companies">
+      @for (company of companies; track company.name) {
+        <div>
+          <h3>{{ company.name }}</h3>
+          <ul>
+            @for (task of company.tasks; track task) {
+              <li>{{ task }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section #phone id="telefono" class="phone" tabindex="-1">
+    <app-highway />
+    <div class="wrap">
+      <h2>En el patio, con o sin señal</h2>
+      <p class="lead">
+        Operadores y técnicos trabajan desde el teléfono. Si se corta la conexión con la app
+        abierta, los cambios, las firmas y las fotos se guardan y se envían al volver.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>¿No tienes cuenta? Pídela al administrador de tu empresa.</p>
+  <button type="button" (click)="enter()">Ingresar</button>
+</footer>

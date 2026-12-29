@@ -1,0 +1,19 @@
+.w-plate {
+  width: 17%;
+}
+.w-when,
+.w-status {
+  width: 18%;
+}
+.report {
+  margin-top: 32px;
+}
+.report .filters {
+  margin: 0;
+}
+.report .notice {
+  margin: 16px 0 0;
+}
+.empty {
+  margin: 0;
+}

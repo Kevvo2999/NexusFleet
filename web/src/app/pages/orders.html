@@ -1,0 +1,110 @@
+<div class="page-title">
+  <h1>Órdenes</h1>
+  @if (workspace.ownsFleet() && workspace.user()?.role !== 'TECHNICIAN') {
+    <a class="button primary" routerLink="/ordenes/nueva"
+      ><svg lucidePlus size="18"></svg>Pedir servicio</a
+    >
+  }
+</div>
+
+@if (orders.error()) {
+  <div class="notice error" role="alert">
+    <p>{{ orders.error() }}</p>
+    <button type="button" (click)="orders.load()">Reintentar</button>
+  </div>
+}
+@if (orders.loaded()) {
+  <div class="filters">
+    <div class="search">
+      <label for="search">Buscar</label>
+      <div class="field">
+        <svg lucideSearch size="18"></svg
+        ><input
+          #searchBox
+          id="search"
+          type="search"
+          placeholder="Placa, empresa o servicio"
+          autocomplete="off"
+          [value]="search()"
+          (input)="search.set(searchBox.value)"
+        />
+      </div>
+    </div>
+    <fieldset class="segments">
+      <legend class="visually-hidden">Mostrar</legend>
+      @for (option of views; track option.id) {
+        <label class="choice">
+          <input
+            type="radio"
+            name="view"
+            [checked]="view() === option.id"
+            (change)="pick(option.id)"
+          />
+          <span>{{ option.label }}</span>
+        </label>
+      }
+    </fieldset>
+  </div>
+
+  @if (rows().length === 0) {
+    <p class="empty">
+      {{ view() === 'active' ? 'No hay órdenes en curso.' : 'No hay órdenes que mostrar.' }}
+    </p>
+  } @else {
+    <table class="list">
+      <thead>
+        <tr>
+          <th scope="col" class="w-plate">Placa</th>
+          <th scope="col">Servicio</th>
+          <th scope="col">{{ workspace.ownsFleet() ? 'Empresa' : 'Cliente' }}</th>
+          <th scope="col" class="w-when">Último cambio</th>
+          <th scope="col" class="w-status">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of rows(); track order.id) {
+          <tr [style.view-transition-name]="transitionName(order)">
+            <th scope="row">
+              <span class="plate">{{ order.vehicle_plate ?? 'Sin placa' }}</span>
+            </th>
+            <td class="main">
+              <a [routerLink]="['/ordenes', order.id]">{{ types[order.type] }}</a>
+            </td>
+            <td class="muted">{{ counterpart(order) }}</td>
+            <td class="muted" [title]="dateTime(order.updated_at)">
+              {{ clock.ago(order.updated_at) }}
+            </td>
+            <td>
+              @let state = orderState(order);
+              <span class="status" [attr.data-status]="state.status">{{ state.label }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (workspace.isManager()) {
+    <section class="report panel">
+      <h2>Reporte en Excel</h2>
+      <div class="filters">
+        <div>
+          <label for="from">Desde</label>
+          <input #from id="from" type="date" [value]="monthStart" [max]="today" />
+        </div>
+        <div>
+          <label for="to">Hasta</label>
+          <input #to id="to" type="date" [value]="today" [max]="today" />
+        </div>
+        <button type="button" [disabled]="downloading()" (click)="download(from.value, to.value)">
+          {{ downloading() ? 'Generando…' : 'Descargar' }}
+        </button>
+      </div>
+      @if (reportError()) {
+        <p class="notice error" role="alert">{{ reportError() }}</p>
+      }
+    </section>
+  }
+} @else if (!orders.error()) {
+  <p class="empty" role="status">Cargando órdenes…</p>
+}

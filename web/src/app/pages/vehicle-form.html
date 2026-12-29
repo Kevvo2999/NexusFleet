@@ -1,0 +1,79 @@
+<a class="back" [routerLink]="back()"
+  ><svg lucideArrowLeft size="16"></svg>{{ vehicle()?.plate ?? 'Vehículos' }}</a
+>
+<div class="page-title">
+  <h1>{{ id() ? 'Editar vehículo' : 'Registrar vehículo' }}</h1>
+</div>
+
+@if (
+  workspace.branchesResource.hasValue() &&
+  branches().length === 0 &&
+  !workspace.branchesResource.isLoading()
+) {
+  <p class="notice">
+    Cada vehículo pertenece a una sucursal y tu empresa todavía no tiene ninguna. Un administrador
+    debe crearla primero en <a routerLink="/administracion">Administración</a>.
+  </p>
+} @else {
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+    <div>
+      <label for="plate">Placa</label>
+      <input
+        id="plate"
+        fieldError="Escribe la placa."
+        formControlName="plate"
+        autocomplete="off"
+        placeholder="PDA-1042"
+      />
+    </div>
+    <div class="pair">
+      <div>
+        <label for="brand">Marca</label>
+        <input
+          id="brand"
+          fieldError="Escribe la marca."
+          formControlName="brand"
+          autocomplete="off"
+        />
+      </div>
+      <div>
+        <label for="model">Modelo</label>
+        <input
+          id="model"
+          fieldError="Escribe el modelo."
+          formControlName="model"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+    <div class="pair">
+      <div>
+        <label for="year">Año</label>
+        <input
+          id="year"
+          fieldError="Escribe un año entre 1886 y 2100."
+          type="number"
+          formControlName="year"
+        />
+      </div>
+      <div>
+        <label for="branch">Sucursal</label>
+        <select id="branch" fieldError="Elige la sucursal." formControlName="branch_id">
+          <option value="" disabled>Elige una</option>
+          @for (branch of branches(); track branch.id) {
+            <option [value]="branch.id">{{ branch.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="primary" [disabled]="sending()">
+        {{ sending() ? 'Guardando…' : id() ? 'Guardar cambios' : 'Registrar vehículo' }}
+      </button>
+      <a class="button" [routerLink]="back()">Volver</a>
+    </div>
+  </form>
+}

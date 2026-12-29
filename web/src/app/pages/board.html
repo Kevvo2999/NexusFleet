@@ -1,0 +1,92 @@
+<div class="page-title">
+  <h1>Tablero</h1>
+  @if (workspace.ownsFleet() && workspace.user()?.role !== 'TECHNICIAN') {
+    <a class="button primary" routerLink="/ordenes/nueva"
+      ><svg lucidePlus size="18"></svg>Pedir servicio</a
+    >
+  }
+</div>
+
+@if (error()) {
+  <div class="notice error" role="alert">
+    <p>{{ error() }}</p>
+    <button type="button" (click)="fleet.reload()">Reintentar</button>
+  </div>
+}
+
+@if (workspace.ownsFleet() && fleet.vehicles.loaded()) {
+  <app-fleet-lane [vehicles]="fleet.vehicles.all()" (pick)="openVehicles($event)" />
+}
+
+<section aria-label="Órdenes por estado" class="columns">
+  @for (column of columns(); track column.title) {
+    <div class="column">
+      <h2>
+        {{ column.title }} <span class="muted">{{ column.orders.length }}</span>
+      </h2>
+      @for (order of column.orders; track order.id) {
+        <a
+          class="card"
+          [routerLink]="['/ordenes', order.id]"
+          [attr.data-status]="order.status"
+          [style.view-transition-name]="transitionName(order)"
+        >
+          <span class="plate">{{ order.vehicle_plate ?? 'Sin placa' }}</span>
+          <span class="what">{{ types[order.type] }}</span>
+          <span class="muted">{{ counterpart(order) }}</span>
+          @if (
+            order.status === 'REJECTED' ||
+            order.status === 'CANCELLED' ||
+            order.status === 'COMPLETED'
+          ) {
+            @let state = orderState(order);
+            <span class="status" [attr.data-status]="state.status">{{ state.label }}</span>
+          }
+          <span class="muted">{{ clock.ago(order.updated_at) }}</span>
+        </a>
+      } @empty {
+        <p class="none">Ninguna</p>
+      }
+    </div>
+  }
+</section>
+
+<div class="lower">
+  <section class="panel">
+    <h2>Incidentes abiertos</h2>
+    @for (incident of incidents(); track incident.id) {
+      <a class="incident" [routerLink]="['/incidentes', incident.id]">
+        <span class="plate">{{ incident.plate }}</span>
+        <span class="title">{{ incident.title }}</span>
+        <span class="status" [attr.data-status]="incident.severity"
+          >Gravedad {{ severities[incident.severity].toLowerCase() }}</span
+        >
+        <span class="muted">{{ incidentStatuses[incident.status] }}</span>
+      </a>
+    } @empty {
+      <p class="muted">
+        {{ fleet.incidents.loaded() ? 'No hay incidentes abiertos.' : 'Cargando…' }}
+      </p>
+    }
+  </section>
+  <section class="panel">
+    <h2>Actividad</h2>
+    <ol class="activity">
+      @for (item of activity(); track item.id) {
+        <li [class.arrive]="justNow(item.time)">
+          <a class="step" [routerLink]="item.link" [attr.data-status]="item.status">{{
+            item.text
+          }}</a>
+          <span class="muted">
+            @if (item.plate) {
+              {{ item.plate }},
+            }
+            {{ clock.ago(item.time) }}</span
+          >
+        </li>
+      } @empty {
+        <li class="muted">Aquí aparecerá cada cambio en cuanto ocurra.</li>
+      }
+    </ol>
+  </section>
+</div>

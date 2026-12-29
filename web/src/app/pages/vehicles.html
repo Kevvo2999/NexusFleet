@@ -1,70 +1,54 @@
-<div class="title">
+<div class="page-title">
   <h1>Vehículos</h1>
-  <button type="button" (click)="reload()" [disabled]="vehicles.isLoading()">Actualizar</button>
+  @if (workspace.isManager()) {
+    <a class="button primary" routerLink="/vehiculos/nuevo"
+      ><svg lucidePlus size="18"></svg>Registrar vehículo</a
+    >
+  }
 </div>
 
-@if (error()) {
+@if (vehicles.error()) {
   <div class="notice error" role="alert">
-    <p>{{ error() }}</p>
-    <button type="button" (click)="reload()">Reintentar</button>
+    <p>{{ vehicles.error() }}</p>
+    <button type="button" (click)="vehicles.load()">Reintentar</button>
   </div>
-} @else if (!vehicles.hasValue()) {
-  <p class="visually-hidden" role="status">Cargando vehículos…</p>
-  <div class="skeleton" aria-hidden="true">
-    <div class="lane loading"></div>
-    @for (row of [1, 2, 3, 4, 5, 6]; track row) {
-      <div class="ghost"><span></span><span></span><span></span></div>
-    }
-  </div>
-} @else if (vehicles.value().length === 0) {
+}
+@if (!vehicles.loaded()) {
+  @if (!vehicles.error()) {
+    <p class="visually-hidden" role="status">Cargando vehículos…</p>
+    <div aria-hidden="true">
+      <div class="loading"></div>
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <div class="ghost"><span></span><span></span><span></span></div>
+      }
+    </div>
+  }
+} @else if (vehicles.all().length === 0) {
   <p class="empty">Tu empresa todavía no tiene vehículos registrados.</p>
 } @else {
-  <section class="fleet" aria-label="Estado de la flota">
-    <div class="lane" [class.loading]="vehicles.isLoading()" aria-hidden="true">
-      @for (option of statuses; track option) {
-        <span
-          [attr.data-status]="option"
-          [style.flex-grow]="counts()[option]"
-          [class.none]="counts()[option] === 0"
-          [class.dim]="status() !== '' && status() !== option"
-        ></span>
-      }
-    </div>
-    <div class="statuses" role="group" aria-label="Filtrar por estado">
-      <button type="button" [attr.aria-pressed]="status() === ''" (click)="pickStatus('')">
-        <span class="count">{{ total() }}</span> Todos
-      </button>
-      @for (option of statuses; track option) {
-        <button
-          type="button"
-          [attr.data-status]="option"
-          [attr.aria-pressed]="status() === option"
-          (click)="pickStatus(option)"
-        >
-          <span class="count">{{ counts()[option] }}</span> {{ labels[option] }}
-        </button>
-      }
-    </div>
-  </section>
+  <app-fleet-lane [vehicles]="matching()" [selected]="status()" (pick)="pickStatus($event)" />
 
-  <div class="fields">
+  <div class="filters">
     <div class="search">
       <label for="search">Buscar</label>
-      <input
-        #searchBox
-        id="search"
-        type="search"
-        placeholder="Placa, marca o modelo"
-        autocomplete="off"
-        [value]="search()"
-        (input)="search.set(searchBox.value)"
-      />
+      <div class="field">
+        <svg lucideSearch size="18"></svg
+        ><input
+          #searchBox
+          id="search"
+          type="search"
+          placeholder="Placa, marca o modelo"
+          autocomplete="off"
+          [value]="search()"
+          (input)="search.set(searchBox.value)"
+        />
+      </div>
     </div>
     <div>
       <label for="branch">Sucursal</label>
       <select #branchBox id="branch" (change)="pickBranch(branchBox.value)">
         <option value="" [selected]="branch() === ''">Todas</option>
-        @for (option of branchList(); track option.id) {
+        @for (option of workspace.branches(); track option.id) {
           <option [value]="option.id" [selected]="branch() === option.id">
             {{ option.name }}{{ option.is_active ? '' : ' (de baja)' }}
           </option>
@@ -73,7 +57,7 @@
     </div>
   </div>
 
-  @if (branches.error()) {
+  @if (workspace.branchesResource.error()) {
     <p class="notice" role="status">
       No se pudieron cargar los nombres de las sucursales. Los vehículos sí están al día.
     </p>
@@ -82,19 +66,17 @@
   @if (rows().length === 0) {
     <div class="empty">
       <p>Ningún vehículo coincide con estos filtros.</p>
-      @if (filtered()) {
-        <button type="button" (click)="clear()">Quitar filtros</button>
-      }
+      <button type="button" (click)="clear()">Quitar filtros</button>
     </div>
   } @else {
-    <table>
+    <table class="list">
       <thead>
         <tr>
-          <th scope="col">Placa</th>
+          <th scope="col" class="w-plate">Placa</th>
           <th scope="col">Vehículo</th>
-          <th scope="col">Año</th>
+          <th scope="col" class="w-year">Año</th>
           <th scope="col">Sucursal</th>
-          <th scope="col">Estado</th>
+          <th scope="col" class="w-status">Estado</th>
         </tr>
       </thead>
       <tbody>
@@ -103,10 +85,14 @@
             <th scope="row">
               <span class="plate">{{ vehicle.plate }}</span>
             </th>
-            <td class="car">{{ vehicle.brand }} {{ vehicle.model }}</td>
-            <td class="year">{{ vehicle.year }}</td>
-            <td class="branch">{{ branchName(vehicle) }}</td>
-            <td class="state">
+            <td class="main">
+              <a [routerLink]="['/vehiculos', vehicle.id]"
+                >{{ vehicle.brand }} {{ vehicle.model }}</a
+              >
+            </td>
+            <td>{{ vehicle.year }}</td>
+            <td>{{ workspace.branchName(vehicle.branch_id) }}</td>
+            <td>
               <span class="status" [attr.data-status]="vehicle.status">{{
                 labels[vehicle.status]
               }}</span>

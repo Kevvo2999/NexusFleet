@@ -1,0 +1,76 @@
+<a class="back" routerLink="/incidentes"><svg lucideArrowLeft size="16"></svg>Incidentes</a>
+<div class="page-title">
+  <h1>Reportar incidente</h1>
+</div>
+
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (error()) {
+    <p class="notice error" role="alert">{{ error() }}</p>
+  }
+  @if (order(); as item) {
+    <p>
+      <span class="plate">{{ item.vehicle_plate }}</span> {{ item.vehicle_model }}
+    </p>
+  } @else {
+    <div>
+      <label for="vehicle">Vehículo</label>
+      <select id="vehicle" fieldError="Elige el vehículo." formControlName="vehicle_id">
+        <option value="" disabled>Elige uno</option>
+        @for (vehicle of vehicles(); track vehicle.id) {
+          <option [value]="vehicle.id">
+            {{ vehicle.plate }}, {{ vehicle.brand }} {{ vehicle.model }}
+          </option>
+        }
+      </select>
+    </div>
+  }
+  <fieldset>
+    <legend>Tipo</legend>
+    @for (option of typeList; track option) {
+      <label class="choice">
+        <input type="radio" formControlName="type" [value]="option" />
+        <span>{{ types[option] }}</span>
+      </label>
+    }
+  </fieldset>
+  <div>
+    <fieldset>
+      <legend>Gravedad</legend>
+      @for (option of severityList; track option) {
+        <label class="choice">
+          <input type="radio" formControlName="severity" [value]="option" />
+          <span>{{ severities[option] }}</span>
+        </label>
+      }
+    </fieldset>
+    <p class="hint">
+      Con gravedad alta o crítica, el vehículo queda fuera de servicio hasta cerrar el incidente.
+    </p>
+  </div>
+  <div>
+    <label for="title">Título</label>
+    <input
+      id="title"
+      fieldError="Escribe un título de al menos 3 letras."
+      formControlName="title"
+      maxlength="120"
+      autocomplete="off"
+    />
+  </div>
+  <div>
+    <label for="description">Descripción</label>
+    <textarea
+      id="description"
+      fieldError="Describe lo que pasó."
+      formControlName="description"
+      maxlength="2000"
+    ></textarea>
+    <p class="hint">Las fotos y los videos se agregan en el siguiente paso.</p>
+  </div>
+  <div class="actions">
+    <button type="submit" class="primary" [disabled]="sending()">
+      {{ sending() ? 'Enviando…' : 'Reportar incidente' }}
+    </button>
+    <a class="button" routerLink="/incidentes">Volver</a>
+  </div>
+</form>
