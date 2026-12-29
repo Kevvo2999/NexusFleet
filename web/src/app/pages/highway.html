@@ -1,0 +1,47 @@
+<svg viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="tail-lights">
+      <stop offset="0" stop-color="#5e0a1b" />
+      <stop offset="1" stop-color="#d6223c" />
+    </linearGradient>
+    <linearGradient id="head-lights">
+      <stop offset="0" stop-color="#3a4148" />
+      <stop offset="1" stop-color="#c3c8cd" />
+    </linearGradient>
+  </defs>
+
+  <g transform="rotate(41)">
+    @for (y of dividers; track y) {
+      <line class="divider" x1="-1000" x2="1000" [attr.y1]="y" [attr.y2]="y" />
+    }
+    <line class="median" x1="-1000" x2="1000" y1="-7" y2="-7" />
+    <line class="median" x1="-1000" x2="1000" y1="7" y2="7" />
+
+    @for (side of [leaving, arriving]; track $index) {
+      <g [attr.transform]="$index ? 'rotate(180)' : null">
+        @for (trail of side; track $index) {
+          <g
+            class="trail"
+            [style.animation-duration.s]="trail.seconds"
+            [style.animation-delay.s]="-trail.start * trail.seconds"
+          >
+            <rect
+              [attr.x]="-trail.length"
+              [attr.y]="trail.lane - trail.width / 2"
+              [attr.width]="trail.length"
+              [attr.height]="trail.width"
+              [attr.rx]="trail.width / 2"
+              [attr.fill]="side === leaving ? 'url(#tail-lights)' : 'url(#head-lights)'"
+            />
+            <circle
+              [attr.cx]="-trail.length - trail.width * 1.6"
+              [attr.cy]="trail.lane"
+              [attr.r]="trail.width / 2"
+              [attr.fill]="side === leaving ? '#5e0a1b' : '#3a4148'"
+            />
+          </g>
+        }
+      </g>
+    }
+  </g>
+</svg>

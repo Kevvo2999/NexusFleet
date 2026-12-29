@@ -1,0 +1,76 @@
+header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 12px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+nav a {
+  display: block;
+  padding: 8px 2px;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+nav a:hover {
+  color: var(--text);
+}
+nav a.current {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  min-width: 0;
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  line-height: 1.35;
+  min-width: 0;
+}
+.name,
+.org {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.org {
+  color: var(--muted);
+  font-size: 14px;
+}
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+}
+@media (max-width: 640px) {
+  header,
+  main {
+    padding-inline: 16px;
+  }
+  .account {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+  }
+  .who {
+    text-align: left;
+  }
+}

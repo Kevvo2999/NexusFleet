@@ -1,0 +1,132 @@
+/* Colores del inicio de sesión de la aplicación original (LoginPage.xaml). */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d0f;
+  --surface: #15191d;
+  --raised: #20262c;
+  --line: #2c333a;
+  --text: #f4f6f8;
+  --muted: #9aa3ac;
+  --accent: #c62b3f;
+  --danger: #ff8593;
+  font:
+    16px/1.5 'Barlow',
+    'Segoe UI',
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+h1 {
+  font-weight: 600;
+  line-height: 1.2;
+}
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+input,
+select,
+button {
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+input,
+select {
+  width: 100%;
+}
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+button {
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover:enabled {
+  background: var(--raised);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+button.primary {
+  border-color: transparent;
+  background: var(--accent);
+  font-weight: 600;
+}
+button.primary:hover:enabled {
+  background: #ad2436;
+}
+:focus-visible {
+  outline: 2px solid #ff8593;
+  outline-offset: 2px;
+}
+.notice {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.notice p {
+  margin: 0 0 12px;
+}
+.notice.error {
+  border-color: var(--accent);
+}
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+/* Estela de luz: se usa mientras algo carga. */
+@keyframes trail {
+  from {
+    background-position: -45% 0;
+  }
+  to {
+    background-position: 145% 0;
+  }
+}
+
+/* La marca viaja del inicio de sesión a la cabecera. */
+.mark {
+  view-transition-name: marca;
+}
+::view-transition-group(*) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+  .loading::after,
+  .sending::after,
+  .status::before {
+    animation: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

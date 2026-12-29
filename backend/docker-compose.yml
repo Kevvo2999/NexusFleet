@@ -380,6 +380,26 @@ services:
     networks:
       - nexus-network
 
+  # Aplicación web (Angular) servida por nginx, que reenvía /v1 y /ws al gateway.
+  web:
+    build:
+      context: ../web
+    container_name: nexus-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-4200}:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - nexus-network
+
 networks:
   nexus-network:
     name: nexus-network

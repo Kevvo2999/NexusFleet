@@ -1,0 +1,36 @@
+:host {
+  display: block;
+  overflow: hidden;
+  background: #101317;
+}
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.divider {
+  stroke: #262c32;
+  stroke-width: 4;
+  stroke-dasharray: 46 54;
+}
+.median {
+  stroke: #343b43;
+  stroke-width: 3;
+}
+.trail {
+  animation: drive linear infinite;
+}
+@keyframes drive {
+  from {
+    transform: translateX(-900px);
+  }
+  to {
+    transform: translateX(1400px);
+  }
+}
+/* Sin movimiento, cada vehículo queda quieto en su punto de partida. */
+@media (prefers-reduced-motion: reduce) {
+  .trail {
+    animation-play-state: paused;
+  }
+}

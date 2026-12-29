@@ -1,0 +1,26 @@
+<header>
+  <a class="brand" routerLink="/">
+    <img class="mark" src="nexus-marca.png" alt="" width="32" height="32" />
+    NEXUS FLEET
+  </a>
+  <nav aria-label="Principal">
+    <a routerLink="/vehiculos" routerLinkActive="current" ariaCurrentWhenActive="page">Vehículos</a>
+  </nav>
+  <div class="account">
+    @if (user.hasValue()) {
+      <div class="who">
+        <span class="name">{{ user.value().full_name }}</span>
+        <span class="org">
+          {{ roles[user.value().role] }}
+          @if (organization.hasValue()) {
+            en {{ organization.value().name }}
+          }
+        </span>
+      </div>
+    }
+    <button type="button" (click)="session.logout()">Cerrar sesión</button>
+  </div>
+</header>
+<main>
+  <router-outlet />
+</main>
